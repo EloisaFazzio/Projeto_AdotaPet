@@ -94,8 +94,8 @@
 /* Desktop: manter os botões no mesmo fluxo de navegação. */
 .dashboard-body .panel-sidebar-menu,.dashboard-body .panel-sidebar-footer{display:contents}
 
-/* Correção definitiva do layout lateral mobile.
-   overflow:clip não cria um contêiner de rolagem extra que quebra sticky no Safari. */
+/* Mobile: menu compacto, sem área verde vazia depois de Relatórios.
+   O aside é sticky E permanece na coluna do grid, sem encobrir os cards. */
 @media (max-width: 800px) {
   html:has(body.dashboard-body),
   body.dashboard-body {
@@ -103,75 +103,101 @@
     overflow-y: visible !important;
   }
   .dashboard-body .panel-shell {
-    position: relative !important;
     display: grid !important;
     grid-template-columns: 84px minmax(0, 1fr) !important;
     gap: 10px !important;
-    align-items: stretch !important;
-    overflow: visible !important;
+    align-items: start !important;
     min-width: 0 !important;
+    overflow: visible !important;
   }
   .dashboard-body .panel-sidebar {
-    position: relative !important;
-    top: auto !important;
-    align-self: stretch !important;
-    height: auto !important;
-    min-height: 100% !important;
-    max-height: none !important;
+    position: sticky !important;
+    top: 92px !important;
+    bottom: auto !important;
+    align-self: start !important;
+    display: flex !important;
+    flex-direction: column !important;
     width: 84px !important;
     max-width: 84px !important;
-    overflow: visible !important;
-    padding: 9px 4px !important;
+    min-width: 0 !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 102px) !important;
+    padding: 9px 4px 11px !important;
     margin: 0 !important;
-    background: #062f29 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
     border-radius: 18px !important;
+    background: #062f29 !important;
+    z-index: 2 !important;
   }
   .dashboard-body .panel-sidebar-inner {
-    position: sticky !important;
-    top: 94px !important;
+    position: static !important;
+    top: auto !important;
     bottom: auto !important;
-    height: calc(100dvh - 108px) !important;
-    max-height: calc(100dvh - 108px) !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 122px) !important;
+    overflow: hidden !important;
   }
   .dashboard-body .panel-sidebar-heading {
     flex: 0 0 auto !important;
+    text-align: center !important;
+    padding: 2px 0 8px !important;
+    border-bottom: 1px solid rgba(218,238,219,.25);
+  }
+  .dashboard-body .panel-sidebar-heading small {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    align-items: center !important;
+    font-size: 7px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.02em !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  .dashboard-body .panel-sidebar-heading small span { white-space: nowrap !important; }
+  .dashboard-body .panel-sidebar-heading strong {
+    display: block;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    margin-top: 7px !important;
   }
   .dashboard-body #panel-nav {
     display: flex !important;
     flex-direction: column !important;
-    flex: 1 1 auto !important;
+    flex: 0 1 auto !important;
     min-height: 0 !important;
-    overflow: hidden !important;
-    padding: 8px 0 0 !important;
+    max-height: 100% !important;
     gap: 0 !important;
+    padding: 9px 0 0 !important;
+    overflow: hidden !important;
   }
   .dashboard-body #panel-nav .panel-sidebar-menu {
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    flex: 1 1 auto !important;
+    flex: 0 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
     overflow-x: clip !important;
-    gap: 4px !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
     scrollbar-width: none;
   }
-  .dashboard-body #panel-nav .panel-sidebar-menu::-webkit-scrollbar { display: none; }
+  .dashboard-body #panel-nav .panel-sidebar-menu::-webkit-scrollbar { display:none; }
   .dashboard-body #panel-nav .panel-sidebar-footer {
     display: block !important;
     flex: 0 0 auto !important;
-    margin: 6px 0 0 !important;
-    padding: 7px 0 0 !important;
+    margin: 7px 0 0 !important;
+    padding-top: 6px !important;
     border-top: 1px solid rgba(218,238,219,.25);
   }
-  .dashboard-body #panel-nav .panel-sidebar-footer:has(button[hidden]) {
-    display: none !important;
-  }
+  .dashboard-body #panel-nav .panel-sidebar-footer:has(button[hidden]) { display:none !important; }
   .dashboard-body #panel-nav button {
     display: flex !important;
     flex: 0 0 auto !important;
@@ -179,25 +205,22 @@
     align-items: center !important;
     justify-content: center !important;
     width: 100% !important;
-    min-height: 47px !important;
+    min-height: 48px !important;
     padding: 6px 2px !important;
     gap: 3px !important;
-    box-sizing: border-box !important;
-    border-radius: 11px !important;
     font-size: .59rem !important;
     line-height: 1.15 !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
   }
-  .dashboard-body #panel-nav button[hidden] { display: none !important; }
-  .dashboard-body #panel-nav .panel-sidebar-footer button:not([hidden]) {
-    background: #10473b !important;
-  }
-  .dashboard-body #panel-nav .panel-sidebar-footer button.active {
-    background: #2b6553 !important;
-  }
+  .dashboard-body #panel-nav button[hidden] { display:none !important; }
+  .dashboard-body #panel-nav .panel-sidebar-footer button:not([hidden]) { background:#10473b !important; }
+  .dashboard-body #panel-nav .panel-sidebar-footer button.active { background:#2b6553 !important; }
+  .dashboard-body .sidebar-tip { display:none !important; }
   .dashboard-body .panel-main {
     min-width: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    overflow: visible !important;
   }
 }
