@@ -6,11 +6,12 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 
 | Camada | Serviço previsto | Função |
 | --- | --- | --- |
-| Interface e API REST | Render Web Service (Docker/Java 17) | Publicar aplicação Spring Boot e páginas HTML/JS |
+| Frontend público | Render Static Site | Disponibilizar as páginas e os arquivos HTML/CSS/JS |
+| Backend/API REST | Render Web Service (Java 17/Spring Boot) | Autenticação e regras de negócio |
 | Banco de dados | Neon PostgreSQL | Armazenar usuários, abrigos, animais, solicitações e adoções |
-| Versão visual anterior | GitHub Pages | Permanecer disponível enquanto o novo serviço é validado |
+| Endereço anterior | GitHub Pages | Redirecionar para o site no Render |
 
-**Situação atual (29/11/2026):** ambiente acadêmico publicado no **Render Free** em **https://adotapet-academico-qqeq.onrender.com/**, com banco **Neon Free** conectado. O deploy foi confirmado como `Live` e 16 animais + 4 abrigos fictícios foram verificados no Neon. Os testes completos de login, imagens, fluxo de adoção e responsividade ainda precisam de validação em navegador; não usar dados pessoais reais.
+**Situação da entrega (29/11/2026):** o endereço principal da demonstração é **https://adotapet-site.onrender.com/**, com frontend no Render Static Site, API Spring Boot em serviço separado no Render e PostgreSQL no Neon. O endereço **https://adotapet-academico-qqeq.onrender.com/** pertence à fase anterior de hospedagem integrada; não é o endereço principal atual. A `main` recebeu o frontend e o backend atualizados pelo [PR #28](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28). Os testes Java, frontend, homologação HTTP/navegador e instalação limpa Docker foram aprovados no GitHub Actions. Os dados existentes no Neon não são incluídos ao baixar o repositório.
 
 ## 1. Criar banco PostgreSQL no Neon
 
@@ -28,7 +29,7 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 ## 2. Conectar o Render ao GitHub
 
 1. Entrar em [Render](https://dashboard.render.com/) e conectar o repositório `EloisaFazzio/Projeto_AdotaPet`.
-2. O serviço atual foi criado a partir da branch `feat/hospedagem-render-neon` e do arquivo `render.yaml`; manter a integração com `main` como etapa de revisão, não como pré-requisito já pendente para a infraestrutura existente.
+2. A infraestrutura foi inicialmente configurada usando a branch `feat/hospedagem-render-neon` e o arquivo `render.yaml`. A integração com a branch `main` já foi concluída pelo PR #28. Verifique no painel do Render a branch efetivamente ligada a cada serviço antes de alterar o deploy.
 3. Confirmar que o Web Service está no plano **Free** e usa o `Dockerfile` do projeto. Não habilitar recursos pagos.
 4. Inserir os valores solicitados no formulário privado do Render:
 
@@ -45,20 +46,19 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 
 ## 3. Validação funcional
 
-Após a plataforma fornecer a URL HTTPS real, conferir os itens:
+Na demonstração pública, consulte e confira:
 
-- [ ] `https://adotapet-academico-qqeq.onrender.com/` — página inicial e catálogo
-- [ ] `https://adotapet-academico-qqeq.onrender.com/painel.html` — painel administrativo
-- [ ] `https://adotapet-academico-qqeq.onrender.com/swagger-ui.html` — interface Swagger/OpenAPI
-- [ ] `https://adotapet-academico-qqeq.onrender.com/v3/api-docs` — especificação OpenAPI
-- [ ] Conta ADMIN inicia sessão com os dados privados configurados no Render
-- [ ] Cadastro e login de ADOTANTE com **dados exclusivamente fictícios**
-- [ ] Cadastro, consulta, atualização e exclusão de um animal de teste
-- [ ] Alterações de teste permanecem no Neon após reiniciar a instância Render
-- [ ] Perfis diferentes respeitam as permissões definidas no backend
-- [ ] Site mobile e desktop funcionam sem depender da simulação de API do GitHub Pages
+- [ ] https://adotapet-site.onrender.com/ — página inicial e catálogo
+- [ ] https://adotapet-site.onrender.com/painel.html — painel da ONG
+- [ ] Conta ADMIN e conta VOLUNTARIO informadas no [README](../README.md) — verificar autenticação no ambiente online
+- [ ] Cadastro de adotante e acompanhamento das solicitações
+- [ ] Cadastro de animais, vacinas e aplicações no painel, com controles de permissão
+- [ ] Fluxo de análise, checklist, aprovação e formalização de adoção
+- [ ] Interface responsiva em celular e computador
 
-**Não registrar senhas, tokens, identificadores de pessoas reais ou prints com informações sensíveis na entrega.**
+**Swagger/OpenAPI local:** http://localhost:8080/swagger-ui.html e http://localhost:8080/v3/api-docs ao executar a aplicação Java. Não confundir com o frontend estático.
+
+**Credenciais de demonstração:** a equipe optou por divulgá-las na seção de avaliação do README. Não publicar tokens, segredos JWT ou senhas de banco; as contas públicas demonstrativas não devem ter acesso a dados pessoais reais.
 
 ## 4. Custos, disponibilidade e limites
 
@@ -66,19 +66,18 @@ O Render Free possui recursos restritos e normalmente suspende o serviço após 
 
 O sistema é um **protótipo acadêmico**, usando dados fictícios. A implantação pública com dados pessoais reais requer avaliações de segurança, privacidade/LGPD, políticas de retenção, migrações versionadas e testes adicionais.
 
-## 5. Atualização dos links após homologação
+## 5. Integração e documentação da entrega
 
-O endereço do Render já está ativo. Para a homologação final:
+1. Os links do site atual foram atualizados no README e no documento da entrega.
+2. O [PR #28](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28) foi mesclado à `main`.
+3. Os testes automáticos de frontend, backend e fluxo HTTP/navegador passaram.
+4. A [instalação limpa com Docker](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml) foi validada no GitHub Actions.
+5. O GitHub Pages mantém apenas o redirecionamento para o endereço principal.
 
-1. Adicionar a URL no README e na documentação da entrega acadêmica.
-2. Registrar os testes de login, CRUD, Swagger e persistência na Issue de infraestrutura.
-3. Encerrar a Issue e atualizar o PR apenas após a comprovação de funcionamento.
-4. O GitHub Pages agora mantém somente uma página de encaminhamento para o Render; o código estático da demonstração continua no histórico do repositório.
-
-**Histórico técnico:** [Issue de evolução Render + Neon](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24).
+**Histórico técnico:** [Issue Render + Neon](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24).
 
 ## 6. Endereço gratuito e redirecionamento
 
-**Site principal:** https://adotapet-academico-qqeq.onrender.com/
+**Site principal:** https://adotapet-site.onrender.com/
 
-**Endereço anterior:** https://eloisafazzio.github.io/Projeto_AdotaPet/ — encaminha visitantes ao endereço do Render via `site-demo/index.html` publicado pelo GitHub Pages. Não foi adquirido domínio pago. O plano Free do Render pode suspender por inatividade e o primeiro acesso pode demorar.
+**Endereço anterior:** https://eloisafazzio.github.io/Projeto_AdotaPet/ — encaminha visitantes ao endereço do Render via `site-demo/index.html` publicado pelo GitHub Pages. Não foi adquirido domínio pago. O serviço backend no plano Free do Render pode suspender por inatividade; a interface estática permanece acessível, mas operações que dependem da API podem levar mais tempo no primeiro acesso.
