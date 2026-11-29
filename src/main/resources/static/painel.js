@@ -705,10 +705,10 @@ function contatoWhatsApp(telefone) {
 }
 function mensagemContatoAdotante(p) {
   if(p.status==="APROVADA") return mensagemAprovacao(p);
-  const nome=String(p.adotante||"").trim().split(/\\s+/)[0]||"tudo bem";
+  const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"tudo bem";
   const ong=String(p.ong||"AdotaPet").trim();
   const animal=String(p.animal||"o animal");
-  const abertura="Olá, "+nome+"! Aqui é a equipe da "+ong+".\\n\\n";
+  const abertura="Olá, "+nome+"! Aqui é a equipe da "+ong+".\n\n";
   const contexto="Estamos entrando em contato sobre sua solicitação de adoção de "+animal+". ";
   const etapa=p.status==="PENDENTE"
     ? "Recebemos seu interesse e gostaríamos de confirmar algumas informações para iniciar a avaliação."
@@ -717,7 +717,7 @@ function mensagemContatoAdotante(p) {
     :p.status==="REJEITADA"
     ? "Gostaríamos de conversar de forma reservada sobre o resultado da avaliação e esclarecer suas dúvidas."
     : "Gostaríamos de conversar sobre o andamento do seu processo de adoção.";
-  return abertura+contexto+etapa+"\\n\\nVocê teria disponibilidade para conversar por aqui?\\n\\nAtenciosamente,\\nEquipe "+ong;
+  return abertura+contexto+etapa+"\n\nVocê teria disponibilidade para conversar por aqui?\n\nAtenciosamente,\nEquipe "+ong;
 }
 function mensagemAprovacao(p) {
   const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"Olá";
