@@ -12,6 +12,8 @@
 - [Auditoria de arquivos e limpeza](AUDITORIA_FINAL.md)
 - [Pull Request de integração #20](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/20)
 - [Pull Request de limpeza #23](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/23)
+- [Pull Request #28 — integração final de frontend e backend](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28) (mesclado)
+- [Verificação de instalação limpa com Docker](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml)
 
 ## Conteúdo entregue
 
