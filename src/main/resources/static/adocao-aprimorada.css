@@ -128,3 +128,34 @@
   .dashboard-body .ong-painel-card .ong-painel-acoes{grid-template-columns:minmax(0,1fr)}
   .dashboard-body .ong-painel-card .ong-painel-acoes button:last-child{grid-column:auto}
 }
+
+/* Acompanhamento da rede, vacinação e etapas de análise. */
+.dashboard-body .badge-vacinacao{
+ display:inline-block;margin:6px 0 0 8px;padding:5px 9px;border-radius:100px;
+ background:#e0f1e6;border:1px solid #b8d8c2;color:#205543;
+ font-weight:750;font-size:.72rem;line-height:1.35
+}
+.dashboard-body .pedido-whatsapp{
+ display:inline-flex;align-items:center;margin:5px 0 0;padding:5px 9px;
+ border:1px solid #a6ceaf;border-radius:9px;color:#165a3d;
+ font-size:.78rem;font-weight:750;text-decoration:none
+}
+.dashboard-body .pedido-whatsapp:hover{background:#eaf6e8}
+.dashboard-body .pedido-resumo-rede{
+ background:#f0f6ed;border:1px solid #dce9d6;border-radius:12px;
+ padding:13px 15px;margin:15px 0;color:#536d5b;font-size:.85rem;line-height:1.55
+}
+.dashboard-body .triagem-checklist{display:grid;gap:9px;margin:16px 0}
+.dashboard-body .triagem-check{
+ display:flex;align-items:flex-start;gap:10px;padding:11px 12px;
+ border-radius:12px;background:#f4f8f0;border:1px solid #dfeade;
+ font-size:.87rem;color:#1e4739;line-height:1.4
+}
+.dashboard-body .triagem-check input{flex:0 0 auto;margin:3px 0 0;accent-color:#39865b}
+.dashboard-body .rede-animal-info .rede-animal-selo{
+ white-space:normal;max-width:100%;overflow-wrap:break-word
+}
+@media(max-width:650px){
+ .dashboard-body .pedido-whatsapp{font-size:.75rem}
+ .dashboard-body .badge-vacinacao{margin-left:0}
+}
