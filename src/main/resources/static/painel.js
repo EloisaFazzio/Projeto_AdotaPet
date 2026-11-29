@@ -401,12 +401,15 @@ async function aplicacoes() {
   $("panel-content").innerHTML=sec("Vacinações registradas",
     '<p class="panel-muted">Acompanhe os registros de vacinação dos animais sem alterar sua disponibilidade para adoção.</p>')+
     table(["Animal","Vacina","Data","Disponibilidade / Registro"],registros.map(v=>row([
-      "<b>"+esc(v.animal)+"</b><span class='sub'>Animal #"+Number(v.animalId)+"</span>",
+      '<div class="vacina-animal-cell">'+
+        '<img class="vacina-foto-mini" loading="lazy" alt="Foto de '+esc(v.animal)+'"'+
+        ' data-vacinacao-id="'+Number(v.animalId)+'" data-vacinacao-nome="'+esc(v.animal)+'">'+
+        '<div class="vacina-animal-nome"><b>'+esc(v.animal)+'</b>'+
+        '<span class="sub">Animal #'+Number(v.animalId)+'</span></div></div>',
       esc(v.vacina),
       esc(v.dataAplicacao),
       '<div class="vacinacao-estados">'+badge(v.statusAnimal)+
-        (v.demonstracao?'<span class="pill pill-neutral">Registro de teste — não comprova vacinação</span>':
-         '<span class="pill">Registrada</span>')+'</div>'
+        '<span class="pill pill-neutral">Registro cadastrado</span></div>'
     ])))+
     sec("Doses vencidas",
     '<p class="panel-muted">Consulte os reforços pendentes conforme os registros de aplicação.</p>')+
@@ -419,6 +422,21 @@ async function aplicacoes() {
       field("animalId","ID do animal","number",{required:true,min:1})+
       '<button type="submit" class="btn btn-outline">Consultar</button></form>'+
       '<div id="history-result" aria-live="polite"></div>');
+  // A foto é obtida pelo mesmo endpoint dos animais e cartões de solicitações.
+  // Caso não exista imagem no banco, usar a galeria de retratos existente.
+  document.querySelectorAll(".vacina-foto-mini[data-vacinacao-id]").forEach(img=>{
+    const reserva=window.AdotaPetRetratos?.arquivo(img.dataset.vacinacaoNome);
+    img.onerror=()=>{
+      if(reserva && !img.dataset.fotoAlternativa){
+        img.dataset.fotoAlternativa="1";
+        img.onerror=()=>{img.hidden=true;};
+        img.src=reserva;
+      }else{
+        img.hidden=true;
+      }
+    };
+    img.src=f("animais/"+encodeURIComponent(img.dataset.vacinacaoId)+"/imagem");
+  });
   $("history-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const id=Number(new FormData(e.target).get("animalId"));
