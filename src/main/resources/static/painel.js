@@ -532,7 +532,7 @@ async function documentosUsuario(id) {
   }));
 }
 async function formUsuario(id) {
-  const u=id?await api(f("usuarios/"+id)):null;
+  const [u,ongs]=await Promise.all([id?api(f("usuarios/"+id)):Promise.resolve(null),api(f("abrigos"))]);
   const p=[["ADOTANTE","Adotante"],["VOLUNTARIO","Voluntário"],["ADMIN","Administrador"]];
   openForm(id?"Editar usuário":"Cadastrar usuário",
     field("nome","Nome completo","text",{required:true,maxlength:120,value:u?.nome})+
@@ -540,17 +540,27 @@ async function formUsuario(id) {
     '<div class="panel-form-row">'+select("perfil","Perfil",p,u?.perfil||"ADOTANTE")+
     field("senha","Senha "+(id?"(opcional — alterar)":"(mín. 8 caracteres)"),"password",{required:!id,minlength:8,maxlength:72})+'</div>'+
     '<div class="panel-form-row">'+field("telefone","Telefone (opcional)","text",{maxlength:20,value:u?.telefone})+
-    field("cidade","Cidade (opcional)","text",{maxlength:80,value:u?.cidade})+'</div>',
-    d=>api(f("usuarios"+(id?"/"+id:"")),{
+    field("cidade","Cidade (opcional)","text",{maxlength:80,value:u?.cidade})+'</div>'+
+    '<div id="volunteer-ong-field" class="panel-field">'+
+      select("abrigoId","ONG do voluntário",[[ "","Selecione a ONG"],...ongs.map(a=>[a.id,a.nome+" — "+a.cidade])],u?.abrigoId||"",false)+'</div>',
+    d=>{
+      if(d.perfil==="VOLUNTARIO"&&!d.abrigoId) throw Error("Selecione a ONG à qual o voluntário pertence.");
+      return api(f("usuarios"+(id?"/"+id:"")),{
       method:id?"PUT":"POST",
       body:JSON.stringify(id?{
         nome:d.nome,email:d.email,novaSenha:d.senha||null,
-        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil
+        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil,
+        abrigoId:d.perfil==="VOLUNTARIO"?Number(d.abrigoId):null
       }:{
         nome:d.nome,email:d.email,senha:d.senha,
-        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil
+        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil,
+        abrigoId:d.perfil==="VOLUNTARIO"?Number(d.abrigoId):null
       })
-    }));
+    });}
+  );
+  const perfil=$("f-perfil"),container=$("volunteer-ong-field");
+  const ajustar=()=>{container.hidden=perfil.value!=="VOLUNTARIO";$("f-abrigoId").required=perfil.value==="VOLUNTARIO";};
+  perfil.addEventListener("change",ajustar);ajustar();
 }
 async function relatorios() {
   const [statuses,vencidas] = await Promise.all([
