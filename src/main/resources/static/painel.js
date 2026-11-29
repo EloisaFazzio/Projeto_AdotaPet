@@ -186,14 +186,14 @@ async function animais() {
   const idsMeus=new Set((meusAbrigos||[]).map(a=>Number(a.id)));
   if(dados.excedidos.length) toast("Exibidos até 36 animais por status. Use os filtros para encontrar outros.");
   action("+ Cadastrar animal",()=>formAnimal());
-  const cards=dados.animais.filter(a=>admin()||idsMeus.has(Number(a.abrigoId))||a.status==="DISPONIVEL").map(a=>{
+  const cards=dados.animais.map(a=>{
     const proprio=admin()||idsMeus.has(Number(a.abrigoId));
     const disponivel=a.status==="DISPONIVEL";
     const nome=esc(a.nome),ong=esc(a.abrigo),cidade=esc(a.cidade||"");
     const tipo=a.especie==="OUTRA"?(a.raca||"Outro animal"):label(a.especie);
     const foto='<img class="rede-animal-foto" loading="lazy" alt="Foto de '+nome+'" data-rede-id="'+Number(a.id)+'" data-rede-nome="'+nome+'">';
     return '<article class="rede-animal-card"><div class="rede-animal-imagem">'+foto+'</div>'+
-      '<div class="rede-animal-info"><span class="rede-animal-selo">'+(proprio?'Minha organização':'Rede de ONGs')+'</span>'+
+      '<div class="rede-animal-info"><span class="rede-animal-selo">ONG responsável: '+ong+'</span>'+
       '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+'</p>'+
       '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+'</div>'+
       '<div class="rede-animal-acoes">'+(proprio?
@@ -201,8 +201,8 @@ async function animais() {
         '<span class="rede-encaminhar">'+(disponivel?'Outra ONG pode receber a indicação.':'Consulte a ONG antes de indicar.')+'</span>'+ (disponivel?btn("Copiar indicação","indicar-animal",a.id):""))+
       '</div></div></article>';
   }).join("");
-  $("panel-content").innerHTML=sec("Animais da rede AdotaPet",
-    '<p class="panel-muted">Conheça os animais de todas as organizações parceiras. Você pode indicar animais de outras ONGs aos interessados; os cadastros e cuidados continuam sob responsabilidade da organização de origem.</p>'+
+  $("panel-content").innerHTML=sec("Animais cadastrados",
+    '<p class="panel-muted">Consulte os animais de todas as ONGs, acompanhe a disponibilidade e compartilhe indicações. A gestão de cada cadastro permanece com a organização responsável.</p>'+
     '<div class="rede-animal-grid">'+(cards||'<p>Nenhum animal encontrado.</p>')+'</div>');
   document.querySelectorAll(".rede-animal-foto").forEach(img=>{
     const reserva=window.AdotaPetRetratos?.arquivo(img.dataset.redeNome);
@@ -237,24 +237,27 @@ let nomesAdotantesSolicitacoes = new Map();
 async function solicitacoes() {
   const pedidos=await api(f("solicitacoes"));
   nomesAdotantesSolicitacoes = new Map(pedidos.map(p => [Number(p.adotanteId), p.adotante]));
+  const meusAbrigosSolicitacoes=admin()?[]:await api(f("abrigos?minhas=true"));
+  const idsMeusSolicitacoes=new Set(meusAbrigosSolicitacoes.map(a=>Number(a.id)));
   const cards=pedidos.length ? pedidos.map(p=>{
     const status=badge(p.status);
     const statusLabel=p.status==="PENDENTE"?"Aguardando análise":p.status==="EM_ANALISE"?"Em avaliação":label(p.status);
     const telefone=p.telefoneContato?'<a href="tel:'+esc(p.telefoneContato.replace(/[^0-9+]/g,""))+'">'+esc(p.telefoneContato)+'</a>':'Contato ainda não informado';
     const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
     const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
+    const propriaOng=admin()||idsMeusSolicitacoes.has(Number(p.abrigoId));
     const acoes='<div class="pedido-acoes">'+
-        (p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
-        (p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
-        (p.status==="EM_ANALISE"?btn("Aprovar","aprovar",p.id):"")+
-        (["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
-        (p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
+        (propriaOng && p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
+        (propriaOng && p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
+        (propriaOng && p.status==="EM_ANALISE"?btn("Checklist e visita","triagem",p.id)+btn("Aprovar","aprovar",p.id):"")+
+        (propriaOng && ["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
+        (propriaOng && p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
         '</div>';
     return '<article class="pedido-card"><div class="pedido-top">'+foto+
       '<div class="pedido-identidade"><span class="pedido-eyebrow">SOLICITAÇÃO #'+Number(p.id)+'</span>'+
-      '<h3>'+esc(p.animal)+'</h3><p><strong>Adotante:</strong> '+esc(p.adotante)+'</p>'+
+      '<h3>'+esc(p.animal)+'</h3><p><strong>ONG:</strong> '+esc(p.ong||"Não informada")+'</p><p><strong>Adotante:</strong> '+esc(p.adotante)+'</p>'+
       '<div class="pedido-status">'+status+' <small>'+esc(statusLabel)+'</small></div></div></div>'+
-      '<div class="pedido-informacoes">'+
+      (propriaOng?'<div class="pedido-informacoes">'+
        '<div class="pedido-dado"><span>Telefone / WhatsApp</span><strong>'+telefone+'</strong></div>'+
        '<div class="pedido-dado"><span>Moradia</span><strong>'+esc(moradia)+'</strong></div>'+
        '<div class="pedido-dado"><span>Documentação</span><strong>'+(p.aceitaDocumentacao?'Disponível para apresentar':'Pendente de confirmação')+'</strong></div>'+
@@ -584,6 +587,27 @@ async function relatorios() {
     } catch(err){error(err);}
   });
 }
+async function formTriagem(id) {
+  const p=await api(f("solicitacoes/"+id));
+  const check=(nome,rotulo,valor)=>'<label class="triagem-check"><input type="checkbox" name="'+nome+'" value="true"'+(valor?' checked':'')+'><span>'+rotulo+'</span></label>';
+  openForm("Visita e checklist de adoção",
+    '<p class="panel-muted">Acompanhe as etapas da avaliação. O registro pertence à ONG responsável pela solicitação.</p>'+
+    field("visitaAgendadaEm","Data e horário da visita (opcional)","datetime-local",{value:p.visitaAgendadaEm?String(p.visitaAgendadaEm).slice(0,16):""})+
+    '<div class="triagem-checklist">'+
+    check("contato","Contato com adotante realizado",p.triagemContato)+
+    check("documentos","Documentos conferidos",p.triagemDocumentos)+
+    check("entrevista","Entrevista realizada",p.triagemEntrevista)+
+    check("ambiente","Condições do ambiente verificadas",p.triagemAmbiente)+
+    check("orientacoes","Orientações sobre cuidados repassadas",p.triagemOrientacoes)+
+    '</div>'+
+    '<div class="panel-field"><label for="f-observacoes">Observações da avaliação</label><textarea name="observacoes" id="f-observacoes" maxlength="1000">'+esc(p.observacoesTriagem||"")+'</textarea></div>'+
+    '<p class="panel-muted">A aprovação permanece uma decisão da equipe responsável, após a análise dos critérios e dos documentos.</p>',
+    d=>api(f("solicitacoes/"+id+"/triagem"),{method:"PATCH",body:JSON.stringify({
+      visitaAgendadaEm:d.visitaAgendadaEm||null,contato:!!d.contato,
+      documentos:!!d.documentos,entrevista:!!d.entrevista,ambiente:!!d.ambiente,
+      orientacoes:!!d.orientacoes,observacoes:d.observacoes||null
+    })}));
+}
 async function formParecer(id,operacao) {
   openForm(operacao==="aprovar"?"Aprovar solicitação":"Rejeitar solicitação",
     '<p>Registre um parecer antes de concluir a decisão.</p>'+
@@ -662,6 +686,7 @@ $("panel-content").addEventListener("click",async e=>{
       case "visitas-adocao": return formHistoricoVisitas(id);
       case "visitar-adocao": return formVisita(id);
       case "vacinar": return formAplicacao(id);
+      case "triagem": return formTriagem(id);
       case "analisar":
         if(confirm("Iniciar análise desta solicitação?")) {
           await api(f("solicitacoes/"+id+"/analisar"),{method:"PATCH"});
