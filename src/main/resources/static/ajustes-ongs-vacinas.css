@@ -89,42 +89,57 @@
   }
 }
 
-/* Navegação mobile: título do painel em duas linhas completas, sem cortar letras. */
+
+/* Menu lateral no tamanho original: faixa verde até o fim do conteúdo. */
 @media (max-width: 800px) {
   .dashboard-body .panel-shell {
-    grid-template-columns: 108px minmax(0, 1fr) !important;
-    column-gap: 9px !important;
+    display: grid !important;
+    grid-template-columns: 84px minmax(0, 1fr) !important;
+    column-gap: 12px !important;
+    align-items: stretch !important;
   }
   .dashboard-body .panel-sidebar {
-    width: 108px !important;
-    max-width: 108px !important;
+    position: relative !important;
+    top: auto !important;
+    align-self: stretch !important;
+    width: 84px !important;
+    max-width: 84px !important;
     min-width: 0 !important;
-    padding: 13px 6px !important;
-    box-sizing: border-box;
+    height: 100% !important;
+    min-height: 100% !important;
+    padding: 12px 5px !important;
+    border-radius: 18px !important;
+    box-sizing: border-box !important;
   }
   .dashboard-body .panel-sidebar-heading {
-    text-align: center;
-    padding: 2px 0 12px;
-    overflow: visible;
+    padding: 2px 0 12px !important;
+    text-align: center !important;
+    overflow: hidden;
   }
   .dashboard-body .panel-sidebar-heading small {
-    display: block;
-    width: 100%;
-    font-size: 9px !important;
-    line-height: 1.4 !important;
-    letter-spacing: -.02em !important;
-    white-space: normal !important;
-    word-break: keep-all !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px;
+    width: 100% !important;
+    font-size: 7px !important;
+    font-weight: 650 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -.04em !important;
     overflow-wrap: normal !important;
+    word-break: normal !important;
     hyphens: none !important;
-    text-align: center;
+  }
+  .dashboard-body .panel-sidebar-heading small span {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap !important;
+    font-size: inherit;
   }
   .dashboard-body .panel-sidebar-heading strong {
     display: block;
-    font-size: 11px !important;
-    line-height: 1.28;
-    overflow-wrap: normal;
-    word-break: normal;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
     text-align: center;
   }
   .dashboard-body .panel-main { min-width: 0 !important; }
