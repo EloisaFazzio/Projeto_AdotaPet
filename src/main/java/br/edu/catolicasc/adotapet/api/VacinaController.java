@@ -120,12 +120,13 @@ public class VacinaController {
 
     public record VacinacaoListagem(Long animalId, String animal, String vacina,
                                    LocalDate dataAplicacao, LocalDate proximaDose,
-                                   boolean demonstracao) {
+                                   String statusAnimal, boolean demonstracao) {
         static VacinacaoListagem of(VacinacaoAnimal v) {
             boolean demonstracao=v.getVeterinario()!=null
                     && v.getVeterinario().contains("Registro demonstrativo");
             return new VacinacaoListagem(v.getAnimal().getId(),v.getAnimal().getNome(),
-                    v.getVacina().getNome(),v.getDataAplicacao(),v.getProximaDose(),demonstracao);
+                    v.getVacina().getNome(),v.getDataAplicacao(),v.getProximaDose(),
+                    v.getAnimal().getStatus().name(),demonstracao);
         }
     }
 
