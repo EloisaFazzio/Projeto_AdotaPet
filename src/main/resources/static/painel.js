@@ -89,13 +89,13 @@ function error(err) {
 }
 function clearError() { $("panel-alert").hidden=true; $("panel-alert").textContent=""; }
 const titles={
-  resumo:["Visão geral","Acompanhe a rotina da ONG com informações do banco de dados."],
-  animais:["Animais","Consulte os animais por situação e registre novas entradas."],
+  resumo:["Visão geral","Seu espaço para acompanhar os cuidados e as atividades de proteção animal."],
+  animais:["Animais","Organize os cadastros e acompanhe cada animal sob seus cuidados."],
   solicitacoes:["Solicitações","Analise pedidos e formalize adoções com responsabilidade."],
   adocoes:["Adoções","Consulte os processos formalizados e o acompanhamento pós-adoção."],
   vacinas:["Vacinas","Gerencie o catálogo de vacinas conforme a espécie."],
   aplicacoes:["Vacinações","Registre aplicações, consulte o histórico e acompanhe doses vencidas."],
-  abrigos:["Abrigos","Cadastre abrigos, atualize informações e organize voluntários."],
+  abrigos:["Abrigos","Conheça e acompanhe as organizações da rede AdotaPet."],
   usuarios:["Usuários","Administre perfis e desative contas mantendo o histórico."],
   relatorios:["Relatórios","Consulte os resultados reais de adoção e saúde animal."]
 };
@@ -149,13 +149,13 @@ function openForm(title,markup,submit) {
 function closeDialog() { if($("form-dialog").open) $("form-dialog").close(); }
 async function resumo() {
   const [abrigos,pedidos,pendentes,vencidas] = await Promise.all([
-    api(f("abrigos")),api(f("solicitacoes")),
+    api(f(admin()?"abrigos":"abrigos?minhas=true")),api(f("solicitacoes")),
     api(f("animais?size=1&status=DISPONIVEL")),api(f("vacinacoes/vencidas"))
   ]);
   const aguardando=pedidos.filter(p=>["PENDENTE","EM_ANALISE"].includes(p.status));
   $("panel-content").innerHTML=
     '<div class="metric-grid">'+stat(pendentes.totalElements||0,"Animais disponíveis","paw")+
-    stat(abrigos.length,"Abrigos cadastrados","home")+
+    stat(abrigos.length,admin()?"Abrigos cadastrados":"Meus abrigos","home")+
     stat(aguardando.length,"Solicitações em andamento","heart")+
     stat(vencidas.length,"Doses com data vencida","vaccine")+'</div>'+
     sec("Prioridades do dia",'<p class="panel-muted">Informações atualizadas diretamente pelo sistema.</p>'+
@@ -185,7 +185,7 @@ async function animais() {
   if(dados.excedidos.length) toast("Exibidos até 36 animais por status. A paginação administrativa ainda será ampliada.");
   action("+ Cadastrar animal",()=>formAnimal());
   $("panel-content").innerHTML=sec("Animais registrados",
-    '<p class="panel-muted">Os animais com histórico de adoção ou vacinação não podem ser excluídos. O status é gerenciado pelo fluxo de adoção.</p>')+
+    '<p class="panel-muted">Acompanhe os registros, os cuidados e a trajetória de cada animal.</p>')+
     table(["Nome","Espécie/porte","Abrigo/cidade","Status","Ações"],
       dados.animais.map(a=>row([
         "<b>"+esc(a.nome)+"</b>",
@@ -198,10 +198,10 @@ async function animais() {
 }
 async function formAnimal(id) {
   const [abrigos,a] = await Promise.all([
-    api(f("abrigos")),
+    api(f(admin()?"abrigos":"abrigos?minhas=true")),
     id ? api(f("animais/"+id)) : Promise.resolve(null)
   ]);
-  if(!abrigos.length){toast("Cadastre um abrigo antes de cadastrar um animal.");return;}
+  if(!abrigos.length){toast(admin()?"Cadastre um abrigo antes de cadastrar um animal.":"Sua conta ainda não está vinculada a uma organização. Solicite o vínculo ao administrador.");return;}
   openForm(id ? "Editar animal" : "Cadastrar animal",
     '<div class="panel-form-row">'+field("nome","Nome", "text",{required:true,maxlength:80,value:a?.nome})+
     select("abrigoId","Abrigo",abrigos.map(b=>[b.id,b.nome+" — "+b.cidade]),a?.abrigoId)+'</div>'+
@@ -347,10 +347,10 @@ async function formAplicacao(animalId) {
     }));
 }
 async function abrigos() {
-  const dados=await api(f("abrigos"));
+  const dados=await api(f(admin()?"abrigos":"abrigos?minhas=true"));
   if(admin()) action("+ Cadastrar abrigo",()=>formAbrigo());
   $("panel-content").innerHTML=sec("Abrigos cadastrados",
-    '<p class="panel-muted">A consulta pública mostra apenas informações resumidas. Dados de endereço e voluntários são restritos ao administrador.</p>')+
+    '<p class="panel-muted">Organizações que fazem parte da nossa rede de cuidado e acolhimento.</p>')+
     table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
       "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
       admin()?'<div class="table-actions">'+btn("Editar","editar-abrigo",a.id)+
