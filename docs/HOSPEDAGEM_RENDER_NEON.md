@@ -10,7 +10,7 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 | Banco de dados | Neon PostgreSQL | Armazenar usuários, abrigos, animais, solicitações e adoções |
 | Versão visual anterior | GitHub Pages | Permanecer disponível enquanto o novo serviço é validado |
 
-**Situação:** configuração do repositório preparada. Não consideramos a hospedagem concluída até criar os serviços nas contas Render/Neon e validar a URL real. Não há URL Render definitiva configurada neste documento.
+**Situação atual (29/11/2026):** ambiente acadêmico publicado no **Render Free** em **https://adotapet-academico-qqeq.onrender.com/**, com banco **Neon Free** conectado. O deploy foi confirmado como `Live` e 16 animais + 4 abrigos fictícios foram verificados no Neon. Os testes completos de login, imagens, fluxo de adoção e responsividade ainda precisam de validação em navegador; não usar dados pessoais reais.
 
 ## 1. Criar banco PostgreSQL no Neon
 
@@ -28,7 +28,7 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 ## 2. Conectar o Render ao GitHub
 
 1. Entrar em [Render](https://dashboard.render.com/) e conectar o repositório `EloisaFazzio/Projeto_AdotaPet`.
-2. Após a aprovação e integração do PR de infraestrutura na branch `main`, criar um **Blueprint** a partir do arquivo `render.yaml` do repositório.
+2. O serviço atual foi criado a partir da branch `feat/hospedagem-render-neon` e do arquivo `render.yaml`; manter a integração com `main` como etapa de revisão, não como pré-requisito já pendente para a infraestrutura existente.
 3. Confirmar que o Web Service está no plano **Free** e usa o `Dockerfile` do projeto. Não habilitar recursos pagos.
 4. Inserir os valores solicitados no formulário privado do Render:
 
@@ -47,10 +47,10 @@ Inicialmente disponibilizamos a apresentação visual do AdotaPet pelo **GitHub 
 
 Após a plataforma fornecer a URL HTTPS real, conferir os itens:
 
-- [ ] `https://SEU-SERVICO.onrender.com/` — página inicial e catálogo
-- [ ] `https://SEU-SERVICO.onrender.com/painel.html` — painel administrativo
-- [ ] `https://SEU-SERVICO.onrender.com/swagger-ui.html` — interface Swagger/OpenAPI
-- [ ] `https://SEU-SERVICO.onrender.com/v3/api-docs` — especificação OpenAPI
+- [ ] `https://adotapet-academico-qqeq.onrender.com/` — página inicial e catálogo
+- [ ] `https://adotapet-academico-qqeq.onrender.com/painel.html` — painel administrativo
+- [ ] `https://adotapet-academico-qqeq.onrender.com/swagger-ui.html` — interface Swagger/OpenAPI
+- [ ] `https://adotapet-academico-qqeq.onrender.com/v3/api-docs` — especificação OpenAPI
 - [ ] Conta ADMIN inicia sessão com os dados privados configurados no Render
 - [ ] Cadastro e login de ADOTANTE com **dados exclusivamente fictícios**
 - [ ] Cadastro, consulta, atualização e exclusão de um animal de teste
@@ -68,11 +68,17 @@ O sistema é um **protótipo acadêmico**, usando dados fictícios. A implantaç
 
 ## 5. Atualização dos links após homologação
 
-Quando o serviço Render estiver ativo, validado e tiver URL definitiva:
+O endereço do Render já está ativo. Para a homologação final:
 
 1. Adicionar a URL no README e na documentação da entrega acadêmica.
 2. Registrar os testes de login, CRUD, Swagger e persistência na Issue de infraestrutura.
 3. Encerrar a Issue e atualizar o PR apenas após a comprovação de funcionamento.
-4. Manter ou desativar a vitrine do GitHub Pages conforme a decisão da equipe.
+4. O GitHub Pages agora mantém somente uma página de encaminhamento para o Render; o código estático da demonstração continua no histórico do repositório.
 
 **Histórico técnico:** [Issue de evolução Render + Neon](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24).
+
+## 6. Endereço gratuito e redirecionamento
+
+**Site principal:** https://adotapet-academico-qqeq.onrender.com/
+
+**Endereço anterior:** https://eloisafazzio.github.io/Projeto_AdotaPet/ — encaminha visitantes ao endereço do Render via `site-demo/index.html` publicado pelo GitHub Pages. Não foi adquirido domínio pago. O plano Free do Render pode suspender por inatividade e o primeiro acesso pode demorar.
