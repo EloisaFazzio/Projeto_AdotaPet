@@ -391,13 +391,32 @@ async function formAplicacao(animalId) {
 async function abrigos() {
   const dados=await api(f("abrigos"));
   if(admin()) action("+ Cadastrar abrigo",()=>formAbrigo());
+  const acoes=a=>admin()?'<div class="ong-painel-acoes">'+
+    btn("Editar","editar-abrigo",a.id)+
+    btn("Voluntários","voluntarios",a.id)+
+    btn("Excluir","excluir-abrigo",a.id,"action-danger")+
+    '</div>':"";
+  const tabela=table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
+    "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
+    acoes(a)||"—"
+  ])));
+  const cartoes=dados.map(a=>
+    '<article class="ong-painel-card">'+
+    '<div class="ong-painel-card-cabecalho"><span class="ong-painel-marcador" aria-hidden="true">'+panelIcon("home")+'</span>'+
+    '<div class="ong-painel-titulo"><span class="ong-painel-legenda">ORGANIZAÇÃO PARCEIRA</span>'+
+    '<h3>'+esc(a.nome)+'</h3></div></div>'+
+    '<dl class="ong-painel-dados">'+
+    '<div><dt>Cidade</dt><dd>'+esc(a.cidade)+'</dd></div>'+
+    '<div><dt>UF</dt><dd>'+esc(a.uf)+'</dd></div>'+
+    '<div><dt>Capacidade</dt><dd>'+esc(a.capacidade)+' animais</dd></div>'+
+    '</dl>'+
+    (admin()?'<div class="ong-painel-card-rodape">'+acoes(a)+'</div>':'')+
+    '</article>'
+  ).join("");
   $("panel-content").innerHTML=sec("ONGs parceiras do AdotaPet",
     '<p class="panel-muted">Organizações que fazem parte da nossa rede de cuidado e acolhimento.</p>')+
-    table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
-      "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
-      admin()?'<div class="table-actions">'+btn("Editar","editar-abrigo",a.id)+
-        btn("Voluntários","voluntarios",a.id)+btn("Excluir","excluir-abrigo",a.id,"action-danger")+'</div>':"—"
-    ])));
+    '<div class="ong-painel-desktop">'+tabela+'</div>'+
+    '<div class="ong-painel-mobile">'+(cartoes||'<p class="panel-muted">Nenhuma organização cadastrada.</p>')+'</div>';
 }
 async function formAbrigo(id) {
   const a=id?await api(f("abrigos/"+id)):null;
