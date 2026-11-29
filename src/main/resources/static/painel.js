@@ -181,7 +181,8 @@ async function todosAnimais() {
   return {animais,excedidos};
 }
 async function animais() {
-  const dados=await todosAnimais();
+  const [dados,resumoVacinas]=await Promise.all([todosAnimais(),api(f("vacinacoes/resumo"))]);
+  const vacinados=new Map(resumoVacinas.map(v=>[Number(v.animalId),Number(v.dosesRegistradas)]));
   const meusAbrigos=admin()?null:await api(f("abrigos?minhas=true"));
   const idsMeus=new Set((meusAbrigos||[]).map(a=>Number(a.id)));
   if(dados.excedidos.length) toast("Exibidos até 36 animais por status. Use os filtros para encontrar outros.");
@@ -195,7 +196,8 @@ async function animais() {
     return '<article class="rede-animal-card"><div class="rede-animal-imagem">'+foto+'</div>'+
       '<div class="rede-animal-info"><span class="rede-animal-selo">ONG responsável: '+ong+'</span>'+
       '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+'</p>'+
-      '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+'</div>'+
+      '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+
+      (vacinados.has(Number(a.id))?'<span class="badge-vacinacao">Vacinação registrada ('+vacinados.get(Number(a.id))+' dose(s))</span>':'')+'</div>'+
       '<div class="rede-animal-acoes">'+(proprio?
         btn("Editar","editar-animal",a.id)+btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger"):
         '<span class="rede-encaminhar">'+(disponivel?'Outra ONG pode receber a indicação.':'Consulte a ONG antes de indicar.')+'</span>'+ (disponivel?btn("Copiar indicação","indicar-animal",a.id):""))+
