@@ -105,3 +105,30 @@
 @media (max-width:420px){
   .hero .hero-art{min-height:340px}
 }
+
+
+/* Simbolos originais da home: mesmo desenho vetorial em desktop e celular. */
+.hero .eyebrow-paw .welcome-starburst{
+  display:block;width:16px;height:16px;color:var(--green);
+}
+.hero .hero-note .star{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;
+}
+.hero .hero-note .adoption-sparkle{
+  display:block;width:22px;height:22px;color:#78bc5e;
+}
+.hero .hero-art .decor.star-one{
+  font-size:0;line-height:1;color:var(--green);
+}
+.hero .hero-art .decor.star-one .decorative-starburst{
+  display:block;width:48px;height:48px;
+}
+@media(max-width:650px){
+  .hero .hero-art .decor.star-one::before{content:none;display:none}
+  .hero .hero-art .decor.star-one .decorative-starburst{
+    display:block;width:36px;height:36px;
+  }
+  .hero .hero-note .star{
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+}
