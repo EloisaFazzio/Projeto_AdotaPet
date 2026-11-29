@@ -181,7 +181,7 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
    notepad .env
    ```
 
-4. Preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` e, se desejar, `ADOTAPET_ADMIN_NAME` com **valores próprios e privados**. O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md) explica como gerar o segredo JWT e as exigências das credenciais.
+4. Preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` e, se desejar, `ADOTAPET_ADMIN_NAME` com **valores próprios e privados**. Para visualizar o projeto com cadastros fictícios prontos, **mantenha `ADOTAPET_DEMO_SEED=true` no `.env`** (valor sugerido no `.env.example`). O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md) explica como gerar o segredo JWT e as exigências das credenciais.
 5. Abra o Docker Desktop e, no PowerShell, execute:
 
    ```powershell
@@ -192,6 +192,8 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
 6. Quando a aplicação iniciar, acesse **http://localhost:8080** (site) ou **http://localhost:8080/painel.html** (painel administrativo). Use as credenciais de administrador criadas no `.env`. Para encerrar a visualização dos logs, pressione **Ctrl+C**; os contêineres continuam em execução.
 
 **Banco de dados e catálogo preparados para o professor:** o Docker Compose cria um PostgreSQL independente e, em um banco novo, preenche automaticamente o `DemoDataBootstrap` no perfil `dev`, com **4 abrigos, 16 animais, vacinas, aplicações, usuários fictícios, solicitações em diferentes etapas, uma adoção e uma visita de acompanhamento**. Basta entrar no painel como ADMIN (credenciais definidas no `.env`) para explorar as funcionalidades, sem cadastrar tudo do zero. Os registros são **fictícios** e não copiam dados, fotografias enviadas ou senhas do banco online. Para iniciar sem dados fictícios, ajuste `ADOTAPET_DEMO_SEED=false` no `.env`. A carga não sobrescreve dados existentes. Consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+
+**Roteiro de visualização para o professor (sem cadastramento inicial):** depois de entrar com ADMIN no painel, visite **Abrigos → Usuários/Equipe → Animais → Vacinas/Vacinações → Solicitações → Adoções → Relatórios**. O cenário demonstrativo também contém uma visita de acompanhamento. No catálogo público, visualize os animais disponíveis. Os dados são criados **somente quando o banco local está vazio**. Se uma instalação anterior já contém cadastros, mantê-los é mais seguro do que apagar volumes; para uma avaliação com dados demonstrativos, use uma instalação local nova e isolada. **Não utilize `docker compose down -v` em um banco com dados que queira preservar.** Veja o [roteiro detalhado no guia de homologação](docs/HOMOLOGACAO_LOCAL.md#4-demonstração-para-o-professor--sem-cadastrar-tudo-do-zero).
 
 **Porta utilizada:** `8080` é a porta padrão do projeto. Não é necessário configurar portas alternativas ou restaurar backups para uma instalação normal. Se a porta `8080` já estiver ocupada por outra instalação, pare a aplicação anterior antes de iniciar a cópia — não execute as duas instâncias simultaneamente na mesma porta.
 
