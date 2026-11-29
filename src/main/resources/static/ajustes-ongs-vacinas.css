@@ -99,17 +99,23 @@
     align-items: stretch !important;
     min-width: 0 !important;
     padding-bottom: 18px !important;
+    isolation: isolate;
   }
   .dashboard-body .panel-sidebar {
-    position: sticky !important;
-    top: 78px !important;
-    align-self: start !important;
+    /* Fixo à janela, não ao grid: continua presente no fim da rolagem. */
+    position: fixed !important;
+    top: var(--adotapet-sidebar-top, 92px) !important;
+    bottom: 10px !important;
+    left: max(8px, calc((100vw - 560px) / 2)) !important;
+    right: auto !important;
+    align-self: auto !important;
     width: 84px !important;
     max-width: 84px !important;
     min-width: 0 !important;
-    height: calc(100dvh - 90px) !important;
-    min-height: 300px !important;
-    max-height: calc(100dvh - 90px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    z-index: 11 !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 12px 5px 9px !important;
