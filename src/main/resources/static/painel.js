@@ -186,7 +186,7 @@ async function animais() {
   const idsMeus=new Set((meusAbrigos||[]).map(a=>Number(a.id)));
   if(dados.excedidos.length) toast("Exibidos até 36 animais por status. Use os filtros para encontrar outros.");
   action("+ Cadastrar animal",()=>formAnimal());
-  const cards=dados.animais.map(a=>{
+  const cards=dados.animais.filter(a=>admin()||idsMeus.has(Number(a.abrigoId))||a.status==="DISPONIVEL").map(a=>{
     const proprio=admin()||idsMeus.has(Number(a.abrigoId));
     const disponivel=a.status==="DISPONIVEL";
     const nome=esc(a.nome),ong=esc(a.abrigo),cidade=esc(a.cidade||"");
