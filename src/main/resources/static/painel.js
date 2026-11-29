@@ -43,9 +43,8 @@ const textArea = (name,title,value="") =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><textarea id="f-'+esc(name)+
   '" name="'+esc(name)+'" maxlength="1000" required>'+esc(value)+'</textarea></div>';
 const sec = (title,inner) => '<section class="panel-card"><h2>'+esc(title)+'</h2>'+inner+'</section>';
-const panelIcon = (id="paw") => '<svg class="icon" aria-hidden="true" focusable="false"><use href="#'+id+'"></use></svg>';
-const stat = (number,text,icon="paw") =>
-  '<div class="metric"><div class="metric-icon" aria-hidden="true">'+panelIcon(icon)+'</div><strong>'+esc(number)+'</strong><span>'+esc(text)+'</span></div>';
+const stat = (number,text,icon="✧") =>
+  '<div class="metric"><div class="metric-icon" aria-hidden="true">'+icon+'</div><strong>'+esc(number)+'</strong><span>'+esc(text)+'</span></div>';
 const f = path => "/api/" + path;
 const hojeISO = () => {
   const h = new Date();
@@ -154,10 +153,10 @@ async function resumo() {
   ]);
   const aguardando=pedidos.filter(p=>["PENDENTE","EM_ANALISE"].includes(p.status));
   $("panel-content").innerHTML=
-    '<div class="metric-grid">'+stat(pendentes.totalElements||0,"Animais disponíveis","paw")+
-    stat(abrigos.length,"Abrigos cadastrados","home")+
-    stat(aguardando.length,"Solicitações em andamento","heart")+
-    stat(vencidas.length,"Doses com data vencida","vaccine")+'</div>'+
+    '<div class="metric-grid">'+stat(pendentes.totalElements||0,"Animais disponíveis","<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#paw\"></use></svg>")+
+    stat(abrigos.length,"Abrigos cadastrados","⌂")+
+    stat(aguardando.length,"Solicitações em andamento","♡")+
+    stat(vencidas.length,"Doses com data vencida","✚")+'</div>'+
     sec("Prioridades do dia",'<p class="panel-muted">Informações atualizadas diretamente pelo sistema.</p>'+
       (aguardando.length?'<p><strong>'+aguardando.length+'</strong> pedido(s) aguardam análise ou conclusão.</p>':
       '<p>Não há solicitações ativas no momento.</p>')+
@@ -447,9 +446,9 @@ async function relatorios() {
   const hoje=hojeISO();
   const primeiro=hoje.substring(0,7)+"-01";
   $("panel-content").innerHTML=
-    '<div class="metric-grid">'+stat(total,"Animais no sistema","paw")+
-    stat(statuses.ADOTADO||0,"Animais adotados","heart")+
-    stat(vencidas.length,"Doses vencidas","vaccine")+'</div>'+
+    '<div class="metric-grid">'+stat(total,"Animais no sistema","<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#paw\"></use></svg>")+
+    stat(statuses.ADOTADO||0,"Animais adotados","♡")+
+    stat(vencidas.length,"Doses vencidas","✚")+'</div>'+
     sec("Distribuição dos animais por status",'<div class="panel-facts">'+barras+'</div>')+
     sec("Adoções por período",'<form id="period-form" class="inline-filters">'+
       field("de","Data inicial","date",{required:true,value:primeiro})+
