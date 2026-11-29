@@ -136,7 +136,11 @@ class FluxoHomologacaoTest {
                 .header("Authorization",tokenAdotante)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body(Map.of("animalId",animalId,
-                        "justificativa","Tenho ambiente seguro e condições de cuidar do animal."))))
+                        "justificativa","Tenho ambiente seguro e condições de cuidar do animal.",
+                        "telefoneContato","47999998888", "tipoMoradia","CASA",
+                        "disponibilidade","Tenho rotina para cuidados, alimentação e passeios.",
+                        "experienciaAnimais","Já tive animais de estimação.",
+                        "aceitaDocumentacao",true))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDENTE"))
                 .andReturn()).get("id").asLong();
