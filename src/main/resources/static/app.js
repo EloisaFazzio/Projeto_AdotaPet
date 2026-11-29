@@ -282,7 +282,7 @@ async function modalMeusPedidos() {
       '<button type="button" data-user-doc-download="'+Number(d.id)+'" class="text-button">Baixar</button>'+
       '<button type="button" data-user-doc-delete="'+Number(d.id)+'" class="text-button">Excluir</button></div>').join("");
     const docsHtml='<details class="request-item" open><summary><strong>Minha documentação de adoção</strong></summary>'+
-      '<p class="dialog-msg">Confira os documentos para a avaliação. Para sua segurança, use apenas arquivos de demonstração neste projeto acadêmico.</p>'+
+      '<p class="dialog-msg">Acompanhe os documentos solicitados e envie os arquivos necessários para a análise da sua adoção.</p>'+
       '<div class="doc-checklist">'+pendentes+'</div><div>'+listaDocs+'</div>'+
       '<form id="adopter-doc-form" class="adoption-form"><div class="form-field"><label for="adopter-doc-tipo">Tipo de documento</label>'+
       '<select id="adopter-doc-tipo"><option value="IDENTIFICACAO">Documento de identificação</option>'+
@@ -461,17 +461,27 @@ $("btn-clear").addEventListener("click", () => {
   paginaAtual = 0;
   carregarCatalogo();
 });
+// A paginação deve apresentar imediatamente o começo dos novos cartões,
+// sem manter a posição da página perto dos botões no rodapé.
+async function navegarPagina(numero) {
+  if (!Number.isInteger(numero) || numero < 0 || numero >= totalPaginas || numero === paginaAtual) return;
+  paginaAtual = numero;
+  await carregarCatalogo();
+  // Após o novo conteúdo ser desenhado, posicionar o início da galeria sob o cabeçalho.
+  requestAnimationFrame(() => {
+    const galeria = $("pet-grid");
+    if (galeria && galeria.children.length) {
+      const topo = galeria.getBoundingClientRect().top + window.scrollY - 105;
+      window.scrollTo({top: Math.max(0, topo), behavior:"smooth"});
+    }
+  });
+}
 $("page-label").addEventListener("click", event => {
-  const botao=event.target.closest("button[data-pagina]");
-  if(!botao)return;
-  const proxima=Number(botao.dataset.pagina);
-  if(Number.isInteger(proxima) && proxima>=0 && proxima<totalPaginas && proxima!==paginaAtual){
-    paginaAtual=proxima;
-    carregarCatalogo();
-  }
+  const botao = event.target.closest("button[data-pagina]");
+  if (botao) navegarPagina(Number(botao.dataset.pagina));
 });
-$("prev-page").addEventListener("click", () => {if (paginaAtual > 0) {paginaAtual--;carregarCatalogo();}});
-$("next-page").addEventListener("click", () => {if (paginaAtual < totalPaginas - 1) {paginaAtual++;carregarCatalogo();}});
+$("prev-page").addEventListener("click", () => navegarPagina(paginaAtual - 1));
+$("next-page").addEventListener("click", () => navegarPagina(paginaAtual + 1));
 $("btn-account").addEventListener("click", () => modalAutenticacao("login"));
 $("btn-requests").addEventListener("click", modalMeusPedidos);
 $("btn-staff").addEventListener("click", () => { window.location.href = "/painel.html"; });
