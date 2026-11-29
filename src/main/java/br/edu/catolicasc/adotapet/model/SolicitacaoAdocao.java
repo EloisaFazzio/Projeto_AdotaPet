@@ -34,6 +34,22 @@ public class SolicitacaoAdocao {
     @Column(nullable = false, length = 1000)
     private String justificativa;
 
+    /** Dados de triagem privados; sem anexos de documentos na plataforma. */
+    @Column(name = "telefone_contato", length = 24)
+    private String telefoneContato;
+
+    @Column(name = "tipo_moradia", length = 45)
+    private String tipoMoradia;
+
+    @Column(name = "experiencia_animais", length = 600)
+    private String experienciaAnimais;
+
+    @Column(name = "disponibilidade", length = 600)
+    private String disponibilidade;
+
+    @Column(name = "aceita_documentacao", nullable = false)
+    private boolean aceitaDocumentacao = false;
+
     @Column(length = 1000)
     private String parecer;
 
@@ -145,6 +161,17 @@ public class SolicitacaoAdocao {
     public void setJustificativa(String justificativa) {
         this.justificativa = justificativa;
     }
+
+    public String getTelefoneContato() { return telefoneContato; }
+    public void setTelefoneContato(String v) { this.telefoneContato = v; }
+    public String getTipoMoradia() { return tipoMoradia; }
+    public void setTipoMoradia(String v) { this.tipoMoradia = v; }
+    public String getExperienciaAnimais() { return experienciaAnimais; }
+    public void setExperienciaAnimais(String v) { this.experienciaAnimais = v; }
+    public String getDisponibilidade() { return disponibilidade; }
+    public void setDisponibilidade(String v) { this.disponibilidade = v; }
+    public boolean isAceitaDocumentacao() { return aceitaDocumentacao; }
+    public void setAceitaDocumentacao(boolean v) { this.aceitaDocumentacao = v; }
 
     public String getParecer() {
         return parecer;
