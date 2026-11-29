@@ -87,14 +87,11 @@ public class AnimalController {
                                     Authentication autenticacao) {
         if (page < 0 || size < 1) throw new IllegalArgumentException("Paginação inválida.");
         final StatusAnimal filtroStatus = equipe(autenticacao) && status != null ? status : StatusAnimal.DISPONIVEL;
-        final Set<Long> permitidos = abrigosDoVoluntario(autenticacao);
+        // Consulta de toda a rede para indicações entre ONGs. Edição permanece
+        // restrita à organização vinculada ao voluntário.
         Specification<Animal> spec = (raiz, query, cb) -> {
             List<Predicate> filtros = new ArrayList<>();
             filtros.add(cb.equal(raiz.get("status"), filtroStatus));
-            if (permitidos != null) {
-                if (permitidos.isEmpty()) return cb.disjunction();
-                filtros.add(raiz.get("abrigo").get("id").in(permitidos));
-            }
             if (especie != null) filtros.add(cb.equal(raiz.get("especie"), especie));
             if (porte != null) filtros.add(cb.equal(raiz.get("porte"), porte));
             if (sexo != null) filtros.add(cb.equal(raiz.get("sexo"), sexo));
@@ -110,7 +107,8 @@ public class AnimalController {
     @Transactional(readOnly = true)
     public AnimalResumo detalhe(@PathVariable Long id, Authentication autenticacao) {
         Animal animal = animais.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado."));
-        conferirAcesso(autenticacao, animal.getAbrigo().getId());
+        // Outros animais da rede podem ser consultados para indicação, sem
+        // liberar edição, vacinação ou acesso aos pedidos de outras ONGs.
         if (!equipe(autenticacao) && !animal.estaDisponivel())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não disponível.");
         return AnimalResumo.of(animal);
