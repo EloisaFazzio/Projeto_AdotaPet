@@ -42,6 +42,8 @@ $bytes = New-Object byte[] 32
 
 Copie o resultado para o campo JWT_SECRET do arquivo .env. O arquivo .env está incluído no .gitignore para não ser enviado ao GitHub.
 
+**Demonstração pronta para avaliação:** mantenha `ADOTAPET_DEMO_SEED=true` no `.env` (já vem assim no `.env.example`). Essa opção só popula dados fictícios quando o projeto é executado com o perfil `dev` e em banco local. Defina `false` para iniciar sem a carga.
+
 ## 3. Iniciar o site
 
 ~~~powershell
@@ -59,24 +61,28 @@ Quando o servidor terminar de inicializar, acesse no navegador:
 
 Faça login com as credenciais administrativas definidas no .env. Em seguida, clique em **Área da ONG** para abrir o painel.
 
-**Contas de avaliação:** a seção [Acessos para avaliação acadêmica](../README.md#acessos-para-avaliação-acadêmica--administrador-e-voluntário) informa as credenciais de demonstração escolhidas pela equipe. No computador do avaliador, o banco é novo: a conta ADMIN utiliza os valores definidos no `.env` e a conta VOLUNTARIO deve ser criada no painel e vinculada a uma ONG. Para novos usuários, a senha precisa ter pelo menos oito caracteres; a senha de seis caracteres divulgada para o voluntário não pode ser usada em um cadastro novo.
+**Contas para avaliação:** o administrador local utiliza exclusivamente as credenciais definidas pelo professor no `.env`. A carga fictícia cria um perfil VOLUNTARIO vinculado a um abrigo e quatro adotantes, mas com **senhas aleatórias não divulgadas**; essas contas servem para visualizar registros, não para login. Se o professor quiser testar a interface como VOLUNTARIO, o administrador poderá criar uma conta de teste com senha própria ou redefinir uma senha demonstrativa. Os logins apresentados no README para o site online **não são copiados** para o banco local.
 
 
-**Primeira execução:** um banco PostgreSQL novo começa sem os registros do ambiente original. Não interprete o catálogo vazio como falha de download: cadastre abrigos e animais fictícios pelo painel ou utilize a carga demonstrativa de desenvolvimento conforme o README. Não restaure backups privados durante a avaliação.
+**Primeira execução:** no Docker Compose, um banco PostgreSQL novo é automaticamente preenchido com **4 abrigos, 16 animais, 4 vacinas, exemplos de vacinação, 4 adotantes, um voluntário fictício vinculado, solicitações com diferentes status, uma adoção formalizada e uma visita de acompanhamento**. Todos os nomes e informações são fictícios. A carga é idempotente: reiniciar o projeto não duplica os registros. Não restaure backups privados durante a avaliação. Se o volume local já contiver dados, a carga evita sobrescrever os dados existentes; não apague o volume para refazer a demonstração sem antes salvar seus próprios registros.
 
-## 4. Sequência sugerida de testes
+## 4. Demonstração para o professor — sem cadastrar tudo do zero
 
-1. **Abrigos:** com ADMIN, cadastre um abrigo fictício com sua capacidade.
-2. **Equipe:** crie um usuário VOLUNTARIO e vincule-o ao abrigo.
-3. **Animais:** cadastre um animal fictício. Ele deve aparecer no catálogo público enquanto DISPONIVEL.
-4. **Vacinação:** crie uma vacina compatível com a espécie e registre sua aplicação.
-5. **Adotante:** crie uma conta distinta usando o formulário do site e envie uma solicitação.
-6. **Solicitações:** com a equipe, inicie a análise e registre um parecer de aprovação.
-7. **Adoção:** formalize com confirmação de que o termo foi assinado; o animal deve passar a ADOTADO.
-8. **Visitas:** como VOLUNTARIO, registre a visita de acompanhamento.
-9. **Relatórios:** com ADMIN, consulte contagem de animais por status e adoções por período.
+Depois de iniciar com o Docker Compose e acessar o painel usando o ADMIN configurado no `.env`, o professor pode **explorar os registros já preparados**:
 
-Os estados do modelo UML são: DISPONIVEL, EM_TRATAMENTO, EM_PROCESSO_ADOCAO, ADOTADO para Animal; PENDENTE, EM_ANALISE, APROVADA, REJEITADA, CANCELADA para SolicitacaoAdocao.
+1. **Abrigos:** visualizar os quatro abrigos fictícios e suas capacidades.
+2. **Equipe:** conferir o voluntário demonstrativo vinculado ao primeiro abrigo na área de usuários/abrigos.
+3. **Animais:** visualizar 16 animais, incluindo disponíveis, em tratamento e adotado; conferir o catálogo público.
+4. **Vacinação:** consultar quatro vacinas e aplicações já registradas com próximas doses.
+5. **Adotantes:** conferir os quatro perfis fictícios criados para demonstrar solicitações.
+6. **Solicitações:** visualizar exemplos pendentes, em análise, aprovados e rejeitados, além da triagem.
+7. **Adoção:** consultar a adoção formalizada com termo fictício assinado.
+8. **Visitas:** conferir a visita de acompanhamento vinculada à adoção.
+9. **Relatórios:** visualizar os totais por situação e as adoções por período (há uma adoção fictícia recente).
+
+**Importante:** estes são exemplos didáticos, **não uma cópia dos registros reais ou demonstrativos do banco online**. As imagens enviadas para o banco online também não são transferidas pelo GitHub. Os dados locais do professor ficam independentes. O administrador pode continuar criando e alterando registros para demonstrar as operações CRUD.
+
+Para desativar o cenário automático, ajuste `ADOTAPET_DEMO_SEED=false` no `.env` antes de iniciar uma instalação nova. Essa configuração não remove dados já gravados no banco.
 
 ## 5. Parar o ambiente sem perder os dados
 
