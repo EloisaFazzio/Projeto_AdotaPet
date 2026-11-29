@@ -221,26 +221,51 @@ async function formAnimal(id) {
 }
 async function solicitacoes() {
   const pedidos=await api(f("solicitacoes"));
-  $("panel-content").innerHTML=sec("Solicitações de adoção",
-    '<p class="panel-muted">Avalie cada pedido com atenção e acompanhe as próximas etapas da adoção.</p>')+
-    table(["Animal / adotante","Status","Justificativa / parecer","Ações"],
-      pedidos.map(p=>row([
-        "<b>"+esc(p.animal)+"</b><span class='sub'>"+esc(p.adotante)+"</span>",
-        badge(p.status),
-        '<div>'+esc(p.justificativa)+'</div>'+
-        (p.parecer?"<span class='sub'>Parecer: "+esc(p.parecer)+"</span>":""),
-        '<div class="table-actions">'+
+  const cards=pedidos.length ? pedidos.map(p=>{
+    const status=badge(p.status);
+    const statusLabel=p.status==="PENDENTE"?"Aguardando análise":p.status==="EM_ANALISE"?"Em avaliação":label(p.status);
+    const telefone=p.telefoneContato?'<a href="tel:'+esc(p.telefoneContato.replace(/[^0-9+]/g,""))+'">'+esc(p.telefoneContato)+'</a>':'Contato ainda não informado';
+    const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
+    const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
+    const acoes='<div class="pedido-acoes">'+
         (p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
         (p.status==="EM_ANALISE"?btn("Aprovar","aprovar",p.id):"")+
         (["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
-        (p.status==="APROVADA"?btn("Formalizar","formalizar",p.id):"")+
-        '</div>'
-      ])))+
+        (p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
+        '</div>';
+    return '<article class="pedido-card"><div class="pedido-top">'+foto+
+      '<div class="pedido-identidade"><span class="pedido-eyebrow">SOLICITAÇÃO #'+Number(p.id)+'</span>'+
+      '<h3>'+esc(p.animal)+'</h3><p><strong>Adotante:</strong> '+esc(p.adotante)+'</p>'+
+      '<div class="pedido-status">'+status+' <small>'+esc(statusLabel)+'</small></div></div></div>'+
+      '<div class="pedido-informacoes">'+
+       '<div class="pedido-dado"><span>Telefone / WhatsApp</span><strong>'+telefone+'</strong></div>'+
+       '<div class="pedido-dado"><span>Moradia</span><strong>'+esc(moradia)+'</strong></div>'+
+       '<div class="pedido-dado"><span>Documentação</span><strong>'+(p.aceitaDocumentacao?'Disponível para apresentar':'Pendente de confirmação')+'</strong></div>'+
+      '</div>'+
+      '<div class="pedido-texto"><h4>Motivo da adoção</h4><p>'+esc(p.justificativa)+'</p></div>'+
+      (p.disponibilidade?'<div class="pedido-texto"><h4>Rotina e cuidados</h4><p>'+esc(p.disponibilidade)+'</p></div>':'')+
+      (p.experienciaAnimais?'<div class="pedido-texto"><h4>Experiência com animais</h4><p>'+esc(p.experienciaAnimais)+'</p></div>':'')+
+      (p.parecer?'<div class="pedido-texto"><h4>Parecer da equipe</h4><p>'+esc(p.parecer)+'</p></div>':'')+
+      acoes+'</article>';
+  }).join(""):'<div class="pedido-vazio"><h3>Nenhuma solicitação no momento</h3><p>Novos pedidos de adoção aparecerão aqui para avaliação.</p></div>';
+  $("panel-content").innerHTML='<section class="pedido-area"><div class="pedido-cabecalho">'+
+    '<div><span class="eyebrow">ADOÇÃO RESPONSÁVEL</span><h2>Solicitações de adoção</h2><p>Avalie cada história, entre em contato e acompanhe todas as etapas com cuidado.</p></div>'+
+    '<span class="pedido-contador">'+pedidos.length+' solicitações</span></div>'+
+    '<div class="pedido-lista">'+cards+'</div></section>'+
     sec("Acompanhamento pós-adoção",
-      '<p class="panel-muted">A formalização da adoção retorna o número da adoção. Informe esse número para registrar uma visita de acompanhamento.</p>'+
+      '<p class="panel-muted">Após formalizar uma adoção, você pode acompanhar as visitas e os cuidados com o animal.</p>'+
       '<div class="table-actions">'+
       (admin() ? '' : '<button type="button" class="btn btn-outline" data-open="visita">Registrar visita</button>')+
       '<button type="button" class="btn btn-outline" data-open="historico-visitas">Consultar visitas</button></div>');
+  document.querySelectorAll(".pedido-foto").forEach(img=>{
+    const nome=img.dataset.pedidoNome;
+    const reserva=window.AdotaPetRetratos?.arquivo(nome);
+    img.onerror=()=>{
+      if(reserva&&img.getAttribute("src")!==reserva){img.onerror=()=>{img.style.display="none"};img.src=reserva;}
+      else img.style.display="none";
+    };
+    img.src=f("animais/"+encodeURIComponent(img.dataset.pedidoFoto)+"/imagem");
+  });
 }
 async function adocoes() {
   const lista=await api(f("adocoes"));
