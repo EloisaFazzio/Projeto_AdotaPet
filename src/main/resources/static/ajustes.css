@@ -338,3 +338,30 @@
   .dashboard-body .panel-sidebar nav button{font-size:.55rem}
   .dashboard-body .panel-card{padding:12px 10px}
 }
+
+/* Catálogo: cidade completa e botão bem alinhado em telas pequenas. */
+@media (max-width: 800px) {
+  .pet-card .pet-content .pet-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+  }
+  .pet-card .pet-content .pet-footer .location {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.45;
+    font-size: .86rem;
+  }
+  .pet-card .pet-content .pet-footer .btn {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+  }
+}
