@@ -47,3 +47,119 @@
     width:36px;height:36px;
   }
 }
+
+
+/* Painel administrativo: manter a navegação vertical à esquerda no celular.
+   Escopo restrito à dashboard, sem alterar a home ou a visualização desktop. */
+@media (max-width:720px){
+  .dashboard-body .panel-shell{
+    display:grid;
+    grid-template-columns:clamp(112px,31vw,156px) minmax(0,1fr);
+    align-items:start;
+    gap:10px;
+    padding:18px 0 48px;
+  }
+  .dashboard-body .panel-sidebar{
+    display:block;
+    position:sticky;
+    top:90px;
+    margin:0;
+    padding:13px 7px;
+    min-width:0;
+    max-width:100%;
+    overflow:visible;
+    border-radius:17px;
+  }
+  .dashboard-body .panel-sidebar-heading{
+    padding:0 5px 11px;
+  }
+  .dashboard-body .panel-sidebar-heading small{
+    font-size:.55rem;
+    letter-spacing:.07em;
+    overflow-wrap:anywhere;
+  }
+  .dashboard-body .panel-sidebar-heading strong{
+    font-size:.93rem;
+    line-height:1.2;
+  }
+  .dashboard-body .panel-sidebar nav{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    overflow:visible;
+    white-space:normal;
+    gap:4px;
+    padding:10px 0 0;
+  }
+  .dashboard-body .panel-sidebar nav button{
+    display:flex;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    flex:initial;
+    align-items:center;
+    justify-content:flex-start;
+    gap:6px;
+    padding:10px 5px;
+    font-size:.71rem;
+    line-height:1.2;
+    text-align:left;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    border-radius:10px;
+  }
+  .dashboard-body .panel-sidebar nav button .icon{
+    flex:0 0 17px!important;
+    width:17px!important;
+    height:17px!important;
+  }
+  .dashboard-body .panel-sidebar nav button span{
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .dashboard-body .panel-sidebar nav button.active:before{
+    flex:0 0 3px;
+    width:3px;
+    height:15px;
+  }
+  .dashboard-body .panel-main,
+  .dashboard-body .panel-content,
+  .dashboard-body .panel-heading{min-width:0}
+  .dashboard-body .panel-heading{
+    display:block;
+    margin-top:0;
+  }
+  .dashboard-body .panel-heading h1{
+    font-size:clamp(1.35rem,5vw,1.9rem);
+    overflow-wrap:anywhere;
+  }
+  .dashboard-body .panel-heading p{
+    font-size:.78rem;
+  }
+  .dashboard-body #view-actions{margin-top:12px}
+  .dashboard-body .panel-card{padding:12px;min-width:0}
+  .dashboard-body .metric-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+  }
+  .dashboard-body .metric{
+    min-width:0;
+    min-height:110px;
+    padding:12px;
+  }
+  .dashboard-body .metric strong{font-size:1.65rem}
+  .dashboard-body .panel-table-wrap{
+    display:block;
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .dashboard-body .panel-table{min-width:420px}
+  .dashboard-body .panel-form-row,
+  .dashboard-body .panel-facts{grid-template-columns:minmax(0,1fr)}
+  .dashboard-body .inline-filters .panel-field{min-width:0;width:100%}
+}
+@media (max-width:390px){
+  .dashboard-body .panel-shell{grid-template-columns:108px minmax(0,1fr);gap:8px}
+  .dashboard-body .panel-sidebar nav button{font-size:.67rem;padding:9px 4px;gap:4px}
+  .dashboard-body .panel-sidebar nav button .icon{flex-basis:15px!important;width:15px!important;height:15px!important}
+}
