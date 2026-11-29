@@ -159,7 +159,7 @@ jdbc:postgresql://<host>:5432/<database>
 ```
 
 
-**Versão integrada para avaliação:** o código mais recente do frontend e do backend foi incorporado à `main` após a resolução dos conflitos entre branches e validação dos testes Java no GitHub Actions. Para reproduzir localmente, siga as instruções abaixo. A instalação local utiliza um banco próprio e **não** copia os dados da hospedagem nem senhas do ambiente online. A verificação de ponta a ponta no computador do avaliador continua recomendada.
+**Versão integrada para avaliação:** o frontend e o backend atualizados estão na branch `main` após a integração do [PR #28](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28). Foram aprovados testes Java, frontend, homologação HTTP/navegador e uma [instalação limpa com Docker Compose + PostgreSQL](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml). Para reproduzir localmente, siga as instruções abaixo. A instalação local utiliza banco próprio e **não** copia dados nem senhas do ambiente online. Recomenda-se repetir a verificação no computador do avaliador.
 
 ## ✅ Baixar e executar o AdotaPet do GitHub (Windows)
 
