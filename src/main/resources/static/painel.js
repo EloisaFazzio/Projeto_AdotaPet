@@ -189,7 +189,7 @@ async function animais() {
     table(["Nome","Espécie/porte","Abrigo/cidade","Status","Ações"],
       dados.animais.map(a=>row([
         "<b>"+esc(a.nome)+"</b>",
-        esc(label(a.especie))+" · "+esc(label(a.porte)),
+        esc(a.especie==="OUTRA" && a.raca ? a.raca : label(a.especie)+(a.raca?" · "+a.raca:""))+" · "+esc(label(a.porte)),
         esc(a.abrigo)+"<span class='sub'>"+esc(a.cidade)+"</span>",
         badge(a.status),
         '<div class="table-actions">'+btn("Editar","editar-animal",a.id)+
