@@ -1,0 +1,34 @@
+# Configuração de serviço web para a demonstração acadêmica completa.
+# O PostgreSQL é criado separadamente no Neon (plano Free).
+# Nenhum segredo ou credencial é armazenado neste arquivo.
+services:
+  - type: web
+    name: adotapet-academico
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: academico
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADOTAPET_ADMIN_EMAIL
+        sync: false
+      - key: ADOTAPET_ADMIN_PASSWORD
+        sync: false
+      - key: ADOTAPET_ADMIN_NAME
+        value: Administrador
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=55.0 -XX:+UseSerialGC -XX:ActiveProcessorCount=1
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "3"
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
