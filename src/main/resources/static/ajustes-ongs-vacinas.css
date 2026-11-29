@@ -91,140 +91,113 @@
 
 
 
-/* Navegação organizada no desktop sem alterar a grade original. */
-.dashboard-body .panel-sidebar-menu,
-.dashboard-body .panel-sidebar-footer { display: contents; }
+/* Desktop: manter os botões no mesmo fluxo de navegação. */
+.dashboard-body .panel-sidebar-menu,.dashboard-body .panel-sidebar-footer{display:contents}
 
-/* Mobile: distribui os ícones e mantém Relatórios na base, sem espaço vazio. */
+/* Correção definitiva do layout lateral mobile.
+   overflow:clip não cria um contêiner de rolagem extra que quebra sticky no Safari. */
 @media (max-width: 800px) {
+  html:has(body.dashboard-body),
+  body.dashboard-body {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
   .dashboard-body .panel-shell {
+    position: relative !important;
     display: grid !important;
     grid-template-columns: 84px minmax(0, 1fr) !important;
     gap: 10px !important;
     align-items: stretch !important;
+    overflow: visible !important;
     min-width: 0 !important;
-    isolation: auto !important;
   }
   .dashboard-body .panel-sidebar {
     position: relative !important;
     top: auto !important;
-    bottom: auto !important;
     align-self: stretch !important;
-    width: 84px !important;
-    max-width: 84px !important;
     height: auto !important;
     min-height: 100% !important;
     max-height: none !important;
-    padding: 10px 4px 12px !important;
-    margin: 0 !important;
+    width: 84px !important;
+    max-width: 84px !important;
     overflow: visible !important;
-    box-sizing: border-box !important;
+    padding: 9px 4px !important;
+    margin: 0 !important;
     background: #062f29 !important;
     border-radius: 18px !important;
-    z-index: auto !important;
   }
   .dashboard-body .panel-sidebar-inner {
     position: sticky !important;
-    top: 92px !important;
-    height: calc(100dvh - 105px) !important;
-    max-height: calc(100dvh - 105px) !important;
+    top: 94px !important;
+    bottom: auto !important;
+    height: calc(100dvh - 108px) !important;
+    max-height: calc(100dvh - 108px) !important;
     min-height: 0 !important;
-    width: 100%;
+    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
-    overflow: hidden !important;
+    width: 100% !important;
   }
   .dashboard-body .panel-sidebar-heading {
     flex: 0 0 auto !important;
-    text-align: center !important;
-    padding: 3px 0 9px !important;
-    border-bottom: 1px solid rgba(218,238,219,.25);
   }
-  .dashboard-body .panel-sidebar-heading small {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 2px !important;
-    font-size: 7px !important;
-    line-height: 1.2 !important;
-    letter-spacing: -.02em !important;
-    overflow-wrap: normal !important;
-    word-break: normal !important;
-    hyphens: none !important;
-  }
-  .dashboard-body .panel-sidebar-heading small span {
-    white-space: nowrap !important;
-    font-size: inherit !important;
-  }
-  .dashboard-body .panel-sidebar-heading strong {
-    display: block;
-    font-size: 10px !important;
-    line-height: 1.22 !important;
-    margin-top: 7px !important;
-  }
-  .dashboard-body .panel-sidebar nav {
+  .dashboard-body #panel-nav {
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
-    width: 100%;
-    gap: 0 !important;
-    padding: 8px 0 0 !important;
     overflow: hidden !important;
-    white-space: normal !important;
+    padding: 8px 0 0 !important;
+    gap: 0 !important;
   }
-  .dashboard-body .panel-sidebar-menu {
+  .dashboard-body #panel-nav .panel-sidebar-menu {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
-    gap: 5px !important;
     overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: clip !important;
+    gap: 4px !important;
     scrollbar-width: none;
   }
-  .dashboard-body .panel-sidebar-menu::-webkit-scrollbar { display: none; }
-  .dashboard-body .panel-sidebar-footer {
+  .dashboard-body #panel-nav .panel-sidebar-menu::-webkit-scrollbar { display: none; }
+  .dashboard-body #panel-nav .panel-sidebar-footer {
     display: block !important;
     flex: 0 0 auto !important;
-    margin-top: 8px !important;
-    padding-top: 6px !important;
-    border-top: 1px solid rgba(218,238,219,.23);
+    margin: 6px 0 0 !important;
+    padding: 7px 0 0 !important;
+    border-top: 1px solid rgba(218,238,219,.25);
   }
-  .dashboard-body .panel-sidebar-footer:has(button[hidden]) {
+  .dashboard-body #panel-nav .panel-sidebar-footer:has(button[hidden]) {
     display: none !important;
   }
-  .dashboard-body .panel-sidebar-menu button,
-  .dashboard-body .panel-sidebar-footer button {
+  .dashboard-body #panel-nav button {
     display: flex !important;
+    flex: 0 0 auto !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 0 0 auto !important;
     width: 100% !important;
-    min-height: 48px !important;
-    padding: 7px 2px !important;
-    gap: 4px !important;
+    min-height: 47px !important;
+    padding: 6px 2px !important;
+    gap: 3px !important;
+    box-sizing: border-box !important;
     border-radius: 11px !important;
     font-size: .59rem !important;
     line-height: 1.15 !important;
-    white-space: normal !important;
-    box-sizing: border-box !important;
   }
-  .dashboard-body .panel-sidebar-footer button:not([hidden]) {
+  .dashboard-body #panel-nav button[hidden] { display: none !important; }
+  .dashboard-body #panel-nav .panel-sidebar-footer button:not([hidden]) {
     background: #10473b !important;
   }
-  .dashboard-body .panel-sidebar-footer button.active {
+  .dashboard-body #panel-nav .panel-sidebar-footer button.active {
     background: #2b6553 !important;
   }
-  .dashboard-body .panel-sidebar nav button[hidden] { display: none !important; }
-  .dashboard-body .sidebar-tip { display: none !important; }
   .dashboard-body .panel-main {
+    min-width: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-width: 0 !important;
+    overflow: visible !important;
   }
 }
