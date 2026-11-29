@@ -3,6 +3,7 @@ package br.edu.catolicasc.adotapet.api;
 import br.edu.catolicasc.adotapet.model.*;
 import br.edu.catolicasc.adotapet.model.enums.*;
 import br.edu.catolicasc.adotapet.repository.*;
+import br.edu.catolicasc.adotapet.security.EscopoVoluntario;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,9 +24,12 @@ public class SolicitacaoController {
     private final SolicitacaoAdocaoRepository solicitacoes;
     private final AnimalRepository animais;
     private final UsuarioRepository usuarios;
+    private final EscopoVoluntario escopo;
 
-    public SolicitacaoController(SolicitacaoAdocaoRepository solicitacoes, AnimalRepository animais, UsuarioRepository usuarios) {
+    public SolicitacaoController(SolicitacaoAdocaoRepository solicitacoes, AnimalRepository animais,
+                                 UsuarioRepository usuarios, EscopoVoluntario escopo) {
         this.solicitacoes = solicitacoes; this.animais = animais; this.usuarios = usuarios;
+        this.escopo = escopo;
     }
 
     public record NovoPedido(@NotNull Long animalId, @NotBlank String justificativa) {}
@@ -78,9 +82,11 @@ public class SolicitacaoController {
     @GetMapping("/solicitacoes")
     @PreAuthorize("hasAnyRole('ADMIN','VOLUNTARIO')")
     @Transactional(readOnly = true)
-    public List<PedidoResumo> listar(@RequestParam(required = false) StatusSolicitacao status) {
+    public List<PedidoResumo> listar(@RequestParam(required = false) StatusSolicitacao status,
+                                    Authentication auth) {
         List<SolicitacaoAdocao> pedidos = status == null ? solicitacoes.findAll() : solicitacoes.findByStatus(status);
-        return pedidos.stream().sorted(Comparator.comparing(SolicitacaoAdocao::getSolicitadaEm).reversed())
+        return pedidos.stream().filter(s -> escopo.autorizado(auth, s.getAnimal()))
+                .sorted(Comparator.comparing(SolicitacaoAdocao::getSolicitadaEm).reversed())
                 .map(PedidoResumo::of).toList();
     }
 
@@ -91,6 +97,7 @@ public class SolicitacaoController {
     public PedidoResumo consultar(@PathVariable Long id, Authentication auth) {
         SolicitacaoAdocao s = pedido(id);
         Usuario atual = usuario(auth);
+        escopo.exigir(auth, s.getAnimal());
         if (atual.getPerfil() == Perfil.ADOTANTE && !s.getAdotante().getId().equals(atual.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solicitação pertence a outro adotante.");
         }
@@ -110,6 +117,7 @@ public class SolicitacaoController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado.");
         }
         return solicitacoes.findByAdotanteId(id).stream()
+                .filter(s -> escopo.autorizado(auth, s.getAnimal()))
                 .sorted(Comparator.comparing(SolicitacaoAdocao::getSolicitadaEm).reversed())
                 .map(PedidoResumo::of).toList();
     }
@@ -132,6 +140,7 @@ public class SolicitacaoController {
     @Transactional
     public PedidoResumo analisar(@PathVariable Long id, Authentication auth) {
         SolicitacaoAdocao s = pedido(id);
+        escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         s.iniciarAnalise(usuario(auth));
         return PedidoResumo.of(s);
@@ -142,6 +151,7 @@ public class SolicitacaoController {
     @Transactional
     public PedidoResumo aprovar(@PathVariable Long id, @Valid @RequestBody Parecer parecer, Authentication auth) {
         SolicitacaoAdocao s = pedido(id);
+        escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         Usuario analista = usuario(auth);
         s.aprovar(analista, parecer.parecer());
@@ -158,6 +168,7 @@ public class SolicitacaoController {
     @Transactional
     public PedidoResumo rejeitar(@PathVariable Long id, @Valid @RequestBody Parecer parecer, Authentication auth) {
         SolicitacaoAdocao s = pedido(id);
+        escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         s.rejeitar(usuario(auth), parecer.parecer());
         liberarSePossivel(s.getAnimal());
