@@ -42,13 +42,13 @@ public class SolicitacaoController {
                               @NotBlank @Size(max=600) String disponibilidade,
                               boolean aceitaDocumentacao) {}
     public record Parecer(@NotBlank String parecer) {}
-    public record PedidoResumo(Long id, Long animalId, String animal, String adotante,
+    public record PedidoResumo(Long id, Long animalId, String animal, Long adotanteId, String adotante,
                                StatusSolicitacao status, String justificativa, String parecer,
                                LocalDateTime solicitadaEm, String telefoneContato, String tipoMoradia,
                                String experienciaAnimais, String disponibilidade, boolean aceitaDocumentacao) {
         public static PedidoResumo of(SolicitacaoAdocao s) {
             return new PedidoResumo(s.getId(), s.getAnimal().getId(), s.getAnimal().getNome(),
-                    s.getAdotante().getNome(), s.getStatus(), s.getJustificativa(), s.getParecer(), s.getSolicitadaEm(),
+                    s.getAdotante().getId(), s.getAdotante().getNome(), s.getStatus(), s.getJustificativa(), s.getParecer(), s.getSolicitadaEm(),
                     s.getTelefoneContato(), s.getTipoMoradia(), s.getExperienciaAnimais(),
                     s.getDisponibilidade(), s.isAceitaDocumentacao());
         }
