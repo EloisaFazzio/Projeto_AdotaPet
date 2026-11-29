@@ -1,0 +1,64 @@
+name: AdotaPet — instalação limpa com Docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  instalar-e-validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar código da main
+        uses: actions/checkout@v4
+      - name: Preparar .env privado para homologação
+        shell: bash
+        run: |
+          set -euo pipefail
+          senha_db="$(openssl rand -hex 24)"
+          senha_admin="$(openssl rand -hex 24)"
+          jwt="$(openssl rand -base64 48 | tr -d '\n')"
+          {
+            echo 'DB_USER=adotapet'
+            echo "DB_PASSWORD=$senha_db"
+            echo "JWT_SECRET=$jwt"
+            echo 'ADOTAPET_ADMIN_EMAIL=admin-ci@example.invalid'
+            echo "ADOTAPET_ADMIN_PASSWORD=$senha_admin"
+            echo 'ADOTAPET_ADMIN_NAME=Administrador de Homologação'
+          } > .env
+          chmod 600 .env
+          echo 'ADOTAPET_ADMIN_EMAIL=admin-ci@example.invalid' >> "$GITHUB_ENV"
+          echo "ADOTAPET_ADMIN_PASSWORD=$senha_admin" >> "$GITHUB_ENV"
+          echo "::add-mask::$senha_db"
+          echo "::add-mask::$senha_admin"
+          echo "::add-mask::$jwt"
+      - name: Instalar Spring Boot e PostgreSQL pelo Docker Compose
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose up --build -d
+      - name: Verificar inicialização e fluxo HTTP do sistema local
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8080/api/animais; then
+              break
+            fi
+            if [ "$i" -eq 90 ]; then
+              echo 'Aplicação não respondeu no período de verificação'
+              exit 1
+            fi
+            sleep 2
+          done
+          BASE_URL=http://127.0.0.1:8080 python3 scripts/smoke_fullstack.py
+      - name: Exibir logs em caso de falha
+        if: failure()
+        run: docker compose logs --no-color --tail=120 || true
+      - name: Encerrar instalação de teste
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans || true
+          rm -f .env
