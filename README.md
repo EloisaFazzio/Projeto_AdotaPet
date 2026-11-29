@@ -14,6 +14,10 @@ O **AdotaPet** é um projeto acadêmico de Engenharia de Software desenvolvido p
 
 A demonstração apresenta a interface do projeto para avaliação acadêmica. Para executar o sistema completo, com API Java e banco de dados, disponibilizamos o [guia de homologação local](docs/HOMOLOGACAO_LOCAL.md).
 
+### ☁️ Evolução da hospedagem — Render + Neon
+
+Preparamos a publicação do sistema completo usando **Render (Spring Boot/Java)** e **Neon (PostgreSQL)**, com o objetivo de disponibilizar login, cadastros, painel e Swagger pela internet. Antes utilizávamos somente a demonstração visual no GitHub Pages, que permanece como alternativa durante a transição. **A implantação Render + Neon ainda depende da configuração das contas e de testes na URL real**. Consulte o [guia de hospedagem](docs/HOSPEDAGEM_RENDER_NEON.md) e a [Issue de infraestrutura](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24).
+
 ### 🖥️ Sistema completo local
 
 O **Spring Boot 3.3.5 + Java 17 + PostgreSQL/H2** está disponível na `main`: site responsivo, painel administrativo, API REST, autenticação, cadastro de animais, vacinação, adoção e relatórios. Execute localmente seguindo o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md). A CI cobre testes Java e integração HTTP, mas o sistema **não foi liberado para produção pública com dados pessoais**. Antes disso, faltam revisões de segurança, LGPD, migrações de banco e testes E2E completos (ver [Issue #13](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/13)).
