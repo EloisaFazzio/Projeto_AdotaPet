@@ -3,6 +3,8 @@ package br.edu.catolicasc.adotapet.api;
 import br.edu.catolicasc.adotapet.model.*;
 import br.edu.catolicasc.adotapet.model.enums.Especie;
 import br.edu.catolicasc.adotapet.repository.*;
+import br.edu.catolicasc.adotapet.security.EscopoVoluntario;
+import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -22,10 +24,12 @@ public class VacinaController {
     private final VacinaRepository vacinas;
     private final VacinacaoAnimalRepository aplicacoes;
     private final AnimalRepository animais;
+    private final EscopoVoluntario escopo;
 
     public VacinaController(VacinaRepository vacinas, VacinacaoAnimalRepository aplicacoes,
-                            AnimalRepository animais) {
+                            AnimalRepository animais, EscopoVoluntario escopo) {
         this.vacinas = vacinas; this.aplicacoes = aplicacoes; this.animais = animais;
+        this.escopo = escopo;
     }
 
     public record DadosVacina(Long id, String nome, Especie especieAlvo, Integer intervaloDias) {
@@ -89,9 +93,11 @@ public class VacinaController {
     @PostMapping("/animais/{id}/vacinacoes")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public DadosAplicacao registrar(@PathVariable Long id, @Valid @RequestBody EntradaAplicacao entrada) {
+    public DadosAplicacao registrar(@PathVariable Long id, @Valid @RequestBody EntradaAplicacao entrada,
+                                   Authentication autenticacao) {
         Animal animal = animais.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado."));
+        escopo.exigir(autenticacao, animal);
         Vacina vacina = buscarVacina(entrada.vacinaId());
         if (vacina.getEspecieAlvo() != animal.getEspecie())
             throw new IllegalArgumentException("A vacina selecionada não atende à espécie deste animal.");
@@ -104,17 +110,20 @@ public class VacinaController {
 
     @GetMapping("/animais/{id}/vacinacoes")
     @Transactional(readOnly = true)
-    public List<DadosAplicacao> historico(@PathVariable Long id) {
-        if (!animais.existsById(id))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado.");
+    public List<DadosAplicacao> historico(@PathVariable Long id, Authentication autenticacao) {
+        Animal animal = animais.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado."));
+        escopo.exigir(autenticacao, animal);
         return aplicacoes.findByAnimalIdOrderByDataAplicacaoDesc(id).stream()
                 .map(DadosAplicacao::of).toList();
     }
 
     @GetMapping("/vacinacoes/vencidas")
     @Transactional(readOnly = true)
-    public List<DadosAplicacao> vencidas() {
-        return aplicacoes.findByProximaDoseBefore(LocalDate.now()).stream().map(DadosAplicacao::of).toList();
+    public List<DadosAplicacao> vencidas(Authentication autenticacao) {
+        return aplicacoes.findByProximaDoseBefore(LocalDate.now()).stream()
+                .filter(v -> escopo.autorizado(autenticacao, v.getAnimal()))
+                .map(DadosAplicacao::of).toList();
     }
 
     private Vacina buscarVacina(Long id) {
