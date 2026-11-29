@@ -39,6 +39,19 @@ O **Spring Boot 3.3.5 + Java 17 + PostgreSQL/H2** está disponível na `main`: s
 | **Administrador (ADMIN)** | Gerenciar usuários, abrigos, vacinas e relatórios. |
 | **Adotante (ADOTANTE)** | Consultar animais disponíveis e solicitar adoção. |
 
+## Acesso de avaliação — perfil administrador
+
+Para a avaliação acadêmica, o AdotaPet possui um **perfil de administrador (ADMIN)**, com permissões para verificar o funcionamento geral do sistema, incluindo gestão de usuários, animais, abrigos, vacinação, solicitações de adoção e relatórios.
+
+- **Site:** https://adotapet-academico-qqeq.onrender.com/
+- **Painel administrativo:** https://adotapet-academico-qqeq.onrender.com/painel.html
+- **Conta indicada para a avaliação:** `administrador@gmail.com` (perfil ADMIN; a disponibilidade e o login devem ser confirmados no ambiente publicado).
+- **Senha:** fornecida **diretamente e em particular ao professor**; não é publicada no repositório.
+
+**Orientação ao avaliador:** utilizar a conta de avaliação enviada pela equipe, acessar o painel e navegar pelos módulos administrativos. Este ambiente é acadêmico e deve utilizar apenas dados fictícios. Não inserir informações pessoais reais nem alterar ou remover registros compartilhados sem combinar com a equipe.
+
+**Segurança:** a senha é um segredo do ambiente. Não a adicionar ao README, código, commits, Issues, Pull Requests ou capturas de tela. Caso a senha tenha sido divulgada fora de um canal privado, substituí-la por uma nova senha de acesso temporário antes da avaliação.
+
 ## 🧰 Tecnologias
 
 **Hospedagem online:** Render Free (Spring Boot/Java 17) + Neon Free (PostgreSQL). O GitHub Pages mantém apenas um encaminhamento do endereço anterior para o site oficial, via [`site-demo/`](site-demo/).
