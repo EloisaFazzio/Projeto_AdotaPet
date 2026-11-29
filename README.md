@@ -48,7 +48,7 @@ O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A e
 - **Site:** https://adotapet-site.onrender.com/
 - **Painel:** https://adotapet-site.onrender.com/painel.html
 - **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha demonstrativa do voluntário atende ao mínimo atual de oito caracteres para novos cadastros.
-- **Para executar no computador do professor:** o ZIP não inclui o banco de dados online nem contas já existentes. A conta ADMIN local é criada com os valores do `.env`; o voluntário deve ser cadastrado e vinculado a uma ONG pelo administrador, com uma senha compatível com as validações do sistema.
+- **Para executar no computador do professor:** o ZIP não inclui o banco de dados online nem contas já existentes. A conta ADMIN local é criada com os valores do `.env`. O Docker Compose cria uma demonstração fictícia pronta, incluindo voluntário vinculado a abrigo; contas adicionais utilizam senhas aleatórias e não são acessos compartilhados. Para entrar como voluntário, crie uma conta de teste com senha própria.
 - **Segurança:** estas credenciais estão publicadas por escolha da equipe para demonstração. Qualquer pessoa que leia o README poderá tentar utilizá-las. Não reutilize essas senhas em outras contas e altere-as após a avaliação.
 
 ## 🧰 Tecnologias
@@ -191,7 +191,7 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
 
 6. Quando a aplicação iniciar, acesse **http://localhost:8080** (site) ou **http://localhost:8080/painel.html** (painel administrativo). Use as credenciais de administrador criadas no `.env`. Para encerrar a visualização dos logs, pressione **Ctrl+C**; os contêineres continuam em execução.
 
-**Banco de dados e catálogo:** o Docker Compose cria um PostgreSQL local independente, inicialmente sem os animais e abrigos de outra instalação. Cadastre registros fictícios no painel para realizar os testes. O código também contém `DemoDataBootstrap`, que oferece uma carga fictícia **opcional e desativada por padrão**; ela só deve ser ativada em ambiente isolado de desenvolvimento, conforme [guia e configuração do projeto](docs/HOMOLOGACAO_LOCAL.md). As imagens estáticas incluídas no repositório são diferentes dos registros do banco.
+**Banco de dados e catálogo preparados para o professor:** o Docker Compose cria um PostgreSQL independente e, em um banco novo, preenche automaticamente o `DemoDataBootstrap` no perfil `dev`, com **4 abrigos, 16 animais, vacinas, aplicações, usuários fictícios, solicitações em diferentes etapas, uma adoção e uma visita de acompanhamento**. Basta entrar no painel como ADMIN (credenciais definidas no `.env`) para explorar as funcionalidades, sem cadastrar tudo do zero. Os registros são **fictícios** e não copiam dados, fotografias enviadas ou senhas do banco online. Para iniciar sem dados fictícios, ajuste `ADOTAPET_DEMO_SEED=false` no `.env`. A carga não sobrescreve dados existentes. Consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
 
 **Porta utilizada:** `8080` é a porta padrão do projeto. Não é necessário configurar portas alternativas ou restaurar backups para uma instalação normal. Se a porta `8080` já estiver ocupada por outra instalação, pare a aplicação anterior antes de iniciar a cópia — não execute as duas instâncias simultaneamente na mesma porta.
 
