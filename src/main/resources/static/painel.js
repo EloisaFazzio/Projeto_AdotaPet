@@ -447,9 +447,62 @@ async function usuarios() {
       esc(u.email),esc(u.perfil),
       badge(u.ativo?"ATIVO":"INATIVO"),
       '<div class="table-actions">'+btn("Editar","editar-usuario",u.id)+
+      (u.perfil==="ADOTANTE"?btn("Documentos","documentos-usuario",u.id):"")+
       (u.ativo?btn("Desativar","desativar-usuario",u.id,"action-danger"):
       btn("Reativar","reativar-usuario",u.id))+'</div>'
     ])));
+}
+async function documentosUsuario(id) {
+  if(!admin()) return;
+  const u=await api(f("usuarios/"+id));
+  const docs=await api(f("documentos-usuarios/usuario/"+id));
+  const tipos=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
+  const checklist=tipos.map(([tipo,nome])=>{
+    const achados=docs.filter(x=>x.tipo===tipo);
+    return '<div class="doc-check-row"><span class="doc-status '+(achados.length?'doc-ok':'')+'">'+(achados.length?'✓':'○')+'</span>'+
+      '<div><strong>'+esc(nome)+'</strong><small>'+(achados.length?'Arquivo recebido':'Aguardando envio')+'</small></div></div>';
+  }).join("");
+  const lista=docs.map(d=>'<div class="doc-arquivo"><span>'+esc(d.nomeArquivo)+'</span>'+
+    '<button type="button" class="action-button" data-doc-download="'+Number(d.id)+'">Baixar</button>'+
+    '<button type="button" class="action-button action-danger" data-doc-excluir="'+Number(d.id)+'">Excluir</button></div>').join("");
+  $("form-container").innerHTML='<span class="eyebrow">AVALIAÇÃO DE ADOÇÃO</span><h2 id="form-title">Documentação de '+esc(u.nome)+'</h2>'+
+    '<p class="panel-muted">Checklist de arquivos enviados pelo adotante. Utilize apenas dados fictícios neste ambiente acadêmico.</p>'+
+    '<div class="doc-checklist">'+checklist+'</div>'+
+    '<div class="doc-arquivos">'+(lista||'<p class="panel-muted">Nenhum arquivo anexado.</p>')+'</div>'+
+    '<form id="doc-upload-form" class="panel-form">'+
+    '<div class="panel-field"><label for="doc-tipo">Documento</label><select id="doc-tipo" required><option value="IDENTIFICACAO">Documento de identificação</option><option value="RESIDENCIA">Comprovante de residência</option><option value="FOTO_AMBIENTE">Foto do ambiente</option></select></div>'+
+    '<div class="panel-field"><label for="doc-arquivo">Adicionar documento ou foto (PDF, JPG ou PNG, até 2 MB)</label><input id="doc-arquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>'+
+    '<p class="panel-muted">Os anexos não são públicos. Somente o próprio adotante e administradores podem consultá-los. Não envie documentos reais neste projeto de demonstração.</p>'+
+    '<p id="doc-erro" class="panel-alert" hidden></p><button type="submit" class="btn btn-deep">Adicionar arquivo</button></form>';
+  $("form-dialog").showModal();
+  $("doc-upload-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const file=$("doc-arquivo").files[0],tipo=$("doc-tipo").value;
+    if(!file||file.size>2*1024*1024){$("doc-erro").hidden=false;$("doc-erro").textContent="O arquivo deve ter até 2 MB.";return;}
+    const form=new FormData();form.append("tipo",tipo);form.append("arquivo",file);
+    const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
+    try{
+      const resp=await fetch(f("documentos-usuarios/usuario/"+id),{method:"POST",headers:{"Authorization":"Bearer "+sessao.token},body:form});
+      if(!resp.ok)throw Error("Não foi possível enviar o arquivo (HTTP "+resp.status+").");
+      $("form-dialog").close();toast("Documento anexado com segurança.");await documentosUsuario(id);
+    }catch(err){$("doc-erro").hidden=false;$("doc-erro").textContent=err.message;}
+    finally{btn.disabled=false;}
+  });
+  $("form-container").querySelectorAll("[data-doc-download]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const docId=Number(btn.dataset.docDownload);
+    const resp=await fetch(f("documentos-usuarios/"+docId+"/download"),{headers:{"Authorization":"Bearer "+sessao.token}});
+    if(!resp.ok){toast("Não foi possível baixar o arquivo.");return;}
+    const blob=await resp.blob(),url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download="documento-adotapet-"+docId;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }));
+  $("form-container").querySelectorAll("[data-doc-excluir]").forEach(btn=>btn.addEventListener("click",async()=>{
+    if(!confirm("Excluir definitivamente este anexo?"))return;
+    const docId=Number(btn.dataset.docExcluir);
+    const resp=await fetch(f("documentos-usuarios/"+docId),{method:"DELETE",headers:{"Authorization":"Bearer "+sessao.token}});
+    if(!resp.ok){toast("Não foi possível excluir o anexo.");return;}
+    $("form-dialog").close();await documentosUsuario(id);
+  }));
 }
 async function formUsuario(id) {
   const u=id?await api(f("usuarios/"+id)):null;
@@ -592,6 +645,7 @@ $("panel-content").addEventListener("click",async e=>{
       case "editar-abrigo": return formAbrigo(id);
       case "voluntarios": return gerenciarVoluntarios(id);
       case "excluir-abrigo": return deletar("abrigos",id,"Excluir este abrigo? A exclusão é bloqueada quando há animais associados.");
+      case "documentos-usuario": return documentosUsuario(id);
       case "editar-usuario": return formUsuario(id);
       case "desativar-usuario": return deletar("usuarios",id,"Desativar este usuário? O histórico será preservado.");
       case "reativar-usuario":
