@@ -134,11 +134,11 @@ function action(titulo,callback) {
   $("view-actions").innerHTML='<button class="btn btn-deep btn-small" type="button" id="view-main-action">'+esc(titulo)+'</button>';
   $("view-main-action").addEventListener("click",callback);
 }
-function openForm(title,markup,submit) {
+function openForm(title,markup,submit,submitLabel="Salvar alterações") {
   $("form-container").innerHTML='<span class="eyebrow">GESTÃO ADOTAPET</span><h2 id="form-title">'+esc(title)+'</h2>'+
     '<form id="operation-form" class="panel-form">'+markup+
     '<p class="panel-alert" id="form-error" role="alert" hidden></p>'+
-    '<button class="btn btn-deep" type="submit">Salvar alterações <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button></form>';
+    '<button class="btn btn-deep" type="submit">'+esc(submitLabel)+' <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button></form>';
   $("form-dialog").showModal();
   $("operation-form").addEventListener("submit",async e=>{
     e.preventDefault();
@@ -150,8 +150,10 @@ function openForm(title,markup,submit) {
       const resultado=await submit(dados,form);
       $("form-dialog").close();
       toast(resultado && resultado.message ? resultado.message : "Operação concluída com sucesso.");
-      if(!resultado || !resultado.skipRender) await render();
+      // Mostrar imediatamente a comunicação da aprovação; uma falha ao
+      // atualizar a lista por trás não pode ocultar o contato no WhatsApp.
       if(resultado && typeof resultado.afterSuccess==="function") resultado.afterSuccess();
+      if(!resultado || !resultado.skipRender) await render();
     } catch(err) {
       const el=$("form-error");el.textContent=err.message;el.hidden=false;
     } finally {botao.disabled=false;}
@@ -741,6 +743,7 @@ function abrirAvisoAprovacao(p) {
   const url=numero?"https://wa.me/"+numero+"?text="+encodeURIComponent(texto):null;
   $("form-container").innerHTML=
     '<span class="eyebrow">CONTATO COM O ADOTANTE</span>'+
+    '<div class="aprovacao-etapas"><strong>Etapa 2 de 2 — Comunicar o adotante</strong></div>'+
     '<h2 id="form-title">Solicitação aprovada</h2>'+
     '<p class="panel-muted">A aprovação de <strong>'+esc(p.animal)+'</strong> foi registrada. '+
     'Confira a mensagem antes de encaminhá-la ao adotante.</p>'+
@@ -770,10 +773,11 @@ async function avisoAprovacaoExistente(id) {
 }
 async function formParecer(id,operacao) {
   const aprovar=operacao==="aprovar";
-  openForm(aprovar?"Confirmar aprovação":"Rejeitar solicitação",
+  openForm(aprovar?"Aprovar solicitação":"Rejeitar solicitação",
     (aprovar?
-      '<p class="panel-muted">Revise o checklist e os documentos conferidos. '+
-      'A aprovação autoriza a próxima etapa, mas não formaliza a adoção.</p>':
+      '<div class="aprovacao-etapas"><strong>Etapa 1 de 2 — Registrar aprovação</strong>'+
+      '<p>Preencha o parecer e confirme os critérios. Ao salvar, a próxima tela exibirá o botão <strong>Abrir WhatsApp</strong> e a mensagem pronta para o adotante.</p></div>'+
+      '<p class="panel-muted">A aprovação autoriza a próxima etapa, mas não formaliza a adoção.</p>':
       '<p class="panel-muted">Registre a justificativa da decisão, com linguagem objetiva e respeitosa.</p>')+
     textArea("parecer",aprovar?"Parecer da avaliação":"Justificativa da decisão")+
     (aprovar?'<label class="triagem-check"><input type="checkbox" name="confirmacao" value="sim" required>'+
@@ -788,7 +792,7 @@ async function formParecer(id,operacao) {
         message:"Solicitação aprovada. Prepare o contato com o adotante.",
         afterSuccess:()=>abrirAvisoAprovacao(resultado)
       } : {message:"Decisão registrada com sucesso."};
-    });
+    },aprovar?"Aprovar e preparar WhatsApp":"Registrar decisão");
 }
 function formFormalizar(id) {
   openForm("Formalizar adoção",
