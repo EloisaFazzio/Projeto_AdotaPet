@@ -233,8 +233,10 @@ async function formAnimal(id) {
       castrado:d.castrado==="true",descricao:d.descricao||null
     })}));
 }
+let nomesAdotantesSolicitacoes = new Map();
 async function solicitacoes() {
   const pedidos=await api(f("solicitacoes"));
+  nomesAdotantesSolicitacoes = new Map(pedidos.map(p => [Number(p.adotanteId), p.adotante]));
   const cards=pedidos.length ? pedidos.map(p=>{
     const status=badge(p.status);
     const statusLabel=p.status==="PENDENTE"?"Aguardando análise":p.status==="EM_ANALISE"?"Em avaliação":label(p.status);
@@ -457,7 +459,7 @@ async function documentosUsuario(id) {
   if(!equipe()) return;
   // Voluntários não acessam a API administrativa de usuários.
   // O nome do adotante é obtido de solicitações autorizadas a este perfil.
-  const u=admin()?await api(f("usuarios/"+id)):{nome:"adotante"};
+  const u=admin()?await api(f("usuarios/"+id)):{nome:nomesAdotantesSolicitacoes.get(Number(id)) || "adotante"};
   const docs=await api(f("documentos-usuarios/usuario/"+id));
   const tipos=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
   const checklist=tipos.map(([tipo,nome])=>{
