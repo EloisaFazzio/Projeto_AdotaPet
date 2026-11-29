@@ -170,7 +170,9 @@ public class AnimalController {
     private void aplicar(Animal a, AnimalEntrada e, Abrigo abrigo) {
         a.setNome(e.nome().trim());
         a.setEspecie(e.especie());
-        a.setRaca(e.raca());
+        // A raça é opcional: não exibir classificação genérica "SRD" no catálogo.
+        String raca=e.raca()==null?null:e.raca().trim();
+        a.setRaca(raca==null||raca.isBlank()||raca.equalsIgnoreCase("SRD")?null:raca);
         a.setSexo(e.sexo());
         a.setPorte(e.porte());
         a.setDataNascimento(e.dataNascimento());
