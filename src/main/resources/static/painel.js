@@ -44,6 +44,94 @@ const field = (name,title,type="text",opts={}) =>
   (opts.maxlength?' maxlength="'+Number(opts.maxlength)+'"':'')+
   (opts.minlength?' minlength="'+Number(opts.minlength)+'"':'')+
   (opts.placeholder?' placeholder="'+esc(opts.placeholder)+'"':'')+'></div>';
+
+/* Filtros de data: no celular usar seletores compactos; no computador manter date. */
+function campoDataFiltro(nome,titulo,opts={}) {
+  const inicial=String(opts.value||"");
+  const partes=/^\d{4}-\d{2}-\d{2}$/.test(inicial)?inicial.split("-"):[null,null,null];
+  const anoAtual=new Date().getFullYear();
+  const opcao=(val,text,selecionado)=>'<option value="'+esc(val)+'"'+(selecionado?' selected':'')+'>'+esc(text)+'</option>';
+  const dias=Array.from({length:31},(_,i)=>opcao(String(i+1).padStart(2,"0"),i+1,partes[2]===String(i+1).padStart(2,"0"))).join("");
+  const meses=Array.from({length:12},(_,i)=>opcao(String(i+1).padStart(2,"0"),i+1,partes[1]===String(i+1).padStart(2,"0"))).join("");
+  const anos=Array.from({length:Math.max(anoAtual+6-1990,1)},(_,i)=>anoAtual+5-i)
+    .map(ano=>opcao(ano,ano,partes[0]===String(ano))).join("");
+  const atributos=opts.required?' required':'';
+  return '<div class="panel-field data-filtro-responsiva" data-required="'+!!opts.required+'">'+
+    '<label for="f-'+esc(nome)+'">'+esc(titulo)+'</label>'+
+    '<input class="data-nativa" id="f-'+esc(nome)+'" type="date" name="'+esc(nome)+'" value="'+esc(inicial)+'"'+atributos+'>'+
+    '<input class="data-valor-mobile" type="hidden" disabled value="'+esc(inicial)+'">'+
+    '<div class="data-seletores" role="group" aria-label="'+esc(titulo)+'">'+
+      '<label>Dia<select data-parte="dia" aria-label="'+esc(titulo)+' - dia">'+opcao("","Dia",!partes[2])+dias+'</select></label>'+
+      '<label>Mês<select data-parte="mes" aria-label="'+esc(titulo)+' - mês">'+opcao("","Mês",!partes[1])+meses+'</select></label>'+
+      '<label>Ano<select data-parte="ano" aria-label="'+esc(titulo)+' - ano">'+opcao("","Ano",!partes[0])+anos+'</select></label>'+
+    '</div></div>';
+}
+function ativarFiltrosDeData(form) {
+  if(!form)return;
+  const media=window.matchMedia("(max-width: 800px)");
+  const campos=[...form.querySelectorAll(".data-filtro-responsiva")];
+  const sincronizar=()=>{
+    const mobile=media.matches;
+    for(const campo of campos){
+      const nativa=campo.querySelector(".data-nativa"),oculta=campo.querySelector(".data-valor-mobile");
+      const selects=[...campo.querySelectorAll(".data-seletores select")];
+      nativa.disabled=mobile;
+      oculta.disabled=!mobile;
+      if(mobile){oculta.name=nativa.name;selects.forEach(el=>{el.required=campo.dataset.required==="true";});}
+      else{oculta.removeAttribute("name");selects.forEach(el=>{el.required=false;});}
+    }
+  };
+  for(const campo of campos){
+    const nativa=campo.querySelector(".data-nativa"),oculta=campo.querySelector(".data-valor-mobile");
+    const parte=n=>campo.querySelector('[data-parte="'+n+'"]');
+    const preencher=()=>{
+      const [ano,mes,dia]=(nativa.value||"").split("-");
+      parte("dia").value=dia||"";parte("mes").value=mes||"";parte("ano").value=ano||"";
+      oculta.value=nativa.value;
+    };
+    const atualizar=()=>{
+      const dia=parte("dia").value,mes=parte("mes").value,ano=parte("ano").value;
+      const candidato=ano&&mes&&dia?ano+"-"+mes+"-"+dia:"";
+      const dt=candidato?new Date(candidato+"T12:00:00") : null;
+      const valido=!candidato||(dt && !Number.isNaN(dt.getTime()) &&
+        dt.getFullYear()===Number(ano) && dt.getMonth()+1===Number(mes) && dt.getDate()===Number(dia));
+      oculta.value=valido?candidato:"";
+      nativa.value=valido?candidato:"";
+      parte("dia").setCustomValidity(valido?"":"Confira o dia selecionado.");
+    };
+    nativa.addEventListener("change",preencher);
+    campo.querySelectorAll(".data-seletores select").forEach(el=>el.addEventListener("change",atualizar));
+  }
+  sincronizar();
+  if(media.addEventListener)media.addEventListener("change",sincronizar);
+  form.addEventListener("reset",()=>requestAnimationFrame(()=>{
+    for(const campo of campos) {
+      const native=campo.querySelector(".data-nativa");
+      campo.querySelector(".data-valor-mobile").value=native.value;
+      campo.querySelectorAll(".data-seletores select").forEach(sel=>sel.setCustomValidity(""));
+    }
+    sincronizar();
+  }));
+  form.addEventListener("submit",e=>{
+    if(!media.matches)return;
+    for(const campo of campos){
+      const partes=[...campo.querySelectorAll(".data-seletores select")];
+      const preenchidas=partes.filter(s=>!!s.value).length;
+      if(preenchidas>0&&preenchidas<3){
+        e.preventDefault();e.stopImmediatePropagation();
+        partes.find(s=>!s.value)?.focus();
+        error(new Error("Informe dia, mês e ano completos ou deixe a data vazia."));
+        return;
+      }
+      if(partes.some(s=>!s.checkValidity())){
+        e.preventDefault();e.stopImmediatePropagation();
+        partes.find(s=>!s.checkValidity())?.reportValidity();
+        return;
+      }
+    }
+  },true);
+}
+
 const select = (name,title,values,value="",required=true) =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><select id="f-'+esc(name)+
   '" name="'+esc(name)+'"'+(required?' required':'')+'>'+
@@ -328,10 +416,11 @@ async function adocoes() {
   $("panel-content").innerHTML=sec("Consultar adoções",
     '<p class="panel-muted">Somente adoções formalizadas aparecem nesta lista. Filtre por intervalo, quando necessário.</p>'+
     '<form class="inline-filters" id="adoption-period">'+
-    field("de","Data inicial","date")+field("ate","Data final","date")+
+    campoDataFiltro("de","Data inicial")+campoDataFiltro("ate","Data final")+
     '<button class="btn btn-outline" type="submit">Filtrar</button>'+
     '<button class="btn btn-outline" type="reset" id="adoption-reset">Limpar</button></form>')+
     '<div id="adoption-results">'+cards(lista)+'</div>';
+  ativarFiltrosDeData($("adoption-period"));
   $("adoption-period").addEventListener("submit",async e=>{
     e.preventDefault();
     const d=new FormData(e.target);
@@ -661,11 +750,12 @@ async function relatorios() {
     stat(vencidas.length,"Doses vencidas","vaccine")+'</div>'+
     sec("Distribuição dos animais por status",'<div class="panel-facts">'+barras+'</div>')+
     sec("Adoções por período",'<form id="period-form" class="inline-filters">'+
-      field("de","Data inicial","date",{required:true,value:primeiro})+
-      field("ate","Data final","date",{required:true,value:hoje})+
+      campoDataFiltro("de","Data inicial",{required:true,value:primeiro})+
+      campoDataFiltro("ate","Data final",{required:true,value:hoje})+
       '<button class="btn btn-outline" type="submit">Consultar</button></form>'+
       '<div id="period-result" aria-live="polite"><p class="panel-muted">Selecione o período e consulte as adoções formalizadas.</p></div>')+
     sec("Vacinações vencidas",'<p>'+vencidas.length+' registro(s) possuem a próxima dose anterior à data atual.</p>');
+  ativarFiltrosDeData($("period-form"));
   $("period-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const dados=new FormData(e.target);
