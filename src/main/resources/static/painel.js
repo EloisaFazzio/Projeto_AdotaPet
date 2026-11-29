@@ -367,9 +367,35 @@ async function formVacina(id) {
       })
     }));
 }
+async function buscarVacinacoesRegistradas() {
+  try {
+    return await api(f("vacinacoes/registradas"));
+  } catch(erro) {
+    // Compatibilidade enquanto o servidor Render ainda estiver na versão
+    // anterior à rota agregada. Consultar apenas animais que possuem doses.
+    if(!/404/.test(String(erro.message))) throw erro;
+    const resumo=await api(f("vacinacoes/resumo"));
+    const encontrados=await Promise.allSettled(resumo.map(async item=>{
+      const id=Number(item.animalId);
+      const [historico,animal]=await Promise.all([
+        api(f("animais/"+id+"/vacinacoes")),
+        api(f("animais/"+id))
+      ]);
+      return historico.map(v=>({
+        animalId:id,animal:v.animal||animal.nome,
+        vacina:v.vacina,dataAplicacao:v.dataAplicacao,
+        proximaDose:v.proximaDose,statusAnimal:animal.status,
+        demonstracao:!!v.veterinario && v.veterinario.includes("Registro demonstrativo")
+      }));
+    }));
+    return encontrados.filter(r=>r.status==="fulfilled")
+      .flatMap(r=>r.value)
+      .sort((a,b)=>String(b.dataAplicacao).localeCompare(String(a.dataAplicacao)));
+  }
+}
 async function aplicacoes() {
   const [vencidas,registros]=await Promise.all([
-    api(f("vacinacoes/vencidas")),api(f("vacinacoes/registradas"))
+    api(f("vacinacoes/vencidas")),buscarVacinacoesRegistradas()
   ]);
   action("+ Registrar vacinação",()=>formAplicacao());
   $("panel-content").innerHTML=sec("Vacinações registradas",
