@@ -150,6 +150,17 @@ class FluxoHomologacaoTest {
                 .andExpect(jsonPath("$.status").value("EM_ANALISE"));
         mvc.perform(get("/api/animais/{id}",animalId))
                 .andExpect(status().isNotFound());
+        // Fluxo de avaliação: realizar contato, entrevista, conferir documentos
+        // e orientações antes de aprovar a solicitação.
+        mvc.perform(patch("/api/solicitacoes/{id}/triagem",pedidoId)
+                .header("Authorization",tokenVoluntario)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(Map.of(
+                        "contato",true,"documentos",true,"entrevista",true,
+                        "ambiente",true,"orientacoes",true,
+                        "observacoes","Visita e entrevista registradas pela equipe."))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.triagemDocumentos").value(true));
         mvc.perform(patch("/api/solicitacoes/{id}/aprovar",pedidoId)
                 .header("Authorization",tokenVoluntario)
                 .contentType(MediaType.APPLICATION_JSON)
