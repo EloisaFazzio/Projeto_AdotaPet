@@ -74,3 +74,86 @@
     padding: 10px 12px;
   }
 }
+
+
+/* Correção mobile: formulários de datas de Adoções e Relatórios.
+   O controle de data nativo do iOS não pode ampliar a largura do card. */
+@media (max-width: 800px) {
+  .dashboard-body #panel-content,
+  .dashboard-body .panel-main,
+  .dashboard-body .panel-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboard-body #adoption-period,
+  .dashboard-body #period-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 12px;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+
+  .dashboard-body #adoption-period > .panel-field,
+  .dashboard-body #period-form > .panel-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .dashboard-body #adoption-period .panel-field label,
+  .dashboard-body #period-form .panel-field label {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .dashboard-body #adoption-period input[type="date"],
+  .dashboard-body #period-form input[type="date"] {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 9px 10px;
+    box-sizing: border-box;
+    font-size: 16px;
+    text-align: left;
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+
+  .dashboard-body #adoption-period .btn,
+  .dashboard-body #period-form .btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .dashboard-body #period-result,
+  .dashboard-body #adoption-results,
+  .dashboard-body #period-result .metric {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
