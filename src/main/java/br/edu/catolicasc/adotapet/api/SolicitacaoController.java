@@ -217,6 +217,11 @@ public class SolicitacaoController {
         escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         Usuario analista = usuario(auth);
+        if (!(s.isTriagemContato() && s.isTriagemDocumentos()
+                && s.isTriagemEntrevista() && s.isTriagemAmbiente()
+                && s.isTriagemOrientacoes())) {
+            throw new IllegalStateException("Conclua o checklist de avaliação antes de aprovar a adoção.");
+        }
         s.aprovar(analista, parecer.parecer());
         // RN04: todas as demais solicitações ativas do animal são rejeitadas.
         for (SolicitacaoAdocao outra : solicitacoes.findByAnimalId(s.getAnimal().getId())) {
