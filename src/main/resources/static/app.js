@@ -156,8 +156,8 @@ async function carregarCatalogo() {
     }
   } catch (erro) {
     if (numeroRequisicao !== catalogoRequisicaoAtual) return;
-    feedback.innerHTML = '<strong>O catálogo está temporariamente indisponível.</strong><p>O site já está pronto, mas estamos reconectando os dados dos animais.</p><button type="button" class="btn btn-outline btn-small" id="reload-pets">Tentar novamente</button>';
-    $("reload-pets")?.addEventListener("click", carregarCatalogo);
+    feedback.innerHTML = '<strong>O catálogo está temporariamente indisponível.</strong><p>O site está disponível. Estamos reconectando os dados dos animais.</p><button type="button" class="btn btn-outline btn-small" id="reload-pets">Tentar novamente</button>';
+    $("reload-pets")?.addEventListener("click",carregarCatalogo);
     $("count-animals").textContent = "—";
   }
 }
@@ -271,7 +271,28 @@ async function modalMeusPedidos() {
     '<div class="dialog-msg">Carregando...</div>');
   try {
     const pedidos = await api("/api/usuarios/me/solicitacoes");
-    $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos", "Acompanhe o andamento das suas solicitações.") +
+    const idUsuario=Number(sessao.usuario.id);
+    const docs=await api("/api/documentos-usuarios/usuario/"+idUsuario);
+    const tiposDocumento=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
+    const pendentes=tiposDocumento.map(([tipo,nome])=>{
+      const ok=docs.some(d=>d.tipo===tipo);
+      return '<div class="doc-check-row"><span class="doc-status '+(ok?'doc-ok':'')+'">'+(ok?'✓':'○')+'</span>'+
+        '<span>'+escapeHtml(nome)+' — '+(ok?'Recebido':'Pendente')+'</span></div>';
+    }).join("");
+    const listaDocs=docs.map(d=>'<div class="doc-arquivo"><span>'+escapeHtml(d.nomeArquivo)+'</span>'+
+      '<button type="button" data-user-doc-download="'+Number(d.id)+'" class="text-button">Baixar</button>'+
+      '<button type="button" data-user-doc-delete="'+Number(d.id)+'" class="text-button">Excluir</button></div>').join("");
+    const docsHtml='<details class="request-item" open><summary><strong>Minha documentação de adoção</strong></summary>'+
+      '<p class="dialog-msg">Confira os documentos para a avaliação. Para sua segurança, use apenas arquivos de demonstração neste projeto acadêmico.</p>'+
+      '<div class="doc-checklist">'+pendentes+'</div><div>'+listaDocs+'</div>'+
+      '<form id="adopter-doc-form" class="adoption-form"><div class="form-field"><label for="adopter-doc-tipo">Tipo de documento</label>'+
+      '<select id="adopter-doc-tipo"><option value="IDENTIFICACAO">Documento de identificação</option>'+
+      '<option value="RESIDENCIA">Comprovante de residência</option>'+
+      '<option value="FOTO_AMBIENTE">Foto do ambiente</option></select></div>'+
+      '<div class="form-field"><label for="adopter-doc-arquivo">Adicionar documento ou foto</label>'+
+      '<input type="file" id="adopter-doc-arquivo" accept=".pdf,.jpg,.jpeg,.png" required></div>'+
+      '<button type="submit" class="btn btn-deep btn-small">Enviar arquivo</button></form></details>';
+    $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos", "Acompanhe o andamento das suas solicitações.") + docsHtml +
       (pedidos.length ? pedidos.map(p =>
         '<article class="request-item"><h3>' + escapeHtml(p.animal) + '</h3><span class="status">' +
         escapeHtml(capitalize(p.status)) + '</span><p>Solicitado em: ' +
@@ -281,6 +302,38 @@ async function modalMeusPedidos() {
         (p.status === "PENDENTE" ? '<button type="button" class="btn btn-outline btn-small" data-cancel="' +
           p.id + '">Cancelar pedido</button>' : "") + '</article>').join("") :
         '<p class="dialog-msg">Você ainda não possui solicitações. Conheça os animais disponíveis!</p>');
+    $("adopter-doc-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const arquivo=$("adopter-doc-arquivo").files[0];
+      if(!arquivo||arquivo.size>2*1024*1024){avisar("O arquivo deve ter até 2 MB.");return;}
+      const dados=new FormData();
+      dados.append("tipo",$("adopter-doc-tipo").value);
+      dados.append("arquivo",arquivo);
+      const botao=event.currentTarget.querySelector('button[type="submit"]');botao.disabled=true;
+      try{
+        const resposta=await fetch("/api/documentos-usuarios/usuario/"+idUsuario,{
+          method:"POST",headers:{"Authorization":"Bearer "+sessao.token},body:dados
+        });
+        if(!resposta.ok)throw Error("O arquivo não pôde ser enviado. Confira o formato PDF, JPG ou PNG.");
+        avisar("Arquivo recebido com segurança.");
+        await modalMeusPedidos();
+      }catch(erro){avisar(erro.message);}finally{botao.disabled=false;}
+    });
+    $("dialog-content").querySelectorAll("[data-user-doc-download]").forEach(botao=>botao.addEventListener("click",async()=>{
+      const id=Number(botao.dataset.userDocDownload);
+      const resp=await fetch("/api/documentos-usuarios/"+id+"/download",{headers:{"Authorization":"Bearer "+sessao.token}});
+      if(!resp.ok){avisar("Não foi possível baixar o documento.");return;}
+      const url=URL.createObjectURL(await resp.blob()),a=document.createElement("a");
+      a.href=url;a.download="documento-adotapet-"+id;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+    $("dialog-content").querySelectorAll("[data-user-doc-delete]").forEach(botao=>botao.addEventListener("click",async()=>{
+      if(!confirm("Excluir definitivamente este documento?"))return;
+      const resp=await fetch("/api/documentos-usuarios/"+Number(botao.dataset.userDocDelete),{
+        method:"DELETE",headers:{"Authorization":"Bearer "+sessao.token}
+      });
+      if(!resp.ok){avisar("Não foi possível excluir o arquivo.");return;}
+      await modalMeusPedidos();
+    }));
     $("dialog-content").querySelectorAll("[data-cancel]").forEach(botao => botao.addEventListener("click", async () => {
       if (!confirm("Deseja cancelar este pedido pendente?")) return;
       try {
