@@ -25,6 +25,8 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      # Apenas execução local pelo Docker: catálogo fictício pronto para avaliação.
+      ADOTAPET_DEMO_SEED: ${ADOTAPET_DEMO_SEED:-true}
       DB_URL: jdbc:postgresql://banco:5432/adotapet
       DB_USER: ${DB_USER:?Configure DB_USER no .env}
       DB_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no .env}
