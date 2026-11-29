@@ -118,6 +118,25 @@ public class VacinaController {
                 .map(DadosAplicacao::of).toList();
     }
 
+    public record VacinacaoListagem(Long animalId, String animal, String vacina,
+                                   LocalDate dataAplicacao, LocalDate proximaDose,
+                                   boolean demonstracao) {
+        static VacinacaoListagem of(VacinacaoAnimal v) {
+            boolean demonstracao=v.getVeterinario()!=null
+                    && v.getVeterinario().contains("Registro demonstrativo");
+            return new VacinacaoListagem(v.getAnimal().getId(),v.getAnimal().getNome(),
+                    v.getVacina().getNome(),v.getDataAplicacao(),v.getProximaDose(),demonstracao);
+        }
+    }
+
+    @GetMapping("/vacinacoes/registradas")
+    @Transactional(readOnly=true)
+    public List<VacinacaoListagem> registradas() {
+        return aplicacoes.findAll().stream()
+                .sorted(java.util.Comparator.comparing(VacinacaoAnimal::getDataAplicacao).reversed())
+                .map(VacinacaoListagem::of).toList();
+    }
+
     public record ResumoVacinacao(Long animalId, Long dosesRegistradas) {}
 
     @GetMapping("/vacinacoes/resumo")
