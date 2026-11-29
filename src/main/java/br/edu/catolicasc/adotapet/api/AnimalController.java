@@ -87,11 +87,16 @@ public class AnimalController {
                                     Authentication autenticacao) {
         if (page < 0 || size < 1) throw new IllegalArgumentException("Paginação inválida.");
         final StatusAnimal filtroStatus = equipe(autenticacao) && status != null ? status : StatusAnimal.DISPONIVEL;
-        // Consulta de toda a rede para indicações entre ONGs. Edição permanece
-        // restrita à organização vinculada ao voluntário.
+        // Voluntários veem todos os animais disponíveis da rede, mas
+        // registros não disponíveis pertencem apenas à própria organização.
+        final Set<Long> permitidos=abrigosDoVoluntario(autenticacao);
         Specification<Animal> spec = (raiz, query, cb) -> {
             List<Predicate> filtros = new ArrayList<>();
             filtros.add(cb.equal(raiz.get("status"), filtroStatus));
+            if (permitidos!=null && filtroStatus!=StatusAnimal.DISPONIVEL) {
+                if (permitidos.isEmpty()) return cb.disjunction();
+                filtros.add(raiz.get("abrigo").get("id").in(permitidos));
+            }
             if (especie != null) filtros.add(cb.equal(raiz.get("especie"), especie));
             if (porte != null) filtros.add(cb.equal(raiz.get("porte"), porte));
             if (sexo != null) filtros.add(cb.equal(raiz.get("sexo"), sexo));
@@ -107,8 +112,9 @@ public class AnimalController {
     @Transactional(readOnly = true)
     public AnimalResumo detalhe(@PathVariable Long id, Authentication autenticacao) {
         Animal animal = animais.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado."));
-        // Outros animais da rede podem ser consultados para indicação, sem
-        // liberar edição, vacinação ou acesso aos pedidos de outras ONGs.
+        // Fora da própria organização, o voluntário pode consultar somente
+        // animais disponíveis para indicação, nunca dados operacionais internos.
+        if (!animal.estaDisponivel()) conferirAcesso(autenticacao,animal.getAbrigo().getId());
         if (!equipe(autenticacao) && !animal.estaDisponivel())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não disponível.");
         return AnimalResumo.of(animal);
