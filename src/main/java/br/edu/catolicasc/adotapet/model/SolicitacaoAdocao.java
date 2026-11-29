@@ -103,7 +103,10 @@ public class SolicitacaoAdocao {
         if (status != StatusSolicitacao.PENDENTE) {
             throw new IllegalStateException("Só é possível analisar solicitações pendentes.");
         }
-        animal.iniciarProcessoAdocao();
+        // A análise é apenas uma etapa de triagem: o animal continua disponível
+        // até que uma solicitação seja efetivamente aprovada.
+        if (!animal.estaDisponivel() && animal.getStatus() != StatusAnimal.EM_PROCESSO_ADOCAO)
+            throw new IllegalStateException("Animal indisponível para avaliação de adoção.");
         this.analisadoPor = analista;
         this.status = StatusSolicitacao.EM_ANALISE;
     }
@@ -113,6 +116,9 @@ public class SolicitacaoAdocao {
         if (status != StatusSolicitacao.EM_ANALISE) {
             throw new IllegalStateException("Só é possível aprovar solicitações em análise.");
         }
+        // Reservar o animal somente depois da aprovação, evitando a retirada
+        // prematura do catálogo enquanto a ONG analisa documentos e visitas.
+        animal.iniciarProcessoAdocao();
         concluirAnalise(analista, parecer, StatusSolicitacao.APROVADA);
     }
 
