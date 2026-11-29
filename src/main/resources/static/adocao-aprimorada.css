@@ -245,3 +245,31 @@
   .hero .pill-top{right:7%;font-size:.72rem;padding:8px 10px}
   .hero .pill-bottom{left:10%;font-size:.72rem;padding:9px 11px}
 }
+
+
+/* Foto e identificação do animal na aba Vacinações. */
+.dashboard-body .vacina-animal-cell{
+  display:flex;align-items:center;gap:12px;min-width:0
+}
+.dashboard-body .vacina-animal-cell .vacina-foto-mini{
+  display:block;width:68px;height:68px;flex:0 0 68px;min-width:0;
+  object-fit:cover;border-radius:14px;border:1px solid #d9e7d7;
+  background:#e7f0e5
+}
+.dashboard-body .vacina-animal-cell .vacina-foto-mini[hidden]{display:none}
+.dashboard-body .vacina-animal-nome{
+  display:flex;flex-direction:column;gap:3px;min-width:0
+}
+.dashboard-body .vacina-animal-nome b{
+  line-height:1.25;font-size:.95rem;overflow-wrap:break-word
+}
+.dashboard-body .vacina-animal-nome .sub{font-size:.76rem;color:#607a6b}
+.dashboard-body .vacinacao-estados{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+@media(max-width:800px){
+  .dashboard-body .panel-table tbody td .vacina-animal-cell{
+    flex-direction:row!important;align-items:center;gap:10px
+  }
+  .dashboard-body .panel-table tbody td .vacina-animal-cell .vacina-foto-mini{
+    width:62px;height:62px;flex-basis:62px
+  }
+}
