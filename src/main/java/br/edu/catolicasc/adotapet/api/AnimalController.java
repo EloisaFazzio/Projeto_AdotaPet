@@ -93,10 +93,6 @@ public class AnimalController {
         Specification<Animal> spec = (raiz, query, cb) -> {
             List<Predicate> filtros = new ArrayList<>();
             filtros.add(cb.equal(raiz.get("status"), filtroStatus));
-            if (permitidos!=null && filtroStatus!=StatusAnimal.DISPONIVEL) {
-                if (permitidos.isEmpty()) return cb.disjunction();
-                filtros.add(raiz.get("abrigo").get("id").in(permitidos));
-            }
             if (especie != null) filtros.add(cb.equal(raiz.get("especie"), especie));
             if (porte != null) filtros.add(cb.equal(raiz.get("porte"), porte));
             if (sexo != null) filtros.add(cb.equal(raiz.get("sexo"), sexo));
@@ -114,7 +110,7 @@ public class AnimalController {
         Animal animal = animais.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não encontrado."));
         // Fora da própria organização, o voluntário pode consultar somente
         // animais disponíveis para indicação, nunca dados operacionais internos.
-        if (!animal.estaDisponivel()) conferirAcesso(autenticacao,animal.getAbrigo().getId());
+        // A equipe pode consultar toda a rede, mas alterações permanecem por ONG.
         if (!equipe(autenticacao) && !animal.estaDisponivel())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal não disponível.");
         return AnimalResumo.of(animal);
