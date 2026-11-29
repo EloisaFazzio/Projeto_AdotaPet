@@ -151,6 +151,7 @@ function openForm(title,markup,submit) {
       $("form-dialog").close();
       toast(resultado && resultado.message ? resultado.message : "Operação concluída com sucesso.");
       if(!resultado || !resultado.skipRender) await render();
+      if(resultado && typeof resultado.afterSuccess==="function") resultado.afterSuccess();
     } catch(err) {
       const el=$("form-error");el.textContent=err.message;el.hidden=false;
     } finally {botao.disabled=false;}
@@ -265,7 +266,7 @@ async function solicitacoes() {
         (propriaOng && p.status==="PENDENTE"?btn("Iniciar avaliação","analisar",p.id):"")+
         (propriaOng && p.status==="EM_ANALISE"?btn("Checklist e visita","triagem",p.id)+btn("Aprovar","aprovar",p.id):"")+
         (propriaOng && ["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
-        (propriaOng && p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
+        (propriaOng && p.status==="APROVADA"?btn("Avisar no WhatsApp","avisar-aprovacao",p.id)+btn("Formalizar adoção","formalizar",p.id):"")+
         '</div>';
     return '<article class="pedido-card"><div class="pedido-top">'+foto+
       '<div class="pedido-identidade"><span class="pedido-eyebrow">SOLICITAÇÃO #'+Number(p.id)+'</span>'+
@@ -690,13 +691,83 @@ async function formTriagem(id) {
       orientacoes:!!d.orientacoes,observacoes:d.observacoes||null
     })}));
 }
+// Canal de contato somente para a ONG responsável. O WhatsApp exige envio manual.
+function contatoWhatsApp(telefone) {
+  let numero=String(telefone||"").replace(/\D/g,"");
+  if(numero.startsWith("00")) numero=numero.slice(2);
+  if(numero.length===10||numero.length===11) numero="55"+numero;
+  return numero.length>=12 && numero.length<=15 ? numero : null;
+}
+function mensagemAprovacao(p) {
+  const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"Olá";
+  const ong=String(p.ong||"equipe AdotaPet").trim();
+  return "Olá, "+nome+"! Aqui é a equipe da "+ong+".\n\n"+
+    "Temos uma ótima notícia: sua solicitação de adoção de "+p.animal+
+    " foi aprovada após nossa avaliação!\n\n"+
+    "O próximo passo é alinharmos os detalhes da entrega responsável, "+
+    "a assinatura do termo de adoção e as orientações sobre os cuidados com o animal. "+
+    "A adoção será concluída após essa formalização.\n\n"+
+    "Podemos conversar por aqui para combinar os próximos passos?\n\n"+
+    "Agradecemos seu carinho e interesse em oferecer um lar!\nEquipe "+ong;
+}
+function abrirAvisoAprovacao(p) {
+  if(!p || p.status!=="APROVADA") {
+    toast("A comunicação de aprovação só fica disponível após a decisão registrada.");
+    return;
+  }
+  const numero=contatoWhatsApp(p.telefoneContato);
+  const texto=mensagemAprovacao(p);
+  const url=numero?"https://wa.me/"+numero+"?text="+encodeURIComponent(texto):null;
+  $("form-container").innerHTML=
+    '<span class="eyebrow">CONTATO COM O ADOTANTE</span>'+
+    '<h2 id="form-title">Solicitação aprovada</h2>'+
+    '<p class="panel-muted">A aprovação de <strong>'+esc(p.animal)+'</strong> foi registrada. '+
+    'Confira a mensagem antes de encaminhá-la ao adotante.</p>'+
+    '<div class="aprovacao-resumo"><div><span>Adotante</span><strong>'+esc(p.adotante)+'</strong></div>'+
+    '<div><span>ONG responsável</span><strong>'+esc(p.ong||"AdotaPet")+'</strong></div>'+
+    '<div><span>Contato</span><strong>'+esc(p.telefoneContato||"Não informado")+'</strong></div></div>'+
+    '<div class="panel-field"><label for="mensagem-aprovacao">Mensagem de comunicação</label>'+
+    '<textarea id="mensagem-aprovacao" rows="11" readonly>'+esc(texto)+'</textarea></div>'+
+    '<p class="panel-muted">O WhatsApp será aberto com a mensagem preparada. '+
+    'Revise e pressione Enviar no aplicativo. Nenhuma mensagem é enviada automaticamente.</p>'+
+    (!url?'<p class="panel-alert" role="alert">O telefone não está disponível ou precisa ser corrigido no cadastro.</p>':'')+
+    '<div class="aprovacao-acoes">'+
+    (url?'<a class="btn btn-deep" id="abrir-whatsapp-aprovacao" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>':'')+
+    '<button type="button" class="btn btn-outline" id="copiar-aprovacao">Copiar mensagem</button>'+
+    '<button type="button" class="btn btn-outline" id="fechar-aprovacao">Concluir</button></div>'+
+    '<p class="panel-muted">Próxima etapa: formalização do termo de responsabilidade e organização da entrega.</p>';
+  if(!$("form-dialog").open) $("form-dialog").showModal();
+  $("copiar-aprovacao").addEventListener("click",async ()=>{
+    try {await navigator.clipboard.writeText(texto);toast("Mensagem copiada.");}
+    catch {window.prompt("Copie a mensagem:",texto);}
+  });
+  $("fechar-aprovacao").addEventListener("click",closeDialog);
+}
+async function avisoAprovacaoExistente(id) {
+  const p=await api(f("solicitacoes/"+id));
+  abrirAvisoAprovacao(p);
+}
 async function formParecer(id,operacao) {
-  openForm(operacao==="aprovar"?"Aprovar solicitação":"Rejeitar solicitação",
-    '<p>Registre um parecer antes de concluir a decisão.</p>'+
-    textArea("parecer","Parecer da equipe"),
-    d=>api(f("solicitacoes/"+id+"/"+operacao),{
-      method:"PATCH",body:JSON.stringify({parecer:d.parecer.trim()})
-    }));
+  const aprovar=operacao==="aprovar";
+  openForm(aprovar?"Confirmar aprovação":"Rejeitar solicitação",
+    (aprovar?
+      '<p class="panel-muted">Revise o checklist e os documentos conferidos. '+
+      'A aprovação autoriza a próxima etapa, mas não formaliza a adoção.</p>':
+      '<p class="panel-muted">Registre a justificativa da decisão, com linguagem objetiva e respeitosa.</p>')+
+    textArea("parecer",aprovar?"Parecer da avaliação":"Justificativa da decisão")+
+    (aprovar?'<label class="triagem-check"><input type="checkbox" name="confirmacao" value="sim" required>'+
+    '<span>Confirmo que revisei os critérios de avaliação e autorizo a aprovação desta solicitação.</span></label>':''),
+    async d=>{
+      if(!d.parecer?.trim()) throw new Error("Informe o parecer da equipe.");
+      if(aprovar && d.confirmacao!=="sim") throw new Error("Confirme a revisão dos critérios.");
+      const resultado=await api(f("solicitacoes/"+id+"/"+operacao),{
+        method:"PATCH",body:JSON.stringify({parecer:d.parecer.trim()})
+      });
+      return aprovar ? {
+        message:"Solicitação aprovada. Prepare o contato com o adotante.",
+        afterSuccess:()=>abrirAvisoAprovacao(resultado)
+      } : {message:"Decisão registrada com sucesso."};
+    });
 }
 function formFormalizar(id) {
   openForm("Formalizar adoção",
@@ -776,6 +847,7 @@ $("panel-content").addEventListener("click",async e=>{
         return formTriagem(id);
       case "aprovar": return formParecer(id,"aprovar");
       case "rejeitar": return formParecer(id,"rejeitar");
+      case "avisar-aprovacao": return avisoAprovacaoExistente(id);
       case "formalizar": return formFormalizar(id);
       case "editar-vacina": return formVacina(id);
       case "excluir-vacina": return deletar("vacinas",id,"Excluir esta vacina? Registros de doses já aplicadas devem ser preservados.");
