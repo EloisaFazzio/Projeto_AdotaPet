@@ -265,7 +265,7 @@ async function solicitacoes() {
       '<div class="pedido-texto"><h4>Motivo da adoção</h4><p>'+esc(p.justificativa)+'</p></div>'+
       (p.disponibilidade?'<div class="pedido-texto"><h4>Rotina e cuidados</h4><p>'+esc(p.disponibilidade)+'</p></div>':'')+
       (p.experienciaAnimais?'<div class="pedido-texto"><h4>Experiência com animais</h4><p>'+esc(p.experienciaAnimais)+'</p></div>':'')+
-      (p.parecer?'<div class="pedido-texto"><h4>Parecer da equipe</h4><p>'+esc(p.parecer)+'</p></div>':'')+
+      (p.parecer?'<div class="pedido-texto"><h4>Parecer da equipe</h4><p>'+esc(p.parecer)+'</p></div>':'') : '<p class="pedido-resumo-rede">Solicitação registrada por outra ONG. Para conhecer os detalhes, entre em contato com a organização responsável.</p>')+
       acoes+'</article>';
   }).join(""):'<div class="pedido-vazio"><h3>Nenhuma solicitação no momento</h3><p>Novos pedidos de adoção aparecerão aqui para avaliação.</p></div>';
   $("panel-content").innerHTML='<section class="pedido-area"><div class="pedido-cabecalho">'+
