@@ -182,19 +182,33 @@ async function todosAnimais() {
 }
 async function animais() {
   const dados=await todosAnimais();
-  if(dados.excedidos.length) toast("Exibidos até 36 animais por status. A paginação administrativa ainda será ampliada.");
+  const meusAbrigos=admin()?null:await api(f("abrigos?minhas=true"));
+  const idsMeus=new Set((meusAbrigos||[]).map(a=>Number(a.id)));
+  if(dados.excedidos.length) toast("Exibidos até 36 animais por status. Use os filtros para encontrar outros.");
   action("+ Cadastrar animal",()=>formAnimal());
-  $("panel-content").innerHTML=sec("Animais registrados",
-    '<p class="panel-muted">Acompanhe os registros, os cuidados e a trajetória de cada animal.</p>')+
-    table(["Nome","Espécie/porte","Abrigo/cidade","Status","Ações"],
-      dados.animais.map(a=>row([
-        "<b>"+esc(a.nome)+"</b>",
-        esc(a.especie==="OUTRA" && a.raca ? a.raca : label(a.especie)+(a.raca?" · "+a.raca:""))+" · "+esc(label(a.porte)),
-        esc(a.abrigo)+"<span class='sub'>"+esc(a.cidade)+"</span>",
-        badge(a.status),
-        '<div class="table-actions">'+btn("Editar","editar-animal",a.id)+
-        btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger")+'</div>'
-      ])));
+  const cards=dados.animais.map(a=>{
+    const proprio=admin()||idsMeus.has(Number(a.abrigoId));
+    const disponivel=a.status==="DISPONIVEL";
+    const nome=esc(a.nome),ong=esc(a.abrigo),cidade=esc(a.cidade||"");
+    const tipo=a.especie==="OUTRA"?(a.raca||"Outro animal"):label(a.especie);
+    const foto='<img class="rede-animal-foto" loading="lazy" alt="Foto de '+nome+'" data-rede-id="'+Number(a.id)+'" data-rede-nome="'+nome+'">';
+    return '<article class="rede-animal-card"><div class="rede-animal-imagem">'+foto+'</div>'+
+      '<div class="rede-animal-info"><span class="rede-animal-selo">'+(proprio?'Minha organização':'Rede de ONGs')+'</span>'+
+      '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+'</p>'+
+      '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+'</div>'+
+      '<div class="rede-animal-acoes">'+(proprio?
+        btn("Editar","editar-animal",a.id)+btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger"):
+        '<span class="rede-encaminhar">Disponível para indicação entre organizações'+(disponivel?'':' após atualização do status')+'.</span>')+
+      '</div></div></article>';
+  }).join("");
+  $("panel-content").innerHTML=sec("Animais da rede AdotaPet",
+    '<p class="panel-muted">Conheça os animais de todas as organizações parceiras. Você pode indicar animais de outras ONGs aos interessados; os cadastros e cuidados continuam sob responsabilidade da organização de origem.</p>'+
+    '<div class="rede-animal-grid">'+(cards||'<p>Nenhum animal encontrado.</p>')+'</div>');
+  document.querySelectorAll(".rede-animal-foto").forEach(img=>{
+    const reserva=window.AdotaPetRetratos?.arquivo(img.dataset.redeNome);
+    img.onerror=()=>{if(reserva&&img.src!==new URL(reserva,location.origin).href){img.onerror=()=>img.hidden=true;img.src=reserva;}else img.hidden=true;};
+    img.src=f("animais/"+encodeURIComponent(img.dataset.redeId)+"/imagem");
+  });
 }
 async function formAnimal(id) {
   const [abrigos,a] = await Promise.all([
@@ -372,9 +386,9 @@ async function formAplicacao(animalId) {
     }));
 }
 async function abrigos() {
-  const dados=await api(f(admin()?"abrigos":"abrigos?minhas=true"));
+  const dados=await api(f("abrigos"));
   if(admin()) action("+ Cadastrar abrigo",()=>formAbrigo());
-  $("panel-content").innerHTML=sec("Abrigos cadastrados",
+  $("panel-content").innerHTML=sec("ONGs parceiras do AdotaPet",
     '<p class="panel-muted">Organizações que fazem parte da nossa rede de cuidado e acolhimento.</p>')+
     table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
       "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
