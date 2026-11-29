@@ -45,7 +45,7 @@ window.ADOTAPET_DEMO = true;
  function informar(){
   let el=document.getElementById("aviso-demo-acao");
   if(!el){el=document.createElement("div");el.id="aviso-demo-acao";el.setAttribute("role","status");el.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:90vw;z-index:9999;padding:16px 21px;background:#083c34;color:white;border-radius:14px;box-shadow:0 12px 35px #0004;font:600 14px system-ui;text-align:center";document.body.append(el)}
-  el.textContent="Esta é uma demonstração visual gratuita. Cadastros, login e solicitações exigem o sistema completo.";
+  el.textContent="Este é um projeto acadêmico em ambiente demonstrativo. Para utilizar login, cadastros e solicitações, é necessário acessar a versão completa do sistema.";
   clearTimeout(window.__demoTimeout);window.__demoTimeout=setTimeout(()=>el.remove(),6500);
  }
  document.addEventListener("click",event=>{
@@ -56,7 +56,7 @@ window.ADOTAPET_DEMO = true;
   try{sessionStorage.removeItem("adotapet-sessao")}catch{}
   const n=document.createElement("div");
   n.setAttribute("role","note");n.style.cssText="background:#f2e8bd;color:#3b3926;font:600 13px system-ui;text-align:center;padding:9px 18px";
-  n.textContent="DEMONSTRAÇÃO ACADÊMICA GRATUITA · Dados fictícios · Login e adoção reais indisponíveis";
+  n.textContent="PROJETO ACADÊMICO · AdotaPet · Ambiente de demonstração com dados fictícios";
   document.body.prepend(n);
  });
 })();
