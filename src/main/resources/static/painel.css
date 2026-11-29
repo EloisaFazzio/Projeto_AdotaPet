@@ -2,7 +2,3 @@
 @media(max-width:980px){.panel-shell{grid-template-columns:195px minmax(0,1fr);gap:16px}.metric-grid{grid-template-columns:repeat(2,1fr)}.panel-sidebar nav button{font-size:.81rem}.dashboard-user{display:none}}
 @media(max-width:720px){.panel-shell{display:block;padding:20px 0 55px}.panel-sidebar{position:static;margin-bottom:23px;padding:15px 11px}.panel-sidebar-heading{padding-bottom:10px}.panel-sidebar nav{display:flex;overflow-x:auto;white-space:nowrap;padding:12px 0}.panel-sidebar nav button{flex:0 0 auto}.sidebar-tip{display:none}.panel-heading{align-items:start}.panel-heading h1{font-size:2rem}.panel-card{padding:16px}.metric-grid{gap:9px}.metric{padding:18px}.metric strong{font-size:2rem}.dashboard-top-actions .btn{font-size:.72rem;min-height:34px;padding:8px 10px}.panel-form-row{grid-template-columns:1fr;gap:12px}.panel-table{font-size:.79rem}.panel-table td,.panel-table th{padding:10px 7px}}
 @media(max-width:410px){.dashboard-top-content .logo{font-size:1.2rem}.dashboard-top-actions{gap:6px}.panel-heading{display:block}#view-actions{margin-top:15px}.metric-grid{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric strong{font-size:1.7rem}}
-
-/* Navegação e métricas com SVG: desenho consistente no celular. */
-.panel-sidebar nav button .icon{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.17em;flex-shrink:0}
-.sidebar-tip .icon,.metric-icon .icon{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.13em}
