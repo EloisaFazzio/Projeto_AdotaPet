@@ -2,6 +2,7 @@ name: AdotaPet — homologação full stack
 on:
   push:
     branches:
+      - main
       - feat/integracao-homologacao-adotapet
   pull_request:
     branches:
