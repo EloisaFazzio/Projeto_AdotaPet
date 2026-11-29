@@ -12,7 +12,7 @@ O **AdotaPet** é um projeto acadêmico de Engenharia de Software desenvolvido p
 
 **[Acessar o AdotaPet — site público oficial](https://adotapet-site.onrender.com/)**
 
-O site público utiliza **Render Static Site** (gratuito, não hiberna), preservando a identidade visual AdotaPet. A API Java/Spring Boot permanece em outro serviço Render, com banco PostgreSQL no **Neon**. A página abre imediatamente; o catálogo e as ações que exigem API podem aguardar a inicialização do servidor gratuito. Login, solicitações e outras funcionalidades ainda precisam de homologação após a separação. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+O site público utiliza **Render Static Site** (gratuito, não hiberna), preservando a identidade visual AdotaPet. A API Java/Spring Boot permanece em outro serviço Render, com banco PostgreSQL no **Neon**. A página abre imediatamente; o catálogo e as ações que exigem API podem aguardar a inicialização do servidor gratuito. Os testes automatizados locais de login, solicitações, backend, frontend e instalação Docker foram aprovados. A autenticação das contas indicadas para avaliação deve ser confirmada no ambiente online. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
 
 ### 🖥️ Sistema completo local
 
