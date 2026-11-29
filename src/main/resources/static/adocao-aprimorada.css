@@ -311,3 +311,11 @@
   .dashboard-body .aprovacao-acoes{flex-direction:column;align-items:stretch}
   .dashboard-body .aprovacao-acoes .btn{width:100%}
 }
+
+/* Etapas visuais da aprovação antes de abrir o WhatsApp. */
+.dashboard-body .aprovacao-etapas{
+ border:1px solid #d9e7d7;background:#f0f7ed;border-radius:14px;
+ padding:13px 16px;margin:13px 0 18px;color:#20523e
+}
+.dashboard-body .aprovacao-etapas strong{font-size:.85rem;display:block;line-height:1.4}
+.dashboard-body .aprovacao-etapas p{font-size:.82rem;line-height:1.6;margin:7px 0 0;color:#506d59}
