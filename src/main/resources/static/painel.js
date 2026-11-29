@@ -242,13 +242,15 @@ async function solicitacoes() {
   const cards=pedidos.length ? pedidos.map(p=>{
     const status=badge(p.status);
     const statusLabel=p.status==="PENDENTE"?"Aguardando análise":p.status==="EM_ANALISE"?"Em avaliação":label(p.status);
-    const telefone=p.telefoneContato?'<a href="tel:'+esc(p.telefoneContato.replace(/[^0-9+]/g,""))+'">'+esc(p.telefoneContato)+'</a>':'Contato ainda não informado';
+    const numeroWhats=p.telefoneContato?String(p.telefoneContato).replace(/\D/g,""):"";
+    const contatoWhats=numeroWhats?(numeroWhats.length===11?"55"+numeroWhats:numeroWhats):"";
+    const telefone=p.telefoneContato?'<span>'+esc(p.telefoneContato)+'</span> <a class="pedido-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(contatoWhats)+'">Conversar no WhatsApp</a>':'Contato ainda não informado';
     const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
     const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
     const propriaOng=admin()||idsMeusSolicitacoes.has(Number(p.abrigoId));
     const acoes='<div class="pedido-acoes">'+
         (propriaOng && p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
-        (propriaOng && p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
+        (propriaOng && p.status==="PENDENTE"?btn("Iniciar avaliação","analisar",p.id):"")+
         (propriaOng && p.status==="EM_ANALISE"?btn("Checklist e visita","triagem",p.id)+btn("Aprovar","aprovar",p.id):"")+
         (propriaOng && ["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
         (propriaOng && p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
@@ -265,6 +267,8 @@ async function solicitacoes() {
       '<div class="pedido-texto"><h4>Motivo da adoção</h4><p>'+esc(p.justificativa)+'</p></div>'+
       (p.disponibilidade?'<div class="pedido-texto"><h4>Rotina e cuidados</h4><p>'+esc(p.disponibilidade)+'</p></div>':'')+
       (p.experienciaAnimais?'<div class="pedido-texto"><h4>Experiência com animais</h4><p>'+esc(p.experienciaAnimais)+'</p></div>':'')+
+      (p.visitaAgendadaEm?'<div class="pedido-texto"><h4>Visita agendada</h4><p>'+esc(new Date(p.visitaAgendadaEm).toLocaleString("pt-BR"))+'</p></div>':'')+
+      (p.observacoesTriagem?'<div class="pedido-texto"><h4>Acompanhamento da avaliação</h4><p>'+esc(p.observacoesTriagem)+'</p></div>':'')+
       (p.parecer?'<div class="pedido-texto"><h4>Parecer da equipe</h4><p>'+esc(p.parecer)+'</p></div>':'') : '<p class="pedido-resumo-rede">Solicitação registrada por outra ONG. Para conhecer os detalhes, entre em contato com a organização responsável.</p>')+
       acoes+'</article>';
   }).join(""):'<div class="pedido-vazio"><h3>Nenhuma solicitação no momento</h3><p>Novos pedidos de adoção aparecerão aqui para avaliação.</p></div>';
@@ -698,11 +702,10 @@ $("panel-content").addEventListener("click",async e=>{
       case "vacinar": return formAplicacao(id);
       case "triagem": return formTriagem(id);
       case "analisar":
-        if(confirm("Iniciar análise desta solicitação?")) {
-          await api(f("solicitacoes/"+id+"/analisar"),{method:"PATCH"});
-          toast("Análise iniciada.");await render();
-        }
-        break;
+        await api(f("solicitacoes/"+id+"/analisar"),{method:"PATCH"});
+        toast("Avaliação iniciada. Registre a visita e o checklist.");
+        await render();
+        return formTriagem(id);
       case "aprovar": return formParecer(id,"aprovar");
       case "rejeitar": return formParecer(id,"rejeitar");
       case "formalizar": return formFormalizar(id);
