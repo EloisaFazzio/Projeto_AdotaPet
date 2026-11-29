@@ -21,11 +21,21 @@ const badge = status => '<span class="pill ' +
   (["REJEITADA","CANCELADA"].includes(status) ? "pill-alert" :
     ["PENDENTE","EM_ANALISE"].includes(status) ? "pill-pending" : "pill-neutral") +
   '">' + esc(label(status)) + '</span>';
-const table = (heads,rows) => '<div class="panel-card"><div class="panel-table-wrap"><table class="panel-table"><thead><tr>' +
-  heads.map(h=>'<th scope="col">' + esc(h) + '</th>').join("") +
-  '</tr></thead><tbody>' + (rows.length ? rows.join("") :
-  '<tr><td colspan="' + heads.length + '">Nenhum registro encontrado.</td></tr>') +
-  '</tbody></table></div></div>';
+// Rótulos por campo permitem apresentar cada linha como cartão no celular.
+const table = (heads,rows) => {
+  const rotuladas=rows.map(html=>{
+    let coluna=0;
+    return html.replace(/<td(?![^>]*colspan)([^>]*)>/g,(tag,attrs)=>{
+      const rotulo=heads[coluna++] || "";
+      return '<td'+attrs+' data-label="'+esc(rotulo)+'">';
+    });
+  });
+  return '<div class="panel-card"><div class="panel-table-wrap"><table class="panel-table"><thead><tr>' +
+    heads.map(h=>'<th scope="col">' + esc(h) + '</th>').join("") +
+    '</tr></thead><tbody>' + (rotuladas.length ? rotuladas.join("") :
+    '<tr><td colspan="' + heads.length + '">Nenhum registro encontrado.</td></tr>') +
+    '</tbody></table></div></div>';
+};
 const row = cells => '<tr>' + cells.map(c=>'<td>' + c + '</td>').join("") + '</tr>';
 const field = (name,title,type="text",opts={}) =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><input id="f-'+esc(name)+
