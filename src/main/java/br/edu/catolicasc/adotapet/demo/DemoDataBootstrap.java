@@ -23,6 +23,7 @@ public class DemoDataBootstrap {
     ApplicationRunner dadosDemonstracao(AbrigoRepository abrigos, AnimalRepository animais,
             VacinaRepository vacinas, VacinacaoAnimalRepository aplicacoes,
             UsuarioRepository usuarios, SolicitacaoAdocaoRepository pedidos,
+            AdocaoRepository adocoes, VisitaAcompanhamentoRepository visitas,
             PasswordEncoder encoder, TransactionTemplate tx) {
         return args -> tx.executeWithoutResult(status -> {
             // Não modifica registros reais. Uma segunda execução é idempotente.
@@ -88,6 +89,18 @@ public class DemoDataBootstrap {
                 dose.setVeterinario("Profissional fictício — demonstração");
                 aplicacoes.save(dose);
             }
+            // Voluntário fictício vinculado a um abrigo; senha aleatória não divulgada.
+            Usuario voluntario = new Usuario();
+            voluntario.setNome("Voluntário demonstrativo");
+            voluntario.setEmail("voluntario-demo@example.invalid");
+            voluntario.setSenhaHash(encoder.encode(UUID.randomUUID().toString()));
+            voluntario.setPerfil(Perfil.VOLUNTARIO); voluntario.setAtivo(true);
+            voluntario.setCidade("Jaraguá do Sul");
+            voluntario.getAbrigos().add(rede[0]);
+            usuarios.save(voluntario);
+            // Diferentes situações do processo para demonstração das telas e relatórios.
+            lista[4].setStatus(StatusAnimal.EM_TRATAMENTO);
+            animais.save(lista[4]);
             // Tutores fictícios não recebem senha pública ou compartilhada.
             for (int i = 0; i < 4; i++) {
                 Usuario tutor = new Usuario();
@@ -99,7 +112,25 @@ public class DemoDataBootstrap {
                 SolicitacaoAdocao pedido = new SolicitacaoAdocao();
                 pedido.setAdotante(tutor); pedido.setAnimal(lista[i]);
                 pedido.setJustificativa("Tenho interesse em conhecer o animal e seguir todas as etapas da adoção responsável.");
+                if (i < 3) {
+                    pedido.iniciarAnalise(voluntario);
+                    pedido.setTriagemContato(true);
+                    pedido.setTriagemEntrevista(true);
+                    pedido.setObservacoesTriagem("Triagem fictícia para demonstração acadêmica.");
+                    if (i == 0) pedido.aprovar(voluntario, "Aprovada para demonstração.");
+                    if (i == 2) pedido.rejeitar(voluntario, "Não aprovada para demonstração.");
+                }
                 pedidos.save(pedido);
+                if (i == 0) {
+                    Adocao adocao = Adocao.formalizar(pedido, true,
+                            "Termo fictício assinado para a apresentação acadêmica.");
+                    adocao.setDataAdocao(LocalDate.now().minusDays(7));
+                    adocoes.save(adocao);
+                    VisitaAcompanhamento visita = adocao.registrarVisita(voluntario,
+                            LocalDate.now().minusDays(2),
+                            "Acompanhamento fictício: animal bem cuidado.", true);
+                    visitas.save(visita);
+                }
             }
         });
     }
