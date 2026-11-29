@@ -214,30 +214,51 @@ function modalAdocao(pet) {
     return;
   }
   if (sessao.usuario.perfil !== "ADOTANTE") {
-    avisar("Apenas contas do perfil adotante podem solicitar adoção.");
+    avisar("Somente adotantes podem enviar solicitações.");
     return;
   }
-  abrirModal(cabecalhoModal("Quero adotar " + pet.nome,
-    "A equipe da ONG analisará sua justificativa antes da adoção ser formalizada.") +
-    '<div class="request-item"><h3>' + escapeHtml(pet.nome) + '</h3><p>' +
-    escapeHtml(capitalize(pet.especie)) + ' · ' + escapeHtml(capitalize(pet.porte)) + ' · ' +
-    escapeHtml(pet.cidade) + '</p></div>' +
-    '<form id="adoption-form"><div class="form-field"><label for="adoption-reason">Por que deseja adotar este animal?</label>' +
-    '<textarea id="adoption-reason" maxlength="1000" minlength="15" required placeholder="Conte sobre seu lar, rotina e como pretende cuidar dele."></textarea></div>' +
-    '<p class="dialog-msg">A solicitação fica registrada com o status PENDENTE. O envio não significa aprovação automática.</p>' +
-    '<button type="submit" class="btn btn-deep">Enviar solicitação <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button>' +
-    '<p class="form-response dialog-msg" role="alert" hidden></p></form>');
+  abrirModal(cabecalhoModal("Solicitar adoção de " + pet.nome,
+    "Conte um pouco sobre você para que a organização possa avaliar o melhor acolhimento para este animal.") +
+    '<form id="adoption-form" class="adoption-form">' +
+      '<div class="adoption-step"><span>01</span><strong>Contato e perfil</strong></div>' +
+      '<div class="form-grid">' +
+        '<div class="form-field"><label for="adoption-phone">Telefone ou WhatsApp *</label>' +
+          '<input id="adoption-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(47) 99999-9999" minlength="10" maxlength="24" required></div>' +
+        '<div class="form-field"><label for="adoption-home">Onde o animal irá morar? *</label>' +
+          '<select id="adoption-home" required><option value="">Selecione</option><option value="CASA">Casa</option><option value="APARTAMENTO">Apartamento</option><option value="OUTRO">Outro tipo de moradia</option></select></div></div>' +
+      '<div class="adoption-step"><span>02</span><strong>Sua motivação e rotina</strong></div>' +
+      '<div class="form-field"><label for="adoption-reason">Por que você deseja adotar ' + escapeHtml(pet.nome) + '? *</label>' +
+        '<textarea id="adoption-reason" maxlength="1000" minlength="15" required placeholder="Conte por que escolheu este animal e como pretende cuidar dele."></textarea></div>' +
+      '<div class="form-field"><label for="adoption-routine">Como será sua rotina de cuidados? *</label>' +
+        '<textarea id="adoption-routine" maxlength="600" minlength="10" required placeholder="Tempo disponível, espaço, alimentação, cuidados veterinários e passeios, quando aplicável."></textarea></div>' +
+      '<div class="form-field"><label for="adoption-experience">Experiência com animais (opcional)</label>' +
+        '<textarea id="adoption-experience" maxlength="600" placeholder="Conte se já cuidou de animais ou se será sua primeira adoção."></textarea></div>' +
+      '<div class="adoption-step"><span>03</span><strong>Documentação e próximos passos</strong></div>' +
+      '<div class="adoption-docs"><strong>Documentos para a etapa de avaliação</strong><p>A equipe poderá solicitar um documento de identificação e um comprovante de residência por um canal privado e seguro, além de conversar sobre os cuidados necessários. Não envie fotos de documentos neste formulário.</p></div>' +
+      '<label class="adoption-consent"><input type="checkbox" id="adoption-docs-consent" required><span>Estou disponível para apresentar os documentos solicitados diretamente à organização e autorizo o uso destas informações para analisar minha solicitação. *</span></label>' +
+      '<p class="dialog-msg">O envio inicia uma análise e não garante a aprovação. A equipe entrará em contato pelo número informado.</p>' +
+      '<button class="btn btn-deep" type="submit">Enviar solicitação</button>' +
+      '<p class="form-response dialog-msg" role="alert" hidden></p>' +
+    '</form>');
   $("adoption-form").addEventListener("submit", async event => {
     event.preventDefault();
-    const botao = event.target.querySelector("button[type=submit]");
+    const botao = event.target.querySelector('button[type="submit"]');
     botao.disabled = true;
     try {
-      await api("/api/solicitacoes",{
-        method:"POST",
-        body:JSON.stringify({animalId:pet.id,justificativa:$("adoption-reason").value.trim()})
+      await api("/api/solicitacoes", {
+        method: "POST",
+        body: JSON.stringify({
+          animalId:pet.id,
+          justificativa:$("adoption-reason").value.trim(),
+          telefoneContato:$("adoption-phone").value.trim(),
+          tipoMoradia:$("adoption-home").value,
+          disponibilidade:$("adoption-routine").value.trim(),
+          experienciaAnimais:$("adoption-experience").value.trim(),
+          aceitaDocumentacao:$("adoption-docs-consent").checked
+        })
       });
       fecharModal();
-      avisar("Sua solicitação foi registrada! Acompanhe em Meus pedidos.");
+      avisar("Solicitação enviada! A organização entrará em contato para as próximas etapas.");
     } catch (erro) { mensagemForm(erro.message); }
     finally { botao.disabled = false; }
   });
