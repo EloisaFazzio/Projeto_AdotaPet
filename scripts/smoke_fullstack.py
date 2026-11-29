@@ -110,21 +110,33 @@ def main():
         "nome": "Voluntário Smoke",
         "email": "voluntario-" + uuid.uuid4().hex[:8] + "@example.invalid",
         "senha": uuid.uuid4().hex + "A9!",
-        "perfil": "VOLUNTARIO"
+        "perfil": "VOLUNTARIO",
+        "abrigoId": abrigo["id"]
     }, token=admin, expected=201)
     assert usuario["perfil"] == "VOLUNTARIO"
-    request("POST", "/api/abrigos/" + str(abrigo["id"]) + "/voluntarios", {
-        "usuarioId": usuario["id"]
-    }, token=admin)
+    vinculados = request("GET", "/api/abrigos/" + str(abrigo["id"]) + "/voluntarios", token=admin)
+    assert any(v["id"] == usuario["id"] for v in vinculados)
     print("PASS - gestão de equipe e associação do voluntário")
 
     pedido = request("POST", "/api/solicitacoes", {
         "animalId": animal["id"],
-        "justificativa": "Possuo condições para acolher e acompanhar este animal."
+        "justificativa": "Possuo condições para acolher e acompanhar este animal.",
+        "telefoneContato": "47999998888",
+        "tipoMoradia": "CASA",
+        "disponibilidade": "Tempo para alimentação, consultas e passeios.",
+        "experienciaAnimais": "Tenho experiência com animais domésticos.",
+        "aceitaDocumentacao": True
     }, token=token, expected=201)
     assert pedido["status"] == "PENDENTE"
     request("PATCH", "/api/solicitacoes/" + str(pedido["id"]) + "/analisar",
             token=admin)
+    # A análise não remove o animal do catálogo; somente a aprovação reserva.
+    assert request("GET", "/api/animais/" + str(animal["id"]))["status"] == "DISPONIVEL"
+    request("PATCH", "/api/solicitacoes/" + str(pedido["id"]) + "/triagem", {
+        "contato": True, "documentos": True, "entrevista": True,
+        "ambiente": True, "orientacoes": True,
+        "observacoes": "Documentos e condições conferidos na homologação."
+    }, token=admin)
     aprovado = request("PATCH", "/api/solicitacoes/" + str(pedido["id"]) + "/aprovar",
             {"parecer": "Aprovado na homologação."}, token=admin)
     assert aprovado["status"] == "APROVADA"
