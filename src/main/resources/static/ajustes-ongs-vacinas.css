@@ -88,3 +88,46 @@
     box-sizing:border-box
   }
 }
+
+/* Navegação mobile: título do painel em duas linhas completas, sem cortar letras. */
+@media (max-width: 800px) {
+  .dashboard-body .panel-shell {
+    grid-template-columns: 108px minmax(0, 1fr) !important;
+    column-gap: 9px !important;
+  }
+  .dashboard-body .panel-sidebar {
+    width: 108px !important;
+    max-width: 108px !important;
+    min-width: 0 !important;
+    padding: 13px 6px !important;
+    box-sizing: border-box;
+  }
+  .dashboard-body .panel-sidebar-heading {
+    text-align: center;
+    padding: 2px 0 12px;
+    overflow: visible;
+  }
+  .dashboard-body .panel-sidebar-heading small {
+    display: block;
+    width: 100%;
+    font-size: 9px !important;
+    line-height: 1.4 !important;
+    letter-spacing: -.02em !important;
+    white-space: normal !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+    text-align: center;
+  }
+  .dashboard-body .panel-sidebar-heading strong {
+    display: block;
+    font-size: 11px !important;
+    line-height: 1.28;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-align: center;
+  }
+  .dashboard-body .panel-main { min-width: 0 !important; }
+  .dashboard-body .data-seletores { gap: 4px; }
+  .dashboard-body .data-seletores select { font-size: 13px !important; }
+}
