@@ -122,7 +122,7 @@ async function carregarCatalogo() {
   const numeroRequisicao = ++catalogoRequisicaoAtual;
   const feedback = $("catalog-feedback");
   feedback.hidden = false;
-  feedback.textContent = "Buscando animais disponíveis...";
+  feedback.innerHTML = "<strong>Estamos preparando tudo para você conhecer seu novo amigo.</strong><p>O catálogo será carregado assim que o sistema estiver disponível.</p>";
   $("pet-grid").innerHTML = "";
   $("pagination").hidden = true;
   const params = new URLSearchParams({page:String(paginaAtual),size:"8"});
@@ -156,7 +156,8 @@ async function carregarCatalogo() {
     }
   } catch (erro) {
     if (numeroRequisicao !== catalogoRequisicaoAtual) return;
-    feedback.textContent = erro.message;
+    feedback.innerHTML = '<strong>O catálogo está temporariamente indisponível.</strong><p>O site já está pronto, mas estamos reconectando os dados dos animais.</p><button type="button" class="btn btn-outline btn-small" id="reload-pets">Tentar novamente</button>';
+    $("reload-pets")?.addEventListener("click", carregarCatalogo);
     $("count-animals").textContent = "—";
   }
 }
