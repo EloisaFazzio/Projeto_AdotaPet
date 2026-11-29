@@ -10,9 +10,9 @@ O **AdotaPet** é um projeto acadêmico de Engenharia de Software desenvolvido p
 
 ### 🌐 Site oficial online — acesso gratuito
 
-**🌐 [Acessar o AdotaPet — site completo no Render](https://adotapet-academico-qqeq.onrender.com/)**
+**[Acessar o AdotaPet — site público oficial](https://adotapet-site.onrender.com/)**
 
-O ambiente acadêmico online utiliza **Render (Java/Spring Boot)** e **Neon (PostgreSQL)** para apresentar o catálogo, ONGs, painel e API. A implantação foi confirmada como **Live**; testes completos de login, funcionalidades e imagens continuam sujeitos à homologação. O endereço antigo do GitHub Pages agora encaminha os visitantes para este site. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+O site público utiliza **Render Static Site** (gratuito, não hiberna), preservando a identidade visual AdotaPet. A API Java/Spring Boot permanece em outro serviço Render, com banco PostgreSQL no **Neon**. A página abre imediatamente; o catálogo e as ações que exigem API podem aguardar a inicialização do servidor gratuito. Login, solicitações e outras funcionalidades ainda precisam de homologação após a separação. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
 
 ### ☁️ Infraestrutura acadêmica — Render + Neon
 
@@ -43,8 +43,8 @@ O **Spring Boot 3.3.5 + Java 17 + PostgreSQL/H2** está disponível na `main`: s
 
 Para a avaliação acadêmica, o AdotaPet possui um **perfil de administrador (ADMIN)**, com permissões para verificar o funcionamento geral do sistema, incluindo gestão de usuários, animais, abrigos, vacinação, solicitações de adoção e relatórios.
 
-- **Site:** https://adotapet-academico-qqeq.onrender.com/
-- **Painel administrativo:** https://adotapet-academico-qqeq.onrender.com/painel.html
+- **Site:** https://adotapet-site.onrender.com/
+- **Painel administrativo:** https://adotapet-site.onrender.com/painel.html
 - **Conta indicada para a avaliação:** `administrador@gmail.com` (perfil ADMIN; a disponibilidade e o login devem ser confirmados no ambiente publicado).
 - **Senha:** fornecida **diretamente e em particular ao professor**; não é publicada no repositório.
 
@@ -54,7 +54,7 @@ Para a avaliação acadêmica, o AdotaPet possui um **perfil de administrador (A
 
 ## 🧰 Tecnologias
 
-**Hospedagem online:** Render Free (Spring Boot/Java 17) + Neon Free (PostgreSQL). O GitHub Pages mantém apenas um encaminhamento do endereço anterior para o site oficial, via [`site-demo/`](site-demo/).
+**Hospedagem online:** Render Static Site gratuito (frontend) + Render Free (Spring Boot/Java 17, backend) + Neon Free (PostgreSQL). O GitHub Pages mantém apenas um encaminhamento do endereço anterior para o site oficial, via [`site-demo/`](site-demo/).
 
 
 - **Java 17**
