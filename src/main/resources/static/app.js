@@ -111,7 +111,7 @@ function cartaoPet(p) {
     ("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#" + (animalIcon[p.especie] || "paw") + "\"></use></svg>") + '</span></div>' +
     '<div class="pet-content"><h3>' + escapeHtml(p.nome) + '</h3>' +
     '<div class="small-line">' + escapeHtml(idadeAnimal(p.dataNascimento)) + ' · ' + escapeHtml(capitalize(p.sexo)) + '</div>' +
-    '<div class="row"><span class="chip">' + escapeHtml(p.especie === "OUTRA" && p.raca ? p.raca : capitalize(p.especie)) +
+    '<div class="row"><span class="chip">' + escapeHtml(p.especie === "OUTRA" && p.raca ? p.raca : capitalize(p.especie) + (p.raca ? " · " + p.raca : "")) +
     '</span><span class="chip">' + escapeHtml(capitalize(p.porte)) + '</span></div>' +
     '<p class="desc">' + escapeHtml(p.descricao || "Conheça a história deste animal e converse com a equipe da ONG.") + '</p>' +
     '<div class="pet-footer"><span class="location">⌖ ' + escapeHtml(p.cidade || "Cidade não informada") +
