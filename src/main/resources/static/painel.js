@@ -261,12 +261,17 @@ async function solicitacoes() {
     const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
     const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
     const propriaOng=admin()||idsMeusSolicitacoes.has(Number(p.abrigoId));
+    const chamadaWhatsapp=propriaOng && contatoWhatsApp(p.telefoneContato)
+      ? '<a class="btn btn-outline pedido-chamar-whatsapp" target="_blank" rel="noopener noreferrer" href="'+
+        esc("https://wa.me/"+contatoWhatsApp(p.telefoneContato)+"?text="+encodeURIComponent(mensagemContatoAdotante(p)))+
+        '">Chamar no WhatsApp</a>' : "";
     const acoes='<div class="pedido-acoes">'+
+        chamadaWhatsapp+
         (propriaOng && p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
         (propriaOng && p.status==="PENDENTE"?btn("Iniciar avaliação","analisar",p.id):"")+
         (propriaOng && p.status==="EM_ANALISE"?btn("Checklist e visita","triagem",p.id)+btn("Aprovar","aprovar",p.id):"")+
         (propriaOng && ["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
-        (propriaOng && p.status==="APROVADA"?btn("Avisar no WhatsApp","avisar-aprovacao",p.id)+btn("Formalizar adoção","formalizar",p.id):"")+
+        (propriaOng && p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
         '</div>';
     return '<article class="pedido-card"><div class="pedido-top">'+foto+
       '<div class="pedido-identidade"><span class="pedido-eyebrow">SOLICITAÇÃO #'+Number(p.id)+'</span>'+
@@ -697,6 +702,22 @@ function contatoWhatsApp(telefone) {
   if(numero.startsWith("00")) numero=numero.slice(2);
   if(numero.length===10||numero.length===11) numero="55"+numero;
   return numero.length>=12 && numero.length<=15 ? numero : null;
+}
+function mensagemContatoAdotante(p) {
+  if(p.status==="APROVADA") return mensagemAprovacao(p);
+  const nome=String(p.adotante||"").trim().split(/\\s+/)[0]||"tudo bem";
+  const ong=String(p.ong||"AdotaPet").trim();
+  const animal=String(p.animal||"o animal");
+  const abertura="Olá, "+nome+"! Aqui é a equipe da "+ong+".\\n\\n";
+  const contexto="Estamos entrando em contato sobre sua solicitação de adoção de "+animal+". ";
+  const etapa=p.status==="PENDENTE"
+    ? "Recebemos seu interesse e gostaríamos de confirmar algumas informações para iniciar a avaliação."
+    :p.status==="EM_ANALISE"
+    ? "Seu pedido está em avaliação e gostaríamos de conversar sobre as próximas etapas e, se necessário, agendar uma visita."
+    :p.status==="REJEITADA"
+    ? "Gostaríamos de conversar de forma reservada sobre o resultado da avaliação e esclarecer suas dúvidas."
+    : "Gostaríamos de conversar sobre o andamento do seu processo de adoção.";
+  return abertura+contexto+etapa+"\\n\\nVocê teria disponibilidade para conversar por aqui?\\n\\nAtenciosamente,\\nEquipe "+ong;
 }
 function mensagemAprovacao(p) {
   const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"Olá";
