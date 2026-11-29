@@ -20,13 +20,15 @@
 1. Backend Java 17/Spring Boot 3.3.5 com API REST, JPA, H2 para desenvolvimento e PostgreSQL configurável.
 2. Frontend original responsivo, com páginas do catálogo e painel, arquivos CSS/JS e fotografias estáticas.
 3. Integração na branch principal e documentação técnica em `docs/`.
-4. Testes automatizados de backend, frontend e homologação full stack; as três verificações da PR #23 concluíram com sucesso.
-5. Publicamos o site demonstrativo gratuito pelo GitHub Pages em **https://eloisafazzio.github.io/Projeto_AdotaPet/**, com o frontend e registros fictícios.
+4. Testes automatizados de backend, frontend e homologação full stack aprovados na integração pelo PR #28. A instalação limpa com Docker Compose também passou nos testes.
+5. O site atual é publicado no Render Static Site em **https://adotapet-site.onrender.com/**, ligado a uma API Spring Boot separada. O GitHub Pages mantém somente um redirecionamento histórico.
 6. README atualizado e auditoria de recursos não referenciados; 18 arquivos estáticos redundantes removidos com histórico preservado no Git.
 
-## O que a demonstração NÃO faz
+## Limites da demonstração
 
-O GitHub Pages, nesta configuração, serve arquivos estáticos. O endereço público **não executa** Spring Boot nem PostgreSQL. Não permite login, cadastro real, solicitações reais de adoção ou administração. Não apresentar o site como plataforma real de adoções em operação.
+O endereço do GitHub Pages serve como redirecionamento para o frontend atual no Render. O frontend online usa uma API Spring Boot hospedada separadamente, com PostgreSQL no Neon. O sistema acadêmico não é uma operação real de adoção e não deve receber dados pessoais reais sem revisão de segurança e privacidade.
+
+Para testar os perfis **ADMIN** e **VOLUNTARIO**, consulte a seção de credenciais de avaliação no [README](../README.md). A disponibilidade dessas contas no ambiente online depende de confirmação de login. Na instalação local, contas e cadastros são independentes do banco online.
 
 ## Pendências honestamente preservadas
 
@@ -37,15 +39,15 @@ O GitHub Pages, nesta configuração, serve arquivos estáticos. O endereço pú
 
 ## Política de custos
 
-Optamos pela publicação gratuita da demonstração no **GitHub Pages**. O backend completo permanece disponível para execução local.
+Utilizamos **Render Static Site** para o frontend público, um serviço Render para o backend e **Neon** para PostgreSQL, com execução local adicional via Docker Compose. O GitHub Pages permanece apenas como redirecionamento.
 
 ## Revisão final para apresentação
 
-- Link da demonstração vinculada ao repositório: **https://eloisafazzio.github.io/Projeto_AdotaPet/** (workflow de publicação conferido; confirmar visualmente no navegador antes da apresentação).
+- Site principal: **https://adotapet-site.onrender.com/**. Endereço antigo do GitHub Pages apenas redireciona.
 - Código-fonte completo, documentação e testes automatizados mantidos no GitHub.
 - Pendências reais de segurança, privacidade e preparação para produção continuam registradas nas Issues futuras #7, #13 e #18, sem divulgação indevida como produção.
 - Conferimos o visual do site no computador e no celular e aprovamos as correções dos símbolos e das setas.
-- Não compartilhar credenciais, banco de dados real ou links locais `localhost` como se fossem públicos.
+- A equipe publicou as credenciais das contas demonstrativas de avaliação no README; não publicar senhas de banco, tokens JWT, chaves privadas ou dados pessoais reais.
 
 ## Revisão de consistência do domínio — 22/11/2026
 
