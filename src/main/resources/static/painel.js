@@ -198,7 +198,7 @@ async function animais() {
       '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+'</div>'+
       '<div class="rede-animal-acoes">'+(proprio?
         btn("Editar","editar-animal",a.id)+btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger"):
-        '<span class="rede-encaminhar">Disponível para indicação entre organizações'+(disponivel?'':' após atualização do status')+'.</span>')+
+        '<span class="rede-encaminhar">'+(disponivel?'Outra ONG pode receber a indicação.':'Consulte a ONG antes de indicar.')+'</span>'+ (disponivel?btn("Copiar indicação","indicar-animal",a.id):""))+
       '</div></div></article>';
   }).join("");
   $("panel-content").innerHTML=sec("Animais da rede AdotaPet",
@@ -626,6 +626,13 @@ $("panel-content").addEventListener("click",async e=>{
   const id=Number(b.dataset.id);
   try {
     switch(b.dataset.action) {
+      case "indicar-animal": {
+        const animal=await api(f("animais/"+id));
+        const mensagem="Conheça "+animal.nome+", disponível na "+animal.abrigo+" ("+animal.cidade+"). Veja o AdotaPet: https://adotapet-site.onrender.com/#animais";
+        if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(mensagem);toast("Indicação copiada! Compartilhe com a pessoa interessada.");}
+        else{prompt("Copie a indicação para compartilhar:",mensagem);}
+        return;
+      }
       case "editar-animal": return formAnimal(id);
       case "excluir-animal": return deletar("animais",id,"Excluir este animal? Se houver vacinação ou solicitações, o backend impedirá a exclusão.");
       case "visitas-adocao": return formHistoricoVisitas(id);
