@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/etapa1.css"><link rel="stylesheet" href="/ajustes.css">
-  <script src="/app.js" defer></script><script src="/conteudo-publico.js" defer></script><script src="/ongs.js" defer></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/adocao-aprimorada.css?v=20261129-layout-mobile3"><link rel="stylesheet" href="/etapa1.css"><link rel="stylesheet" href="/ajustes.css?v=20261129-cidade-mobile">
+  <script src="/app.js?v=20261129-castracao-final" defer></script><script src="/conteudo-publico.js" defer></script><script src="/ongs.js" defer></script>
   <link rel="stylesheet" href="/imagens-memes.css">
   <link rel="stylesheet" href="/catalogo-corrigido.css">
   <link rel="stylesheet" href="/ajustes-ongs-vacinas.css">
@@ -32,13 +33,13 @@
 <symbol id="vaccine" viewBox="0 0 24 24"><path d="m12 4 8 8m-2-10 4 4M7 10l7 7m-8 1-4 4m4-4 10-10M2 22l5-1 10-10" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
 <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 21v-2c0-4 3-6 7-6s7 2 7 6v2m0-15a3 3 0 0 1 0 6m2 2c3 1 4 3 4 6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M4 21V3m0 18h17M8 17v-5m5 5V7m5 10V4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-</svg>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 
-  <div class="announcement"><span><svg class="icon" aria-hidden="true"><use href="#paw"></use></svg></span> Um lar transforma uma história. A adoção é um compromisso para toda a vida.</div>
+  <div class="announcement announcement-academic" role="note" aria-label="Aviso sobre o ambiente">PROJETO ACADÊMICO · AdotaPet · Ambiente de demonstração com dados fictícios</div>
   <header class="site-header">
     <div class="container navigation">
       <a class="logo" href="#inicio" aria-label="AdotaPet, página inicial"><span class="logo-icon"><svg class="icon" aria-hidden="true"><use href="#paw"></use></svg></span> adota<span>pet</span><span class="logo-dot">.</span></a>
-      <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="main-menu" aria-expanded="false" aria-label="Abrir menu">☰</button>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="main-menu" aria-expanded="false" aria-label="Abrir menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="#menu"></use></svg></button>
       <nav class="main-menu" id="main-menu" aria-label="Navegação principal">
         <a href="#animais">Encontrar um pet</a>
         <a href="#como-funciona">Como funciona</a>
@@ -59,17 +60,17 @@
         <div class="hero-copy">
           <div class="eyebrow"><span class="eyebrow-paw"><svg class="welcome-starburst" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 4V44M4 24H44M10 10L38 38M38 10L10 38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span> BEM-VINDO AO ADOTAPET</div>
           <h1>Um novo amigo.<br><em>Um amor</em> para a vida inteira.</h1>
-          <p>Conectamos animais acolhidos por ONGs a pessoas prontas para oferecer cuidado e um lar seguro.</p>
+          <p>Conectamos animais acolhidos por ONGs a pessoas prontas para oferecer carinho, cuidado e um lar seguro.</p>
           <div class="hero-actions">
-            <a class="btn btn-lime" href="#animais">Conhecer os animais <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-plain" href="#como-funciona">Como adotar <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-lime" href="#animais">Conhecer os animais <span aria-hidden="true"><svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></span></a>
+            <a class="btn btn-plain" href="#como-funciona">Como adotar <span aria-hidden="true"><svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></span></a>
           </div>
           <div class="hero-note"><span class="star"><svg class="adoption-sparkle" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 0C18 10 22 14 32 16C22 18 18 22 16 32C14 22 10 18 0 16C10 14 14 10 16 0Z" fill="currentColor"/></svg></span><span>Adoção responsável, transparência e cuidado em cada etapa.</span></div>
         </div>
         <div class="hero-art" aria-label="Imagem ilustrativa de um animal de estimação">
           <div class="hero-shape"></div>
           <img class="hero-photo" src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Fotografia ilustrativa de cachorro. Não representa um animal cadastrado." loading="eager">
-          <div class="floating-pill pill-top">♥︎ <strong>Lar com amor</strong></div>
+          <div class="floating-pill pill-top"><svg class="icon" aria-hidden="true" focusable="false"><use href="#heart"></use></svg> <strong>Lar com amor</strong></div>
           <div class="floating-pill pill-bottom"><span><svg class="icon" aria-hidden="true"><use href="#paw"></use></svg></span> Seu próximo amigo pode estar aqui</div>
           <div class="photo-credit"></div>
           <span class="decor star-one"><svg class="decorative-starburst" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 2V46M2 24H46M8.4 8.4L39.6 39.6M39.6 8.4L8.4 39.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></span>
@@ -82,7 +83,7 @@
         <div class="impact-intro"><span class="eyebrow eyebrow-light">NOSSA REDE</span><h2>Pequenos encontros.<br><strong>Grandes histórias.</strong></h2></div>
         <div class="impact-stat"><span class="impact-value" id="count-animals">—</span><span>animais disponíveis cadastrados</span></div>
         <div class="impact-stat"><span class="impact-value" id="count-shelters">—</span><span>abrigos cadastrados</span></div>
-        <div class="impact-tag">Cuidar também é<br><b>um ato de amor.</b> <span>♡</span></div>
+        <div class="impact-tag">Cuidar também é<br><b>um ato de amor.</b> <span><svg class="icon" aria-hidden="true" focusable="false"><use href="#heart"></use></svg></span></div>
       </div>
     </section>
 
@@ -126,8 +127,8 @@
 
     <section class="section mission-section" id="sobre">
       <div class="container mission-grid">
-        <div class="mission-visual"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Fotografia ilustrativa de cachorro" loading="lazy"><div class="mission-sticker">Cada patinha merece <b>um lar! ♡</b></div><span class="mission-credit"></span></div>
-        <div class="mission-copy"><span class="eyebrow">MAIS QUE UM SITE</span><h2>Acreditamos em<br><span>segundas chances.</span></h2><p>O AdotaPet ajuda organizações de proteção animal a organizar cadastros, pedidos, históricos de vacinação e o acompanhamento de animais adotados.</p><div class="mission-line"><span>✓</span><div><b>Informações organizadas</b><small>Mais transparência para a equipe da ONG e para quem quer adotar.</small></div></div><div class="mission-line"><span>✓</span><div><b>Adoção com responsabilidade</b><small>Solicitações acompanhadas e avaliadas por pessoas autorizadas.</small></div></div><div class="mission-line"><span>✓</span><div><b>Cuidado que continua</b><small>O bem-estar dos animais permanece importante após a adoção.</small></div></div><a class="btn btn-deep" href="#animais">Conhecer animais <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></a></div>
+        <div class="mission-visual"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Fotografia ilustrativa de cachorro" loading="lazy"><div class="mission-sticker">Cada patinha merece <b>um lar! <svg class="icon" aria-hidden="true" focusable="false"><use href="#heart"></use></svg></b></div><span class="mission-credit"></span></div>
+        <div class="mission-copy"><span class="eyebrow">MAIS QUE UM SITE</span><h2>Acreditamos em<br><span>segundas chances.</span></h2><p>O AdotaPet ajuda organizações de proteção animal a organizar cadastros, pedidos, históricos de vacinação e o acompanhamento de animais adotados.</p><div class="mission-line"><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#check"></use></svg></span><div><b>Informações organizadas</b><small>Mais transparência para a equipe da ONG e para quem quer adotar.</small></div></div><div class="mission-line"><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#check"></use></svg></span><div><b>Adoção com responsabilidade</b><small>Solicitações acompanhadas e avaliadas por pessoas autorizadas.</small></div></div><div class="mission-line"><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#check"></use></svg></span><div><b>Cuidado que continua</b><small>O bem-estar dos animais permanece importante após a adoção.</small></div></div><a class="btn btn-deep" href="#animais">Conhecer animais <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></a></div>
       </div>
     </section>
 

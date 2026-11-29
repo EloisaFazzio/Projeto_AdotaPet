@@ -159,7 +159,7 @@ jdbc:postgresql://<host>:5432/<database>
 ```
 
 
-**Atenção para avaliação (29/11/2026):** as atualizações recentes da interface publicada e da API estão nas branches `feat/frontend-estatico-adotapet` e `feat/hospedagem-render-neon`. A branch `main` ainda não foi sincronizada com todas essas mudanças. Portanto, baixar `main` **não garante** reproduzir a interface online atual. A integração deve ser revisada e aprovada antes de declarar as versões equivalentes. A instalação local também não copia dados nem senhas da hospedagem.
+**Versão integrada para avaliação:** o código mais recente do frontend e do backend foi incorporado à `main` após a resolução dos conflitos entre branches e validação dos testes Java no GitHub Actions. Para reproduzir localmente, siga as instruções abaixo. A instalação local utiliza um banco próprio e **não** copia os dados da hospedagem nem senhas do ambiente online. A verificação de ponta a ponta no computador do avaliador continua recomendada.
 
 ## ✅ Baixar e executar o AdotaPet do GitHub (Windows)
 

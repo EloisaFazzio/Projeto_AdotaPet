@@ -2,6 +2,7 @@ package br.edu.catolicasc.adotapet.api;
 
 import br.edu.catolicasc.adotapet.model.*;
 import br.edu.catolicasc.adotapet.repository.*;
+import br.edu.catolicasc.adotapet.security.EscopoVoluntario;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,12 +24,14 @@ public class AdocaoController {
     private final AnimalRepository animais;
     private final UsuarioRepository usuarios;
     private final VisitaAcompanhamentoRepository visitas;
+    private final EscopoVoluntario escopo;
 
     public AdocaoController(AdocaoRepository adocoes, SolicitacaoAdocaoRepository solicitacoes,
                             AnimalRepository animais, UsuarioRepository usuarios,
-                            VisitaAcompanhamentoRepository visitas) {
+                            VisitaAcompanhamentoRepository visitas, EscopoVoluntario escopo) {
         this.adocoes = adocoes; this.solicitacoes = solicitacoes;
         this.animais = animais; this.usuarios = usuarios; this.visitas = visitas;
+        this.escopo = escopo;
     }
     public record Formalizacao(@NotNull Long solicitacaoId, boolean termoAssinado, String observacoes) {}
     public record AdocaoResumo(Long id, Long solicitacaoId, String animal, LocalDate dataAdocao, boolean termoAssinado) {
@@ -49,9 +52,10 @@ public class AdocaoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public AdocaoResumo formalizar(@Valid @RequestBody Formalizacao entrada) {
+    public AdocaoResumo formalizar(@Valid @RequestBody Formalizacao entrada, Authentication auth) {
         SolicitacaoAdocao s = solicitacoes.findById(entrada.solicitacaoId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Solicitação não encontrada."));
+        escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         if (adocoes.findBySolicitacaoId(s.getId()).isPresent()) throw new IllegalStateException("Adoção já formalizada.");
         Adocao a = Adocao.formalizar(s, entrada.termoAssinado(), entrada.observacoes());
@@ -60,9 +64,10 @@ public class AdocaoController {
 
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
-    public AdocaoResumo detalhe(@PathVariable Long id) {
+    public AdocaoResumo detalhe(@PathVariable Long id, Authentication auth) {
         Adocao a = adocoes.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Adoção não encontrada."));
+        escopo.exigir(auth, a.getSolicitacao().getAnimal());
         return AdocaoResumo.of(a);
     }
 
@@ -70,7 +75,7 @@ public class AdocaoController {
     @GetMapping
     @Transactional(readOnly = true)
     public List<AdocaoResumo> listar(@RequestParam(required = false) LocalDate de,
-                                     @RequestParam(required = false) LocalDate ate) {
+                                     @RequestParam(required = false) LocalDate ate, Authentication auth) {
         if ((de == null) != (ate == null)) {
             throw new IllegalArgumentException("Informe as duas datas (de e ate) ou nenhuma.");
         }
@@ -79,6 +84,7 @@ public class AdocaoController {
         }
         List<Adocao> resultado = de == null ? adocoes.findAll() : adocoes.findByDataAdocaoBetween(de, ate);
         return resultado.stream()
+                .filter(a -> escopo.autorizado(auth, a.getSolicitacao().getAnimal()))
                 .sorted(java.util.Comparator.comparing(Adocao::getDataAdocao).reversed())
                 .map(AdocaoResumo::of).toList();
     }
@@ -90,6 +96,7 @@ public class AdocaoController {
     public VisitaResumo registrarVisita(@PathVariable Long id, @Valid @RequestBody NovaVisita entrada, Authentication auth) {
         Adocao a = adocoes.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Adoção não encontrada."));
+        escopo.exigir(auth, a.getSolicitacao().getAnimal());
         Usuario voluntario = usuarios.findByEmail(auth.getName())
                 .filter(Usuario::isAtivo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
@@ -100,8 +107,10 @@ public class AdocaoController {
 
     @GetMapping("/{id}/visitas")
     @Transactional(readOnly = true)
-    public List<VisitaResumo> listarVisitas(@PathVariable Long id) {
-        if (!adocoes.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Adoção não encontrada.");
+    public List<VisitaResumo> listarVisitas(@PathVariable Long id, Authentication auth) {
+        Adocao adocao = adocoes.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Adoção não encontrada."));
+        escopo.exigir(auth, adocao.getSolicitacao().getAnimal());
         return visitas.findByAdocaoIdOrderByDataVisitaAsc(id).stream().map(VisitaResumo::of).toList();
     }
 }

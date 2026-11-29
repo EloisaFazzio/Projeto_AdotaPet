@@ -41,29 +41,29 @@ public class DemoDataBootstrap {
                 rede[i] = abrigos.save(a);
             }
             String[][] pets = {
-                {"Luna","CAO","FEMEA","PEQUENO","0","SRD","Carinhosa e tranquila, gosta de companhia."},
-                {"Thor","CAO","MACHO","GRANDE","1","SRD","Brincalhão e cheio de energia."},
-                {"Mimi","GATO","FEMEA","PEQUENO","2","SRD","Curiosa e acostumada a ambientes internos."},
-                {"Bento","GATO","MACHO","MEDIO","3","SRD","Gosta de carinho e de lugares confortáveis."},
-                {"Nina","CAO","FEMEA","MEDIO","1","SRD","Adora caminhadas e brincadeiras."},
-                {"Tobias","CAO","MACHO","PEQUENO","2","SRD","Companheiro e sociável."},
-                {"Amora","GATO","FEMEA","PEQUENO","3","SRD","Gatinha dócil e curiosa."},
+                {"Luna","CAO","FEMEA","PEQUENO","0","","Carinhosa e tranquila, gosta de companhia."},
+                {"Thor","CAO","MACHO","GRANDE","1","","Brincalhão e cheio de energia."},
+                {"Mimi","GATO","FEMEA","PEQUENO","2","","Curiosa e acostumada a ambientes internos."},
+                {"Bento","GATO","MACHO","MEDIO","3","","Gosta de carinho e de lugares confortáveis."},
+                {"Nina","CAO","FEMEA","MEDIO","1","","Adora caminhadas e brincadeiras."},
+                {"Tobias","CAO","MACHO","PEQUENO","2","","Companheiro e sociável."},
+                {"Amora","GATO","FEMEA","PEQUENO","3","","Gatinha dócil e curiosa."},
                 {"Pipoca","OUTRA","FEMEA","PEQUENO","0","Coelho","Coelhinha calma, precisa de ambiente seguro."},
-                {"Mel","CAO","FEMEA","GRANDE","2","SRD","Muito afetuosa e ativa."},
-                {"Batmiau","GATO","MACHO","MEDIO","0","SRD","Sociável e atento ao ambiente."},
-                {"Fred","CAO","MACHO","MEDIO","3","SRD","Amigável e curioso."},
+                {"Mel","CAO","FEMEA","GRANDE","2","","Muito afetuosa e ativa."},
+                {"Batmiau","GATO","MACHO","MEDIO","0","","Sociável e atento ao ambiente."},
+                {"Fred","CAO","MACHO","MEDIO","3","","Amigável e curioso."},
                 {"Sol","OUTRA","MACHO","PEQUENO","1","Porquinho-da-índia","Pequeno e delicado, requer cuidados específicos."},
-                {"Bela","CAO","FEMEA","PEQUENO","0","SRD","Gosta de colo e carinho."},
-                {"Chico","GATO","MACHO","PEQUENO","1","SRD","Brinca bastante e gosta de explorar."},
-                {"Dora","CAO","FEMEA","MEDIO","2","SRD","Esperta e muito companheira."},
-                {"Oliver","GATO","MACHO","PEQUENO","3","SRD","Tranquilo, procura um lar acolhedor."}
+                {"Bela","CAO","FEMEA","PEQUENO","0","","Gosta de colo e carinho."},
+                {"Chico","GATO","MACHO","PEQUENO","1","","Brinca bastante e gosta de explorar."},
+                {"Dora","CAO","FEMEA","MEDIO","2","","Esperta e muito companheira."},
+                {"Oliver","GATO","MACHO","PEQUENO","3","","Tranquilo, procura um lar acolhedor."}
             };
             Animal[] lista = new Animal[pets.length];
             for (int i = 0; i < pets.length; i++) {
                 String[] p = pets[i]; Animal a = new Animal();
                 a.setNome(p[0]); a.setEspecie(Especie.valueOf(p[1]));
                 a.setSexo(Sexo.valueOf(p[2])); a.setPorte(Porte.valueOf(p[3]));
-                a.setAbrigo(rede[Integer.parseInt(p[4])]); a.setRaca(p[5]);
+                a.setAbrigo(rede[Integer.parseInt(p[4])]); a.setRaca(p[5].isBlank()?null:p[5]);
                 a.setDescricao(p[6]);
                 a.setDataNascimento(LocalDate.now().minusMonths(10 + i * 3L));
                 a.setCastrado(i % 3 == 0);

@@ -21,11 +21,21 @@ const badge = status => '<span class="pill ' +
   (["REJEITADA","CANCELADA"].includes(status) ? "pill-alert" :
     ["PENDENTE","EM_ANALISE"].includes(status) ? "pill-pending" : "pill-neutral") +
   '">' + esc(label(status)) + '</span>';
-const table = (heads,rows) => '<div class="panel-card"><div class="panel-table-wrap"><table class="panel-table"><thead><tr>' +
-  heads.map(h=>'<th scope="col">' + esc(h) + '</th>').join("") +
-  '</tr></thead><tbody>' + (rows.length ? rows.join("") :
-  '<tr><td colspan="' + heads.length + '">Nenhum registro encontrado.</td></tr>') +
-  '</tbody></table></div></div>';
+// Rótulos por campo permitem apresentar cada linha como cartão no celular.
+const table = (heads,rows) => {
+  const rotuladas=rows.map(html=>{
+    let coluna=0;
+    return html.replace(/<td(?![^>]*colspan)([^>]*)>/g,(tag,attrs)=>{
+      const rotulo=heads[coluna++] || "";
+      return '<td'+attrs+' data-label="'+esc(rotulo)+'">';
+    });
+  });
+  return '<div class="panel-card"><div class="panel-table-wrap"><table class="panel-table"><thead><tr>' +
+    heads.map(h=>'<th scope="col">' + esc(h) + '</th>').join("") +
+    '</tr></thead><tbody>' + (rotuladas.length ? rotuladas.join("") :
+    '<tr><td colspan="' + heads.length + '">Nenhum registro encontrado.</td></tr>') +
+    '</tbody></table></div></div>';
+};
 const row = cells => '<tr>' + cells.map(c=>'<td>' + c + '</td>').join("") + '</tr>';
 const field = (name,title,type="text",opts={}) =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><input id="f-'+esc(name)+
@@ -34,6 +44,94 @@ const field = (name,title,type="text",opts={}) =>
   (opts.maxlength?' maxlength="'+Number(opts.maxlength)+'"':'')+
   (opts.minlength?' minlength="'+Number(opts.minlength)+'"':'')+
   (opts.placeholder?' placeholder="'+esc(opts.placeholder)+'"':'')+'></div>';
+
+/* Filtros de data: no celular usar seletores compactos; no computador manter date. */
+function campoDataFiltro(nome,titulo,opts={}) {
+  const inicial=String(opts.value||"");
+  const partes=/^\d{4}-\d{2}-\d{2}$/.test(inicial)?inicial.split("-"):[null,null,null];
+  const anoAtual=new Date().getFullYear();
+  const opcao=(val,text,selecionado)=>'<option value="'+esc(val)+'"'+(selecionado?' selected':'')+'>'+esc(text)+'</option>';
+  const dias=Array.from({length:31},(_,i)=>opcao(String(i+1).padStart(2,"0"),i+1,partes[2]===String(i+1).padStart(2,"0"))).join("");
+  const meses=Array.from({length:12},(_,i)=>opcao(String(i+1).padStart(2,"0"),i+1,partes[1]===String(i+1).padStart(2,"0"))).join("");
+  const anos=Array.from({length:Math.max(anoAtual+6-1990,1)},(_,i)=>anoAtual+5-i)
+    .map(ano=>opcao(ano,ano,partes[0]===String(ano))).join("");
+  const atributos=opts.required?' required':'';
+  return '<div class="panel-field data-filtro-responsiva" data-required="'+!!opts.required+'">'+
+    '<label for="f-'+esc(nome)+'">'+esc(titulo)+'</label>'+
+    '<input class="data-nativa" id="f-'+esc(nome)+'" type="date" name="'+esc(nome)+'" value="'+esc(inicial)+'"'+atributos+'>'+
+    '<input class="data-valor-mobile" type="hidden" disabled value="'+esc(inicial)+'">'+
+    '<div class="data-seletores" role="group" aria-label="'+esc(titulo)+'">'+
+      '<label>Dia<select data-parte="dia" aria-label="'+esc(titulo)+' - dia">'+opcao("","Dia",!partes[2])+dias+'</select></label>'+
+      '<label>Mês<select data-parte="mes" aria-label="'+esc(titulo)+' - mês">'+opcao("","Mês",!partes[1])+meses+'</select></label>'+
+      '<label>Ano<select data-parte="ano" aria-label="'+esc(titulo)+' - ano">'+opcao("","Ano",!partes[0])+anos+'</select></label>'+
+    '</div></div>';
+}
+function ativarFiltrosDeData(form) {
+  if(!form)return;
+  const media=window.matchMedia("(max-width: 800px)");
+  const campos=[...form.querySelectorAll(".data-filtro-responsiva")];
+  const sincronizar=()=>{
+    const mobile=media.matches;
+    for(const campo of campos){
+      const nativa=campo.querySelector(".data-nativa"),oculta=campo.querySelector(".data-valor-mobile");
+      const selects=[...campo.querySelectorAll(".data-seletores select")];
+      nativa.disabled=mobile;
+      oculta.disabled=!mobile;
+      if(mobile){oculta.name=nativa.name;selects.forEach(el=>{el.required=campo.dataset.required==="true";});}
+      else{oculta.removeAttribute("name");selects.forEach(el=>{el.required=false;});}
+    }
+  };
+  for(const campo of campos){
+    const nativa=campo.querySelector(".data-nativa"),oculta=campo.querySelector(".data-valor-mobile");
+    const parte=n=>campo.querySelector('[data-parte="'+n+'"]');
+    const preencher=()=>{
+      const [ano,mes,dia]=(nativa.value||"").split("-");
+      parte("dia").value=dia||"";parte("mes").value=mes||"";parte("ano").value=ano||"";
+      oculta.value=nativa.value;
+    };
+    const atualizar=()=>{
+      const dia=parte("dia").value,mes=parte("mes").value,ano=parte("ano").value;
+      const candidato=ano&&mes&&dia?ano+"-"+mes+"-"+dia:"";
+      const dt=candidato?new Date(candidato+"T12:00:00") : null;
+      const valido=!candidato||(dt && !Number.isNaN(dt.getTime()) &&
+        dt.getFullYear()===Number(ano) && dt.getMonth()+1===Number(mes) && dt.getDate()===Number(dia));
+      oculta.value=valido?candidato:"";
+      nativa.value=valido?candidato:"";
+      parte("dia").setCustomValidity(valido?"":"Confira o dia selecionado.");
+    };
+    nativa.addEventListener("change",preencher);
+    campo.querySelectorAll(".data-seletores select").forEach(el=>el.addEventListener("change",atualizar));
+  }
+  sincronizar();
+  if(media.addEventListener)media.addEventListener("change",sincronizar);
+  form.addEventListener("reset",()=>requestAnimationFrame(()=>{
+    for(const campo of campos) {
+      const native=campo.querySelector(".data-nativa");
+      campo.querySelector(".data-valor-mobile").value=native.value;
+      campo.querySelectorAll(".data-seletores select").forEach(sel=>sel.setCustomValidity(""));
+    }
+    sincronizar();
+  }));
+  form.addEventListener("submit",e=>{
+    if(!media.matches)return;
+    for(const campo of campos){
+      const partes=[...campo.querySelectorAll(".data-seletores select")];
+      const preenchidas=partes.filter(s=>!!s.value).length;
+      if(preenchidas>0&&preenchidas<3){
+        e.preventDefault();e.stopImmediatePropagation();
+        partes.find(s=>!s.value)?.focus();
+        error(new Error("Informe dia, mês e ano completos ou deixe a data vazia."));
+        return;
+      }
+      if(partes.some(s=>!s.checkValidity())){
+        e.preventDefault();e.stopImmediatePropagation();
+        partes.find(s=>!s.checkValidity())?.reportValidity();
+        return;
+      }
+    }
+  },true);
+}
+
 const select = (name,title,values,value="",required=true) =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><select id="f-'+esc(name)+
   '" name="'+esc(name)+'"'+(required?' required':'')+'>'+
@@ -43,8 +141,9 @@ const textArea = (name,title,value="") =>
   '<div class="panel-field"><label for="f-'+esc(name)+'">'+esc(title)+'</label><textarea id="f-'+esc(name)+
   '" name="'+esc(name)+'" maxlength="1000" required>'+esc(value)+'</textarea></div>';
 const sec = (title,inner) => '<section class="panel-card"><h2>'+esc(title)+'</h2>'+inner+'</section>';
-const stat = (number,text,icon="✧") =>
-  '<div class="metric"><div class="metric-icon" aria-hidden="true">'+icon+'</div><strong>'+esc(number)+'</strong><span>'+esc(text)+'</span></div>';
+const panelIcon = (id="paw") => '<svg class="icon" aria-hidden="true" focusable="false"><use href="#'+id+'"></use></svg>';
+const stat = (number,text,icon="paw") =>
+  '<div class="metric"><div class="metric-icon" aria-hidden="true">'+panelIcon(icon)+'</div><strong>'+esc(number)+'</strong><span>'+esc(text)+'</span></div>';
 const f = path => "/api/" + path;
 const hojeISO = () => {
   const h = new Date();
@@ -88,13 +187,13 @@ function error(err) {
 }
 function clearError() { $("panel-alert").hidden=true; $("panel-alert").textContent=""; }
 const titles={
-  resumo:["Visão geral","Acompanhe a rotina da ONG com informações do banco de dados."],
-  animais:["Animais","Consulte os animais por situação e registre novas entradas."],
+  resumo:["Visão geral","Seu espaço para acompanhar os cuidados e as atividades de proteção animal."],
+  animais:["Animais","Organize os cadastros e acompanhe cada animal sob seus cuidados."],
   solicitacoes:["Solicitações","Analise pedidos e formalize adoções com responsabilidade."],
   adocoes:["Adoções","Consulte os processos formalizados e o acompanhamento pós-adoção."],
   vacinas:["Vacinas","Gerencie o catálogo de vacinas conforme a espécie."],
   aplicacoes:["Vacinações","Registre aplicações, consulte o histórico e acompanhe doses vencidas."],
-  abrigos:["Abrigos","Cadastre abrigos, atualize informações e organize voluntários."],
+  abrigos:["Abrigos","Conheça e acompanhe as organizações da rede AdotaPet."],
   usuarios:["Usuários","Administre perfis e desative contas mantendo o histórico."],
   relatorios:["Relatórios","Consulte os resultados reais de adoção e saúde animal."]
 };
@@ -123,11 +222,11 @@ function action(titulo,callback) {
   $("view-actions").innerHTML='<button class="btn btn-deep btn-small" type="button" id="view-main-action">'+esc(titulo)+'</button>';
   $("view-main-action").addEventListener("click",callback);
 }
-function openForm(title,markup,submit) {
+function openForm(title,markup,submit,submitLabel="Salvar alterações") {
   $("form-container").innerHTML='<span class="eyebrow">GESTÃO ADOTAPET</span><h2 id="form-title">'+esc(title)+'</h2>'+
     '<form id="operation-form" class="panel-form">'+markup+
     '<p class="panel-alert" id="form-error" role="alert" hidden></p>'+
-    '<button class="btn btn-deep" type="submit">Salvar alterações <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button></form>';
+    '<button class="btn btn-deep" type="submit">'+esc(submitLabel)+' <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button></form>';
   $("form-dialog").showModal();
   $("operation-form").addEventListener("submit",async e=>{
     e.preventDefault();
@@ -139,6 +238,9 @@ function openForm(title,markup,submit) {
       const resultado=await submit(dados,form);
       $("form-dialog").close();
       toast(resultado && resultado.message ? resultado.message : "Operação concluída com sucesso.");
+      // Mostrar imediatamente a comunicação da aprovação; uma falha ao
+      // atualizar a lista por trás não pode ocultar o contato no WhatsApp.
+      if(resultado && typeof resultado.afterSuccess==="function") resultado.afterSuccess();
       if(!resultado || !resultado.skipRender) await render();
     } catch(err) {
       const el=$("form-error");el.textContent=err.message;el.hidden=false;
@@ -148,15 +250,15 @@ function openForm(title,markup,submit) {
 function closeDialog() { if($("form-dialog").open) $("form-dialog").close(); }
 async function resumo() {
   const [abrigos,pedidos,pendentes,vencidas] = await Promise.all([
-    api(f("abrigos")),api(f("solicitacoes")),
+    api(f(admin()?"abrigos":"abrigos?minhas=true")),api(f("solicitacoes")),
     api(f("animais?size=1&status=DISPONIVEL")),api(f("vacinacoes/vencidas"))
   ]);
   const aguardando=pedidos.filter(p=>["PENDENTE","EM_ANALISE"].includes(p.status));
   $("panel-content").innerHTML=
-    '<div class="metric-grid">'+stat(pendentes.totalElements||0,"Animais disponíveis","<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#paw\"></use></svg>")+
-    stat(abrigos.length,"Abrigos cadastrados","⌂")+
-    stat(aguardando.length,"Solicitações em andamento","♡")+
-    stat(vencidas.length,"Doses com data vencida","✚")+'</div>'+
+    '<div class="metric-grid">'+stat(pendentes.totalElements||0,"Animais disponíveis","paw")+
+    stat(abrigos.length,admin()?"Abrigos cadastrados":"Meus abrigos","home")+
+    stat(aguardando.length,"Solicitações em andamento","heart")+
+    stat(vencidas.length,"Doses com data vencida","vaccine")+'</div>'+
     sec("Prioridades do dia",'<p class="panel-muted">Informações atualizadas diretamente pelo sistema.</p>'+
       (aguardando.length?'<p><strong>'+aguardando.length+'</strong> pedido(s) aguardam análise ou conclusão.</p>':
       '<p>Não há solicitações ativas no momento.</p>')+
@@ -180,27 +282,43 @@ async function todosAnimais() {
   return {animais,excedidos};
 }
 async function animais() {
-  const dados=await todosAnimais();
-  if(dados.excedidos.length) toast("Exibidos até 36 animais por status. A paginação administrativa ainda será ampliada.");
+  const [dados,resumoVacinas]=await Promise.all([todosAnimais(),api(f("vacinacoes/resumo"))]);
+  const vacinados=new Map(resumoVacinas.map(v=>[Number(v.animalId),Number(v.dosesRegistradas)]));
+  const meusAbrigos=admin()?null:await api(f("abrigos?minhas=true"));
+  const idsMeus=new Set((meusAbrigos||[]).map(a=>Number(a.id)));
+  if(dados.excedidos.length) toast("Exibidos até 36 animais por status. Use os filtros para encontrar outros.");
   action("+ Cadastrar animal",()=>formAnimal());
-  $("panel-content").innerHTML=sec("Animais registrados",
-    '<p class="panel-muted">Os animais com histórico de adoção ou vacinação não podem ser excluídos. O status é gerenciado pelo fluxo de adoção.</p>')+
-    table(["Nome","Espécie/porte","Abrigo/cidade","Status","Ações"],
-      dados.animais.map(a=>row([
-        "<b>"+esc(a.nome)+"</b>",
-        esc(label(a.especie))+" · "+esc(label(a.porte)),
-        esc(a.abrigo)+"<span class='sub'>"+esc(a.cidade)+"</span>",
-        badge(a.status),
-        '<div class="table-actions">'+btn("Editar","editar-animal",a.id)+
-        btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger")+'</div>'
-      ])));
+  const cards=dados.animais.map(a=>{
+    const proprio=admin()||idsMeus.has(Number(a.abrigoId));
+    const disponivel=a.status==="DISPONIVEL";
+    const nome=esc(a.nome),ong=esc(a.abrigo),cidade=esc(a.cidade||"");
+    const tipo=a.especie==="OUTRA"?(a.raca||"Outro animal"):label(a.especie);
+    const foto='<img class="rede-animal-foto" loading="lazy" alt="Foto de '+nome+'" data-rede-id="'+Number(a.id)+'" data-rede-nome="'+nome+'">';
+    return '<article class="rede-animal-card"><div class="rede-animal-imagem">'+foto+'</div>'+
+      '<div class="rede-animal-info"><span class="rede-animal-selo">ONG responsável: '+ong+'</span>'+
+      '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+(a.castrado?' · Castrado':'')+'</p>'+
+      '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+
+      (vacinados.has(Number(a.id))?'<span class="badge-vacinacao">Vacinação registrada ('+vacinados.get(Number(a.id))+' dose(s))</span>':'')+'</div>'+
+      '<div class="rede-animal-acoes">'+(proprio?
+        btn("Editar","editar-animal",a.id)+btn("Vacinar","vacinar",a.id)+btn("Excluir","excluir-animal",a.id,"action-danger"):
+        '<span class="rede-encaminhar">'+(disponivel?'Outra ONG pode receber a indicação.':'Consulte a ONG antes de indicar.')+'</span>'+ (disponivel?btn("Copiar indicação","indicar-animal",a.id):""))+
+      '</div></div></article>';
+  }).join("");
+  $("panel-content").innerHTML=sec("Animais cadastrados",
+    '<p class="panel-muted">Consulte os animais de todas as ONGs, acompanhe a disponibilidade e compartilhe indicações. A gestão de cada cadastro permanece com a organização responsável.</p>'+
+    '<div class="rede-animal-grid">'+(cards||'<p>Nenhum animal encontrado.</p>')+'</div>');
+  document.querySelectorAll(".rede-animal-foto").forEach(img=>{
+    const reserva=window.AdotaPetRetratos?.arquivo(img.dataset.redeNome);
+    img.onerror=()=>{if(reserva&&img.src!==new URL(reserva,location.origin).href){img.onerror=()=>img.hidden=true;img.src=reserva;}else img.hidden=true;};
+    img.src=f("animais/"+encodeURIComponent(img.dataset.redeId)+"/imagem");
+  });
 }
 async function formAnimal(id) {
   const [abrigos,a] = await Promise.all([
-    api(f("abrigos")),
+    api(f(admin()?"abrigos":"abrigos?minhas=true")),
     id ? api(f("animais/"+id)) : Promise.resolve(null)
   ]);
-  if(!abrigos.length){toast("Cadastre um abrigo antes de cadastrar um animal.");return;}
+  if(!abrigos.length){toast(admin()?"Cadastre um abrigo antes de cadastrar um animal.":"Sua conta ainda não está vinculada a uma organização. Solicite o vínculo ao administrador.");return;}
   openForm(id ? "Editar animal" : "Cadastrar animal",
     '<div class="panel-form-row">'+field("nome","Nome", "text",{required:true,maxlength:80,value:a?.nome})+
     select("abrigoId","Abrigo",abrigos.map(b=>[b.id,b.nome+" — "+b.cidade]),a?.abrigoId)+'</div>'+
@@ -218,28 +336,68 @@ async function formAnimal(id) {
       castrado:d.castrado==="true",descricao:d.descricao||null
     })}));
 }
+let nomesAdotantesSolicitacoes = new Map();
 async function solicitacoes() {
   const pedidos=await api(f("solicitacoes"));
-  $("panel-content").innerHTML=sec("Solicitações de adoção",
-    '<p class="panel-muted">A aprovação exige parecer; solicitações concorrentes ativas são rejeitadas automaticamente pelo backend.</p>')+
-    table(["Animal / adotante","Status","Justificativa / parecer","Ações"],
-      pedidos.map(p=>row([
-        "<b>"+esc(p.animal)+"</b><span class='sub'>"+esc(p.adotante)+"</span>",
-        badge(p.status),
-        '<div>'+esc(p.justificativa)+'</div>'+
-        (p.parecer?"<span class='sub'>Parecer: "+esc(p.parecer)+"</span>":""),
-        '<div class="table-actions">'+
-        (p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
-        (p.status==="EM_ANALISE"?btn("Aprovar","aprovar",p.id):"")+
-        (["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
-        (p.status==="APROVADA"?btn("Formalizar","formalizar",p.id):"")+
-        '</div>'
-      ])))+
+  nomesAdotantesSolicitacoes = new Map(pedidos.map(p => [Number(p.adotanteId), p.adotante]));
+  const meusAbrigosSolicitacoes=admin()?[]:await api(f("abrigos?minhas=true"));
+  const idsMeusSolicitacoes=new Set(meusAbrigosSolicitacoes.map(a=>Number(a.id)));
+  const cards=pedidos.length ? pedidos.map(p=>{
+    const status=badge(p.status);
+    const statusLabel=p.status==="PENDENTE"?"Aguardando análise":p.status==="EM_ANALISE"?"Em avaliação":label(p.status);
+    const numeroWhats=p.telefoneContato?String(p.telefoneContato).replace(/\D/g,""):"";
+    const contatoWhats=numeroWhats?(numeroWhats.length===11?"55"+numeroWhats:numeroWhats):"";
+    const telefone=p.telefoneContato?'<span>'+esc(p.telefoneContato)+'</span> <a class="pedido-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(contatoWhats)+'">Conversar no WhatsApp</a>':'Contato ainda não informado';
+    const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
+    const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
+    const propriaOng=admin()||idsMeusSolicitacoes.has(Number(p.abrigoId));
+    const chamadaWhatsapp=propriaOng && contatoWhatsApp(p.telefoneContato)
+      ? '<a class="btn btn-outline pedido-chamar-whatsapp" target="_blank" rel="noopener noreferrer" href="'+
+        esc("https://wa.me/"+contatoWhatsApp(p.telefoneContato)+"?text="+encodeURIComponent(mensagemContatoAdotante(p)))+
+        '">Chamar no WhatsApp</a>' : "";
+    const acoes='<div class="pedido-acoes">'+
+        chamadaWhatsapp+
+        (propriaOng && p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
+        (propriaOng && p.status==="PENDENTE"?btn("Iniciar avaliação","analisar",p.id):"")+
+        (propriaOng && p.status==="EM_ANALISE"?btn("Checklist e visita","triagem",p.id)+btn("Aprovar","aprovar",p.id):"")+
+        (propriaOng && ["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
+        (propriaOng && p.status==="APROVADA"?btn("Formalizar adoção","formalizar",p.id):"")+
+        '</div>';
+    return '<article class="pedido-card"><div class="pedido-top">'+foto+
+      '<div class="pedido-identidade"><span class="pedido-eyebrow">SOLICITAÇÃO #'+Number(p.id)+'</span>'+
+      '<h3>'+esc(p.animal)+'</h3><p><strong>ONG:</strong> '+esc(p.ong||"Não informada")+'</p><p><strong>Adotante:</strong> '+esc(p.adotante)+'</p>'+
+      '<div class="pedido-status">'+status+' <small>'+esc(statusLabel)+'</small></div></div></div>'+
+      (propriaOng?'<div class="pedido-informacoes">'+
+       '<div class="pedido-dado"><span>Telefone / WhatsApp</span><strong>'+telefone+'</strong></div>'+
+       '<div class="pedido-dado"><span>Moradia</span><strong>'+esc(moradia)+'</strong></div>'+
+       '<div class="pedido-dado"><span>Documentação</span><strong>'+(p.aceitaDocumentacao?'Disponível para apresentar':'Pendente de confirmação')+'</strong></div>'+
+      '</div>'+
+      '<div class="pedido-texto"><h4>Motivo da adoção</h4><p>'+esc(p.justificativa)+'</p></div>'+
+      (p.disponibilidade?'<div class="pedido-texto"><h4>Rotina e cuidados</h4><p>'+esc(p.disponibilidade)+'</p></div>':'')+
+      (p.experienciaAnimais?'<div class="pedido-texto"><h4>Experiência com animais</h4><p>'+esc(p.experienciaAnimais)+'</p></div>':'')+
+      (p.visitaAgendadaEm?'<div class="pedido-texto"><h4>Visita agendada</h4><p>'+esc(new Date(p.visitaAgendadaEm).toLocaleString("pt-BR"))+'</p></div>':'')+
+      (p.observacoesTriagem?'<div class="pedido-texto"><h4>Acompanhamento da avaliação</h4><p>'+esc(p.observacoesTriagem)+'</p></div>':'')+
+      (p.parecer?'<div class="pedido-texto"><h4>Parecer da equipe</h4><p>'+esc(p.parecer)+'</p></div>':'') : '<p class="pedido-resumo-rede">Solicitação registrada por outra ONG. Para conhecer os detalhes, entre em contato com a organização responsável.</p>')+
+      acoes+'</article>';
+  }).join(""):'<div class="pedido-vazio"><h3>Nenhuma solicitação no momento</h3><p>Novos pedidos de adoção aparecerão aqui para avaliação.</p></div>';
+  $("panel-content").innerHTML='<section class="pedido-area"><div class="pedido-cabecalho">'+
+    '<div><span class="eyebrow">ADOÇÃO RESPONSÁVEL</span><h2>Solicitações de adoção</h2><p>Avalie cada história, entre em contato e acompanhe todas as etapas com cuidado.</p></div>'+
+    '<span class="pedido-contador">'+pedidos.length+' solicitações</span></div>'+
+    '<div class="pedido-lista">'+cards+'</div></section>'+
     sec("Acompanhamento pós-adoção",
-      '<p class="panel-muted">A formalização da adoção retorna o número da adoção. Informe esse número para registrar uma visita de acompanhamento.</p>'+
+      '<p class="panel-muted">Após formalizar uma adoção, você pode acompanhar as visitas e os cuidados com o animal.</p>'+
       '<div class="table-actions">'+
       (admin() ? '' : '<button type="button" class="btn btn-outline" data-open="visita">Registrar visita</button>')+
       '<button type="button" class="btn btn-outline" data-open="historico-visitas">Consultar visitas</button></div>');
+  document.querySelectorAll(".pedido-foto").forEach(img=>{
+    const nome=img.dataset.pedidoNome;
+    const reserva=window.AdotaPetRetratos?.arquivo(nome);
+    img.onerror=()=>{
+      if(reserva&&img.getAttribute("src")!==reserva){img.onerror=()=>{img.style.display="none"};img.src=reserva;}
+      else img.style.display="none";
+    };
+    img.src=f("animais/"+encodeURIComponent(img.dataset.pedidoFoto)+"/imagem");
+  });
 }
 async function adocoes() {
   const lista=await api(f("adocoes"));
@@ -258,10 +416,11 @@ async function adocoes() {
   $("panel-content").innerHTML=sec("Consultar adoções",
     '<p class="panel-muted">Somente adoções formalizadas aparecem nesta lista. Filtre por intervalo, quando necessário.</p>'+
     '<form class="inline-filters" id="adoption-period">'+
-    field("de","Data inicial","date")+field("ate","Data final","date")+
+    campoDataFiltro("de","Data inicial")+campoDataFiltro("ate","Data final")+
     '<button class="btn btn-outline" type="submit">Filtrar</button>'+
     '<button class="btn btn-outline" type="reset" id="adoption-reset">Limpar</button></form>')+
     '<div id="adoption-results">'+cards(lista)+'</div>';
+  ativarFiltrosDeData($("adoption-period"));
   $("adoption-period").addEventListener("submit",async e=>{
     e.preventDefault();
     const d=new FormData(e.target);
@@ -305,11 +464,52 @@ async function formVacina(id) {
       })
     }));
 }
+async function buscarVacinacoesRegistradas() {
+  try {
+    return await api(f("vacinacoes/registradas"));
+  } catch(erro) {
+    // Compatibilidade enquanto o servidor Render ainda estiver na versão
+    // anterior à rota agregada. Consultar apenas animais que possuem doses.
+    if(!/404/.test(String(erro.message))) throw erro;
+    const resumo=await api(f("vacinacoes/resumo"));
+    const encontrados=await Promise.allSettled(resumo.map(async item=>{
+      const id=Number(item.animalId);
+      const [historico,animal]=await Promise.all([
+        api(f("animais/"+id+"/vacinacoes")),
+        api(f("animais/"+id))
+      ]);
+      return historico.map(v=>({
+        animalId:id,animal:v.animal||animal.nome,
+        vacina:v.vacina,dataAplicacao:v.dataAplicacao,
+        proximaDose:v.proximaDose,statusAnimal:animal.status,
+        demonstracao:!!v.veterinario && v.veterinario.includes("Registro demonstrativo")
+      }));
+    }));
+    return encontrados.filter(r=>r.status==="fulfilled")
+      .flatMap(r=>r.value)
+      .sort((a,b)=>String(b.dataAplicacao).localeCompare(String(a.dataAplicacao)));
+  }
+}
 async function aplicacoes() {
-  const vencidas=await api(f("vacinacoes/vencidas"));
+  const [vencidas,registros]=await Promise.all([
+    api(f("vacinacoes/vencidas")),buscarVacinacoesRegistradas()
+  ]);
   action("+ Registrar vacinação",()=>formAplicacao());
-  $("panel-content").innerHTML=sec("Doses vencidas",
-    '<p class="panel-muted"></p>')+
+  $("panel-content").innerHTML=sec("Vacinações registradas",
+    '<p class="panel-muted">Acompanhe os registros de vacinação dos animais sem alterar sua disponibilidade para adoção.</p>')+
+    table(["Animal","Vacina","Data","Disponibilidade / Registro"],registros.map(v=>row([
+      '<div class="vacina-animal-cell">'+
+        '<img class="vacina-foto-mini" loading="lazy" alt="Foto de '+esc(v.animal)+'"'+
+        ' data-vacinacao-id="'+Number(v.animalId)+'" data-vacinacao-nome="'+esc(v.animal)+'">'+
+        '<div class="vacina-animal-nome"><b>'+esc(v.animal)+'</b>'+
+        '<span class="sub">Animal #'+Number(v.animalId)+'</span></div></div>',
+      esc(v.vacina),
+      esc(v.dataAplicacao),
+      '<div class="vacinacao-estados">'+badge(v.statusAnimal)+
+        '<span class="pill pill-neutral">Registro cadastrado</span></div>'
+    ])))+
+    sec("Doses vencidas",
+    '<p class="panel-muted">Consulte os reforços pendentes conforme os registros de aplicação.</p>')+
     table(["Animal","Vacina","Aplicação","Próxima dose"],
       vencidas.map(v=>row([
         "<b>"+esc(v.animal)+"</b><span class='sub'>ID "+Number(v.animalId)+"</span>",
@@ -319,6 +519,21 @@ async function aplicacoes() {
       field("animalId","ID do animal","number",{required:true,min:1})+
       '<button type="submit" class="btn btn-outline">Consultar</button></form>'+
       '<div id="history-result" aria-live="polite"></div>');
+  // A foto é obtida pelo mesmo endpoint dos animais e cartões de solicitações.
+  // Caso não exista imagem no banco, usar a galeria de retratos existente.
+  document.querySelectorAll(".vacina-foto-mini[data-vacinacao-id]").forEach(img=>{
+    const reserva=window.AdotaPetRetratos?.arquivo(img.dataset.vacinacaoNome);
+    img.onerror=()=>{
+      if(reserva && !img.dataset.fotoAlternativa){
+        img.dataset.fotoAlternativa="1";
+        img.onerror=()=>{img.hidden=true;};
+        img.src=reserva;
+      }else{
+        img.hidden=true;
+      }
+    };
+    img.src=f("animais/"+encodeURIComponent(img.dataset.vacinacaoId)+"/imagem");
+  });
   $("history-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const id=Number(new FormData(e.target).get("animalId"));
@@ -348,13 +563,32 @@ async function formAplicacao(animalId) {
 async function abrigos() {
   const dados=await api(f("abrigos"));
   if(admin()) action("+ Cadastrar abrigo",()=>formAbrigo());
-  $("panel-content").innerHTML=sec("Abrigos cadastrados",
-    '<p class="panel-muted">A consulta pública mostra apenas informações resumidas. Dados de endereço e voluntários são restritos ao administrador.</p>')+
-    table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
-      "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
-      admin()?'<div class="table-actions">'+btn("Editar","editar-abrigo",a.id)+
-        btn("Voluntários","voluntarios",a.id)+btn("Excluir","excluir-abrigo",a.id,"action-danger")+'</div>':"—"
-    ])));
+  const acoes=a=>admin()?'<div class="ong-painel-acoes">'+
+    btn("Editar","editar-abrigo",a.id)+
+    btn("Voluntários","voluntarios",a.id)+
+    btn("Excluir","excluir-abrigo",a.id,"action-danger")+
+    '</div>':"";
+  const tabela=table(["Abrigo","Cidade","UF","Capacidade","Ações"],dados.map(a=>row([
+    "<b>"+esc(a.nome)+"</b>",esc(a.cidade),esc(a.uf),esc(a.capacidade),
+    acoes(a)||"—"
+  ])));
+  const cartoes=dados.map(a=>
+    '<article class="ong-painel-card">'+
+    '<div class="ong-painel-card-cabecalho"><span class="ong-painel-marcador" aria-hidden="true">'+panelIcon("home")+'</span>'+
+    '<div class="ong-painel-titulo"><span class="ong-painel-legenda">ORGANIZAÇÃO PARCEIRA</span>'+
+    '<h3>'+esc(a.nome)+'</h3></div></div>'+
+    '<dl class="ong-painel-dados">'+
+    '<div><dt>Cidade</dt><dd>'+esc(a.cidade)+'</dd></div>'+
+    '<div><dt>UF</dt><dd>'+esc(a.uf)+'</dd></div>'+
+    '<div><dt>Capacidade</dt><dd>'+esc(a.capacidade)+' animais</dd></div>'+
+    '</dl>'+
+    (admin()?'<div class="ong-painel-card-rodape">'+acoes(a)+'</div>':'')+
+    '</article>'
+  ).join("");
+  $("panel-content").innerHTML=sec("ONGs parceiras do AdotaPet",
+    '<p class="panel-muted">Organizações que fazem parte da nossa rede de cuidado e acolhimento.</p>')+
+    '<div class="ong-painel-desktop">'+tabela+'</div>'+
+    '<div class="ong-painel-mobile">'+(cartoes||'<p class="panel-muted">Nenhuma organização cadastrada.</p>')+'</div>';
 }
 async function formAbrigo(id) {
   const a=id?await api(f("abrigos/"+id)):null;
@@ -407,30 +641,95 @@ async function usuarios() {
       esc(u.email),esc(u.perfil),
       badge(u.ativo?"ATIVO":"INATIVO"),
       '<div class="table-actions">'+btn("Editar","editar-usuario",u.id)+
+      (u.perfil==="ADOTANTE"?btn("Documentos","documentos-usuario",u.id):"")+
       (u.ativo?btn("Desativar","desativar-usuario",u.id,"action-danger"):
       btn("Reativar","reativar-usuario",u.id))+'</div>'
     ])));
 }
+async function documentosUsuario(id) {
+  if(!equipe()) return;
+  // Voluntários não acessam a API administrativa de usuários.
+  // O nome do adotante é obtido de solicitações autorizadas a este perfil.
+  const u=admin()?await api(f("usuarios/"+id)):{nome:nomesAdotantesSolicitacoes.get(Number(id)) || "adotante"};
+  const docs=await api(f("documentos-usuarios/usuario/"+id));
+  const tipos=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
+  const checklist=tipos.map(([tipo,nome])=>{
+    const achados=docs.filter(x=>x.tipo===tipo);
+    return '<div class="doc-check-row"><span class="doc-status '+(achados.length?'doc-ok':'')+'">'+(achados.length?'✓':'○')+'</span>'+
+      '<div><strong>'+esc(nome)+'</strong><small>'+(achados.length?'Arquivo recebido':'Aguardando envio')+'</small></div></div>';
+  }).join("");
+  const lista=docs.map(d=>'<div class="doc-arquivo"><span>'+esc(d.nomeArquivo)+'</span>'+
+    '<button type="button" class="action-button" data-doc-download="'+Number(d.id)+'">Baixar</button>'+
+    (admin()?'<button type="button" class="action-button action-danger" data-doc-excluir="'+Number(d.id)+'">Excluir</button>':"")+'</div>').join("");
+  $("form-container").innerHTML='<span class="eyebrow">AVALIAÇÃO DE ADOÇÃO</span><h2 id="form-title">Documentação de '+esc(u.nome)+'</h2>'+
+    '<p class="panel-muted">Confira os documentos recebidos e as pendências para a avaliação responsável da solicitação. Os arquivos são de acesso restrito.</p>'+
+    '<div class="doc-checklist">'+checklist+'</div>'+
+    '<div class="doc-arquivos">'+(lista||'<p class="panel-muted">Nenhum arquivo anexado.</p>')+'</div>'+
+    (admin()?'<form id="doc-upload-form" class="panel-form">'+
+    '<div class="panel-field"><label for="doc-tipo">Documento</label><select id="doc-tipo" required><option value="IDENTIFICACAO">Documento de identificação</option><option value="RESIDENCIA">Comprovante de residência</option><option value="FOTO_AMBIENTE">Foto do ambiente</option></select></div>'+
+    '<div class="panel-field"><label for="doc-arquivo">Adicionar documento ou foto (PDF, JPG ou PNG, até 2 MB)</label><input id="doc-arquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>'+
+    '<p class="panel-muted">Os arquivos são privados e ficam disponíveis apenas para o adotante e a equipe autorizada a analisar a solicitação.</p>'+
+    '<p id="doc-erro" class="panel-alert" hidden></p><button type="submit" class="btn btn-deep">Adicionar arquivo</button></form>':'<p class="panel-muted">Você pode visualizar os documentos relacionados às solicitações da sua organização. O envio e a exclusão são realizados pelo adotante ou administrador.</p>');
+  $("form-dialog").showModal();
+  if(admin()) $("doc-upload-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const file=$("doc-arquivo").files[0],tipo=$("doc-tipo").value;
+    if(!file||file.size>2*1024*1024){$("doc-erro").hidden=false;$("doc-erro").textContent="O arquivo deve ter até 2 MB.";return;}
+    const form=new FormData();form.append("tipo",tipo);form.append("arquivo",file);
+    const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
+    try{
+      const resp=await fetch(f("documentos-usuarios/usuario/"+id),{method:"POST",headers:{"Authorization":"Bearer "+sessao.token},body:form});
+      if(!resp.ok)throw Error("Não foi possível enviar o arquivo (HTTP "+resp.status+").");
+      $("form-dialog").close();toast("Documento anexado com segurança.");await documentosUsuario(id);
+    }catch(err){$("doc-erro").hidden=false;$("doc-erro").textContent=err.message;}
+    finally{btn.disabled=false;}
+  });
+  $("form-container").querySelectorAll("[data-doc-download]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const docId=Number(btn.dataset.docDownload);
+    const resp=await fetch(f("documentos-usuarios/"+docId+"/download"),{headers:{"Authorization":"Bearer "+sessao.token}});
+    if(!resp.ok){toast("Não foi possível baixar o arquivo.");return;}
+    const blob=await resp.blob(),url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download="documento-adotapet-"+docId;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }));
+  $("form-container").querySelectorAll("[data-doc-excluir]").forEach(btn=>btn.addEventListener("click",async()=>{
+    if(!confirm("Excluir definitivamente este anexo?"))return;
+    const docId=Number(btn.dataset.docExcluir);
+    const resp=await fetch(f("documentos-usuarios/"+docId),{method:"DELETE",headers:{"Authorization":"Bearer "+sessao.token}});
+    if(!resp.ok){toast("Não foi possível excluir o anexo.");return;}
+    $("form-dialog").close();await documentosUsuario(id);
+  }));
+}
 async function formUsuario(id) {
-  const u=id?await api(f("usuarios/"+id)):null;
+  const [u,ongs]=await Promise.all([id?api(f("usuarios/"+id)):Promise.resolve(null),api(f("abrigos"))]);
   const p=[["ADOTANTE","Adotante"],["VOLUNTARIO","Voluntário"],["ADMIN","Administrador"]];
   openForm(id?"Editar usuário":"Cadastrar usuário",
     field("nome","Nome completo","text",{required:true,maxlength:120,value:u?.nome})+
     field("email","E-mail","email",{required:true,maxlength:160,value:u?.email})+
     '<div class="panel-form-row">'+select("perfil","Perfil",p,u?.perfil||"ADOTANTE")+
-    field("senha","Senha "+(id?"(opcional — alterar)":"(mín. 8 caracteres)"),"password",{required:!id,minlength:8,maxlength:72})+'</div>'+
+    field("senha",id?"Nova senha":"Senha (mínimo de 8 caracteres)","password",{required:!id,minlength:8,maxlength:72})+'</div>'+
     '<div class="panel-form-row">'+field("telefone","Telefone (opcional)","text",{maxlength:20,value:u?.telefone})+
-    field("cidade","Cidade (opcional)","text",{maxlength:80,value:u?.cidade})+'</div>',
-    d=>api(f("usuarios"+(id?"/"+id:"")),{
+    field("cidade","Cidade (opcional)","text",{maxlength:80,value:u?.cidade})+'</div>'+
+    '<div id="volunteer-ong-field" class="panel-field">'+
+      select("abrigoId","ONG do voluntário",[[ "","Selecione a ONG"],...ongs.map(a=>[a.id,a.nome+" — "+a.cidade])],u?.abrigoId||"",false)+'</div>',
+    d=>{
+      if(d.perfil==="VOLUNTARIO"&&!d.abrigoId) throw Error("Selecione a ONG à qual o voluntário pertence.");
+      return api(f("usuarios"+(id?"/"+id:"")),{
       method:id?"PUT":"POST",
       body:JSON.stringify(id?{
         nome:d.nome,email:d.email,novaSenha:d.senha||null,
-        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil
+        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil,
+        abrigoId:d.perfil==="VOLUNTARIO"?Number(d.abrigoId):null
       }:{
         nome:d.nome,email:d.email,senha:d.senha,
-        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil
+        telefone:d.telefone||null,cidade:d.cidade||null,perfil:d.perfil,
+        abrigoId:d.perfil==="VOLUNTARIO"?Number(d.abrigoId):null
       })
-    }));
+    });}
+  );
+  const perfil=$("f-perfil"),container=$("volunteer-ong-field");
+  const ajustar=()=>{container.hidden=perfil.value!=="VOLUNTARIO";$("f-abrigoId").required=perfil.value==="VOLUNTARIO";};
+  perfil.addEventListener("change",ajustar);ajustar();
 }
 async function relatorios() {
   const [statuses,vencidas] = await Promise.all([
@@ -446,16 +745,17 @@ async function relatorios() {
   const hoje=hojeISO();
   const primeiro=hoje.substring(0,7)+"-01";
   $("panel-content").innerHTML=
-    '<div class="metric-grid">'+stat(total,"Animais no sistema","<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#paw\"></use></svg>")+
-    stat(statuses.ADOTADO||0,"Animais adotados","♡")+
-    stat(vencidas.length,"Doses vencidas","✚")+'</div>'+
+    '<div class="metric-grid">'+stat(total,"Animais no sistema","paw")+
+    stat(statuses.ADOTADO||0,"Animais adotados","heart")+
+    stat(vencidas.length,"Doses vencidas","vaccine")+'</div>'+
     sec("Distribuição dos animais por status",'<div class="panel-facts">'+barras+'</div>')+
     sec("Adoções por período",'<form id="period-form" class="inline-filters">'+
-      field("de","Data inicial","date",{required:true,value:primeiro})+
-      field("ate","Data final","date",{required:true,value:hoje})+
+      campoDataFiltro("de","Data inicial",{required:true,value:primeiro})+
+      campoDataFiltro("ate","Data final",{required:true,value:hoje})+
       '<button class="btn btn-outline" type="submit">Consultar</button></form>'+
       '<div id="period-result" aria-live="polite"><p class="panel-muted">Selecione o período e consulte as adoções formalizadas.</p></div>')+
     sec("Vacinações vencidas",'<p>'+vencidas.length+' registro(s) possuem a próxima dose anterior à data atual.</p>');
+  ativarFiltrosDeData($("period-form"));
   $("period-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const dados=new FormData(e.target);
@@ -467,13 +767,122 @@ async function relatorios() {
     } catch(err){error(err);}
   });
 }
+async function formTriagem(id) {
+  const p=await api(f("solicitacoes/"+id));
+  const check=(nome,rotulo,valor)=>'<label class="triagem-check"><input type="checkbox" name="'+nome+'" value="true"'+(valor?' checked':'')+'><span>'+rotulo+'</span></label>';
+  openForm("Visita e checklist de adoção",
+    '<p class="panel-muted">Acompanhe as etapas da avaliação. O registro pertence à ONG responsável pela solicitação.</p>'+
+    field("visitaAgendadaEm","Data e horário da visita (opcional)","datetime-local",{value:p.visitaAgendadaEm?String(p.visitaAgendadaEm).slice(0,16):""})+
+    '<div class="triagem-checklist">'+
+    check("contato","Contato com adotante realizado",p.triagemContato)+
+    check("documentos","Documentos conferidos",p.triagemDocumentos)+
+    check("entrevista","Entrevista realizada",p.triagemEntrevista)+
+    check("ambiente","Condições do ambiente verificadas",p.triagemAmbiente)+
+    check("orientacoes","Orientações sobre cuidados repassadas",p.triagemOrientacoes)+
+    '</div>'+
+    '<div class="panel-field"><label for="f-observacoes">Observações da avaliação</label><textarea name="observacoes" id="f-observacoes" maxlength="1000">'+esc(p.observacoesTriagem||"")+'</textarea></div>'+
+    '<p class="panel-muted">A aprovação permanece uma decisão da equipe responsável, após a análise dos critérios e dos documentos.</p>',
+    d=>api(f("solicitacoes/"+id+"/triagem"),{method:"PATCH",body:JSON.stringify({
+      visitaAgendadaEm:d.visitaAgendadaEm||null,contato:!!d.contato,
+      documentos:!!d.documentos,entrevista:!!d.entrevista,ambiente:!!d.ambiente,
+      orientacoes:!!d.orientacoes,observacoes:d.observacoes||null
+    })}));
+}
+// Canal de contato somente para a ONG responsável. O WhatsApp exige envio manual.
+function contatoWhatsApp(telefone) {
+  let numero=String(telefone||"").replace(/\D/g,"");
+  if(numero.startsWith("00")) numero=numero.slice(2);
+  if(numero.length===10||numero.length===11) numero="55"+numero;
+  return numero.length>=12 && numero.length<=15 ? numero : null;
+}
+function mensagemContatoAdotante(p) {
+  if(p.status==="APROVADA") return mensagemAprovacao(p);
+  const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"tudo bem";
+  const ong=String(p.ong||"AdotaPet").trim();
+  const animal=String(p.animal||"o animal");
+  const abertura="Olá, "+nome+"! Aqui é a equipe da "+ong+".\n\n";
+  const contexto="Estamos entrando em contato sobre sua solicitação de adoção de "+animal+". ";
+  const etapa=p.status==="PENDENTE"
+    ? "Recebemos seu interesse e gostaríamos de confirmar algumas informações para iniciar a avaliação."
+    :p.status==="EM_ANALISE"
+    ? "Seu pedido está em avaliação e gostaríamos de conversar sobre as próximas etapas e, se necessário, agendar uma visita."
+    :p.status==="REJEITADA"
+    ? "Gostaríamos de conversar de forma reservada sobre o resultado da avaliação e esclarecer suas dúvidas."
+    : "Gostaríamos de conversar sobre o andamento do seu processo de adoção.";
+  return abertura+contexto+etapa+"\n\nVocê teria disponibilidade para conversar por aqui?\n\nAtenciosamente,\nEquipe "+ong;
+}
+function mensagemAprovacao(p) {
+  const nome=String(p.adotante||"").trim().split(/\s+/)[0]||"Olá";
+  const ong=String(p.ong||"equipe AdotaPet").trim();
+  return "Olá, "+nome+"! Aqui é a equipe da "+ong+".\n\n"+
+    "Temos uma ótima notícia: sua solicitação de adoção de "+p.animal+
+    " foi aprovada após nossa avaliação!\n\n"+
+    "O próximo passo é alinharmos os detalhes da entrega responsável, "+
+    "a assinatura do termo de adoção e as orientações sobre os cuidados com o animal. "+
+    "A adoção será concluída após essa formalização.\n\n"+
+    "Podemos conversar por aqui para combinar os próximos passos?\n\n"+
+    "Agradecemos seu carinho e interesse em oferecer um lar!\nEquipe "+ong;
+}
+function abrirAvisoAprovacao(p) {
+  if(!p || p.status!=="APROVADA") {
+    toast("A comunicação de aprovação só fica disponível após a decisão registrada.");
+    return;
+  }
+  const numero=contatoWhatsApp(p.telefoneContato);
+  const texto=mensagemAprovacao(p);
+  const url=numero?"https://wa.me/"+numero+"?text="+encodeURIComponent(texto):null;
+  $("form-container").innerHTML=
+    '<span class="eyebrow">CONTATO COM O ADOTANTE</span>'+
+    '<div class="aprovacao-etapas"><strong>Etapa 2 de 2 — Comunicar o adotante</strong></div>'+
+    '<h2 id="form-title">Solicitação aprovada</h2>'+
+    '<p class="panel-muted">A aprovação de <strong>'+esc(p.animal)+'</strong> foi registrada. '+
+    'Confira a mensagem antes de encaminhá-la ao adotante.</p>'+
+    '<div class="aprovacao-resumo"><div><span>Adotante</span><strong>'+esc(p.adotante)+'</strong></div>'+
+    '<div><span>ONG responsável</span><strong>'+esc(p.ong||"AdotaPet")+'</strong></div>'+
+    '<div><span>Contato</span><strong>'+esc(p.telefoneContato||"Não informado")+'</strong></div></div>'+
+    '<div class="panel-field"><label for="mensagem-aprovacao">Mensagem de comunicação</label>'+
+    '<textarea id="mensagem-aprovacao" rows="11" readonly>'+esc(texto)+'</textarea></div>'+
+    '<p class="panel-muted">O WhatsApp será aberto com a mensagem preparada. '+
+    'Revise e pressione Enviar no aplicativo. Nenhuma mensagem é enviada automaticamente.</p>'+
+    (!url?'<p class="panel-alert" role="alert">O telefone não está disponível ou precisa ser corrigido no cadastro.</p>':'')+
+    '<div class="aprovacao-acoes">'+
+    (url?'<a class="btn btn-deep" id="abrir-whatsapp-aprovacao" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>':'')+
+    '<button type="button" class="btn btn-outline" id="copiar-aprovacao">Copiar mensagem</button>'+
+    '<button type="button" class="btn btn-outline" id="fechar-aprovacao">Concluir</button></div>'+
+    '<p class="panel-muted">Próxima etapa: formalização do termo de responsabilidade e organização da entrega.</p>';
+  if(!$("form-dialog").open) $("form-dialog").showModal();
+  $("copiar-aprovacao").addEventListener("click",async ()=>{
+    try {await navigator.clipboard.writeText(texto);toast("Mensagem copiada.");}
+    catch {window.prompt("Copie a mensagem:",texto);}
+  });
+  $("fechar-aprovacao").addEventListener("click",closeDialog);
+}
+async function avisoAprovacaoExistente(id) {
+  const p=await api(f("solicitacoes/"+id));
+  abrirAvisoAprovacao(p);
+}
 async function formParecer(id,operacao) {
-  openForm(operacao==="aprovar"?"Aprovar solicitação":"Rejeitar solicitação",
-    '<p>Registre um parecer antes de concluir a decisão.</p>'+
-    textArea("parecer","Parecer da equipe"),
-    d=>api(f("solicitacoes/"+id+"/"+operacao),{
-      method:"PATCH",body:JSON.stringify({parecer:d.parecer.trim()})
-    }));
+  const aprovar=operacao==="aprovar";
+  openForm(aprovar?"Aprovar solicitação":"Rejeitar solicitação",
+    (aprovar?
+      '<div class="aprovacao-etapas"><strong>Etapa 1 de 2 — Registrar aprovação</strong>'+
+      '<p>Preencha o parecer e confirme os critérios. Ao salvar, a próxima tela exibirá o botão <strong>Abrir WhatsApp</strong> e a mensagem pronta para o adotante.</p></div>'+
+      '<p class="panel-muted">A aprovação autoriza a próxima etapa, mas não formaliza a adoção.</p>':
+      '<p class="panel-muted">Registre a justificativa da decisão, com linguagem objetiva e respeitosa.</p>')+
+    textArea("parecer",aprovar?"Parecer da avaliação":"Justificativa da decisão")+
+    (aprovar?'<label class="triagem-check"><input type="checkbox" name="confirmacao" value="sim" required>'+
+    '<span>Confirmo que revisei os critérios de avaliação e autorizo a aprovação desta solicitação.</span></label>':''),
+    async d=>{
+      if(!d.parecer?.trim()) throw new Error("Informe o parecer da equipe.");
+      if(aprovar && d.confirmacao!=="sim") throw new Error("Confirme a revisão dos critérios.");
+      const resultado=await api(f("solicitacoes/"+id+"/"+operacao),{
+        method:"PATCH",body:JSON.stringify({parecer:d.parecer.trim()})
+      });
+      return aprovar ? {
+        message:"Solicitação aprovada. Prepare o contato com o adotante.",
+        afterSuccess:()=>abrirAvisoAprovacao(resultado)
+      } : {message:"Decisão registrada com sucesso."};
+    },aprovar?"Aprovar e preparar WhatsApp":"Registrar decisão");
 }
 function formFormalizar(id) {
   openForm("Formalizar adoção",
@@ -533,25 +942,34 @@ $("panel-content").addEventListener("click",async e=>{
   const id=Number(b.dataset.id);
   try {
     switch(b.dataset.action) {
+      case "indicar-animal": {
+        const animal=await api(f("animais/"+id));
+        const mensagem="Conheça "+animal.nome+", disponível na "+animal.abrigo+" ("+animal.cidade+"). Veja o AdotaPet: https://adotapet-site.onrender.com/#animais";
+        if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(mensagem);toast("Indicação copiada! Compartilhe com a pessoa interessada.");}
+        else{prompt("Copie a indicação para compartilhar:",mensagem);}
+        return;
+      }
       case "editar-animal": return formAnimal(id);
       case "excluir-animal": return deletar("animais",id,"Excluir este animal? Se houver vacinação ou solicitações, o backend impedirá a exclusão.");
       case "visitas-adocao": return formHistoricoVisitas(id);
       case "visitar-adocao": return formVisita(id);
       case "vacinar": return formAplicacao(id);
+      case "triagem": return formTriagem(id);
       case "analisar":
-        if(confirm("Iniciar análise desta solicitação?")) {
-          await api(f("solicitacoes/"+id+"/analisar"),{method:"PATCH"});
-          toast("Análise iniciada.");await render();
-        }
-        break;
+        await api(f("solicitacoes/"+id+"/analisar"),{method:"PATCH"});
+        toast("Avaliação iniciada. Registre a visita e o checklist.");
+        await render();
+        return formTriagem(id);
       case "aprovar": return formParecer(id,"aprovar");
       case "rejeitar": return formParecer(id,"rejeitar");
+      case "avisar-aprovacao": return avisoAprovacaoExistente(id);
       case "formalizar": return formFormalizar(id);
       case "editar-vacina": return formVacina(id);
       case "excluir-vacina": return deletar("vacinas",id,"Excluir esta vacina? Registros de doses já aplicadas devem ser preservados.");
       case "editar-abrigo": return formAbrigo(id);
       case "voluntarios": return gerenciarVoluntarios(id);
       case "excluir-abrigo": return deletar("abrigos",id,"Excluir este abrigo? A exclusão é bloqueada quando há animais associados.");
+      case "documentos-usuario": return documentosUsuario(id);
       case "editar-usuario": return formUsuario(id);
       case "desativar-usuario": return deletar("usuarios",id,"Desativar este usuário? O histórico será preservado.");
       case "reativar-usuario":

@@ -1,0 +1,321 @@
+/* AdotaPet — avaliação de adoção e solicitações. Isolado do restante do layout. */
+.adoption-form{display:grid;gap:15px;max-width:100%}
+.adoption-step{display:flex;align-items:center;gap:10px;color:#103d32;margin-top:6px}
+.adoption-step span{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:#dcefd1;font-weight:800;font-size:.83rem}
+.adoption-step strong{font-family:Outfit,Arial,sans-serif;font-size:1.05rem}
+.adoption-form .form-field{display:grid;gap:5px;min-width:0}
+.adoption-form .form-field input,.adoption-form .form-field select,.adoption-form .form-field textarea{width:100%;border:1px solid #cadac9;border-radius:12px;padding:11px 13px;background:#fff;color:#12392f;min-width:0}
+.adoption-form .form-field textarea{min-height:92px;resize:vertical}
+.adoption-docs{padding:16px 18px;background:#eff6eb;border:1px solid #d8e7d3;border-radius:16px}
+.adoption-docs strong{display:block;margin-bottom:5px;color:#123c31}
+.adoption-docs p{margin:0;color:#516a5f;font-size:.86rem;line-height:1.6}
+.adoption-consent{display:flex;gap:10px;align-items:flex-start;font-size:.84rem;line-height:1.5;padding:8px 2px}
+.adoption-consent input{margin-top:5px;flex:0 0 auto}
+.pedido-area{width:100%;min-width:0;max-width:100%;margin:0 auto 22px}
+.pedido-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 23px}
+.pedido-cabecalho h2{font-size:clamp(1.5rem,2.6vw,2.35rem);margin:6px 0 9px;color:#0b342d;line-height:1.15}
+.pedido-cabecalho p{color:#6b7c72;font-size:.92rem;margin:0}
+.pedido-contador{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:99px;background:#e1f0d9;color:#20513f;white-space:nowrap;font-size:.77rem;font-weight:800}
+.pedido-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.pedido-card{width:100%;min-width:0;background:#fffdf9;border:1px solid #dce8db;box-shadow:0 12px 35px #1035270a;padding:24px;border-radius:22px;overflow-wrap:break-word}
+.pedido-top{display:flex;gap:19px;align-items:center;min-width:0;padding-bottom:20px;border-bottom:1px solid #e5ece2}
+.pedido-foto{width:120px;height:115px;object-fit:cover;flex:0 0 120px;border-radius:18px;background:#e9f3e4}
+.pedido-identidade{min-width:0;flex:1}
+.pedido-eyebrow{font-size:.68rem;letter-spacing:.13em;color:#54806a;font-weight:800}
+.pedido-identidade h3{font-size:clamp(1.25rem,2.4vw,1.85rem);line-height:1.16;color:#0b342d;margin:6px 0}
+.pedido-identidade p{margin:0 0 10px;color:#5e7168;font-size:.9rem}
+.pedido-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pedido-status small{color:#66776e}
+.pedido-informacoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.pedido-dado{min-width:0;padding:12px;background:#f1f6ed;border:1px solid #e1ecde;border-radius:13px}
+.pedido-dado span{display:block;font-size:.7rem;color:#647a6b;font-weight:750;margin-bottom:4px}
+.pedido-dado strong{font-size:.83rem;color:#173e32;overflow-wrap:anywhere;display:block}
+.pedido-dado a{text-decoration:underline;text-underline-offset:2px}
+.pedido-texto{padding:13px 0;border-top:1px solid #ecf1e9}
+.pedido-texto h4{font-family:Outfit,Arial,sans-serif;font-size:.9rem;margin:0 0 5px;color:#1a5240}
+.pedido-texto p{font-size:.92rem;line-height:1.65;margin:0;color:#354e43;white-space:pre-wrap;overflow-wrap:anywhere}
+.pedido-acoes{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid #e5ece2;margin-top:14px;padding-top:18px}
+.pedido-acoes .action-button{min-height:39px;padding:9px 14px;border-radius:11px;font-size:.81rem}
+.pedido-vazio{text-align:center;padding:40px 20px;background:#fffdf9;border:1px solid #dce8db;border-radius:20px}
+.pedido-vazio h3{font-size:1.4rem;color:#124334}
+.pedido-vazio p{color:#687a6d}
+@media(max-width:800px){.pedido-card{padding:17px}.pedido-top{gap:12px}.pedido-foto{width:85px;height:90px;flex-basis:85px}.pedido-informacoes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.pedido-cabecalho{align-items:flex-start;flex-direction:column;gap:9px}.pedido-cabecalho h2{font-size:1.4rem}.pedido-card{padding:13px;border-radius:16px}.pedido-foto{width:65px;height:75px;flex-basis:65px;border-radius:11px}.pedido-identidade h3{font-size:1.2rem}.pedido-identidade p{font-size:.78rem}.pedido-top{align-items:flex-start;padding-bottom:13px}.pedido-dado{padding:10px}.pedido-informacoes{gap:7px;margin:13px 0}.pedido-texto p{font-size:.82rem}.pedido-acoes{justify-content:stretch}.pedido-acoes .action-button{flex:1 1 auto}.adoption-form .form-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Cartões de adoção: histórias legíveis e catálogo compartilhado de ONGs */
+.pet-content .desc{height:auto;min-height:84px;max-height:none;-webkit-line-clamp:unset;display:block;overflow:visible;line-height:1.5}
+.rede-animal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:17px;margin-top:23px}
+.rede-animal-card{min-width:0;background:#fff;border:1px solid #dce8d8;border-radius:19px;overflow:hidden;box-shadow:0 12px 30px #17432b0c}
+.rede-animal-imagem{height:190px;background:#e7f1e4;overflow:hidden}
+.rede-animal-foto{display:block;width:100%;height:100%;object-fit:cover}
+.rede-animal-info{padding:18px}
+.rede-animal-info h3{font-size:1.38rem;margin:7px 0;color:#153c31}
+.rede-animal-info p{font-size:.83rem;color:#607368;line-height:1.5;margin:7px 0}
+.rede-animal-info strong{color:#1d503c}
+.rede-animal-selo{display:inline-block;border-radius:100px;padding:4px 9px;background:#e4f1da;color:#23573d;font-size:.7rem;font-weight:800}
+.rede-animal-acoes{border-top:1px solid #e5ede2;margin-top:15px;padding-top:13px;display:flex;flex-wrap:wrap;gap:7px}
+.rede-encaminhar{font-size:.77rem;line-height:1.5;color:#436853}
+.doc-checklist{display:grid;gap:9px;margin:16px 0}
+.doc-check-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid #dce8d7;border-radius:13px;background:#f5f8f2;font-size:.85rem}
+.doc-check-row small{display:block;color:#688073;margin-top:2px}
+.doc-status{width:28px;height:28px;display:grid;flex:0 0 28px;place-items:center;border-radius:50%;background:#e3ebe1;color:#678074;font-weight:900}
+.doc-status.doc-ok{background:#d5efc7;color:#225638}
+.doc-arquivos{display:grid;gap:7px}
+.doc-arquivo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-bottom:1px solid #e5ebe2;font-size:.8rem}
+.doc-arquivo>span{flex:1;min-width:100px;overflow-wrap:anywhere}
+#adopter-doc-form{margin:15px 0;display:grid;gap:12px}
+@media(max-width:650px){.rede-animal-grid{grid-template-columns:minmax(0,1fr)}.rede-animal-imagem{height:175px}}
+
+
+/* Painel > Abrigos: tabela ampla no computador, cartões legíveis no celular. */
+.dashboard-body .ong-painel-desktop{display:block;min-width:0}
+.dashboard-body .ong-painel-mobile{display:none}
+.dashboard-body .ong-painel-desktop .ong-painel-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dashboard-body .ong-painel-desktop .panel-table{min-width:680px;table-layout:auto}
+.dashboard-body .ong-painel-desktop .panel-table th,
+.dashboard-body .ong-painel-desktop .panel-table td{
+  word-break:normal;overflow-wrap:normal;white-space:normal
+}
+.dashboard-body .ong-painel-desktop .panel-table th:first-child,
+.dashboard-body .ong-painel-desktop .panel-table td:first-child{min-width:170px}
+.dashboard-body .ong-painel-desktop .panel-table th:last-child,
+.dashboard-body .ong-painel-desktop .panel-table td:last-child{min-width:215px}
+@media(max-width:800px){
+  .dashboard-body .ong-painel-desktop{display:none}
+  .dashboard-body .ong-painel-mobile{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px;min-width:0}
+  .dashboard-body .ong-painel-card{
+    min-width:0;background:#fffdf9;border:1px solid #dce8d9;
+    border-radius:17px;padding:15px 13px;box-shadow:0 9px 24px rgba(12,55,38,.05)
+  }
+  .dashboard-body .ong-painel-card-cabecalho{display:flex;align-items:flex-start;gap:10px;min-width:0}
+  .dashboard-body .ong-painel-marcador{
+    width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+    background:#e1f2d8;color:#184a37;border-radius:11px
+  }
+  .dashboard-body .ong-painel-marcador .icon{width:19px;height:19px}
+  .dashboard-body .ong-painel-titulo{min-width:0;flex:1}
+  .dashboard-body .ong-painel-legenda{
+    display:block;color:#6b876f;font-weight:750;font-size:.57rem;
+    letter-spacing:.07em;line-height:1.4
+  }
+  .dashboard-body .ong-painel-titulo h3{
+    margin:4px 0 0;color:#123b30;font-size:clamp(.97rem,3.6vw,1.22rem);
+    line-height:1.27;word-break:normal;overflow-wrap:break-word;hyphens:none
+  }
+  .dashboard-body .ong-painel-dados{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+    margin:14px 0 0;padding:12px 0;
+    border-top:1px solid #e5ede3;border-bottom:1px solid #e5ede3
+  }
+  .dashboard-body .ong-painel-dados>div{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:baseline;gap:8px;min-width:0}
+  .dashboard-body .ong-painel-dados dt{font-size:.7rem;font-weight:750;color:#6b8072}
+  .dashboard-body .ong-painel-dados dd{
+    min-width:0;margin:0;font-size:.81rem;color:#183f33;
+    font-weight:650;word-break:normal;overflow-wrap:break-word;hyphens:none
+  }
+  .dashboard-body .ong-painel-card-rodape{margin-top:12px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes button{
+    min-width:0;width:100%;min-height:36px;padding:8px 5px;
+    border-radius:10px;white-space:normal;font-size:.7rem;line-height:1.2;
+    overflow-wrap:normal;word-break:normal
+  }
+  .dashboard-body .ong-painel-card .ong-painel-acoes button:last-child{grid-column:1/-1}
+}
+@media(max-width:375px){
+  .dashboard-body .ong-painel-card{padding:12px 9px}
+  .dashboard-body .ong-painel-dados>div{grid-template-columns:60px minmax(0,1fr);gap:5px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes{grid-template-columns:minmax(0,1fr)}
+  .dashboard-body .ong-painel-card .ong-painel-acoes button:last-child{grid-column:auto}
+}
+
+/* Acompanhamento da rede, vacinação e etapas de análise. */
+.dashboard-body .badge-vacinacao{
+ display:inline-block;margin:6px 0 0 8px;padding:5px 9px;border-radius:100px;
+ background:#e0f1e6;border:1px solid #b8d8c2;color:#205543;
+ font-weight:750;font-size:.72rem;line-height:1.35
+}
+.dashboard-body .pedido-whatsapp{
+ display:inline-flex;align-items:center;margin:5px 0 0;padding:5px 9px;
+ border:1px solid #a6ceaf;border-radius:9px;color:#165a3d;
+ font-size:.78rem;font-weight:750;text-decoration:none
+}
+.dashboard-body .pedido-whatsapp:hover{background:#eaf6e8}
+.dashboard-body .pedido-resumo-rede{
+ background:#f0f6ed;border:1px solid #dce9d6;border-radius:12px;
+ padding:13px 15px;margin:15px 0;color:#536d5b;font-size:.85rem;line-height:1.55
+}
+.dashboard-body .triagem-checklist{display:grid;gap:9px;margin:16px 0}
+.dashboard-body .triagem-check{
+ display:flex;align-items:flex-start;gap:10px;padding:11px 12px;
+ border-radius:12px;background:#f4f8f0;border:1px solid #dfeade;
+ font-size:.87rem;color:#1e4739;line-height:1.4
+}
+.dashboard-body .triagem-check input{flex:0 0 auto;margin:3px 0 0;accent-color:#39865b}
+.dashboard-body .rede-animal-info .rede-animal-selo{
+ white-space:normal;max-width:100%;overflow-wrap:break-word
+}
+@media(max-width:650px){
+ .dashboard-body .pedido-whatsapp{font-size:.75rem}
+ .dashboard-body .badge-vacinacao{margin-left:0}
+}
+
+
+/* Padrão mobile único para tabelas das abas do painel: cartões de leitura natural. */
+@media (max-width:800px){
+  .dashboard-body .panel-main,
+  .dashboard-body #panel-content,
+  .dashboard-body .panel-card,
+  .dashboard-body .panel-table-wrap{min-width:0;max-width:100%}
+  .dashboard-body .panel-table-wrap{overflow:visible!important;width:100%}
+  .dashboard-body .panel-table{
+    display:block!important;width:100%!important;min-width:0!important;
+    border:0!important;table-layout:auto!important
+  }
+  .dashboard-body .panel-table thead{display:none!important}
+  .dashboard-body .panel-table tbody{
+    display:grid!important;grid-template-columns:minmax(0,1fr);
+    gap:12px;width:100%;min-width:0
+  }
+  .dashboard-body .panel-table tbody tr{
+    display:block!important;width:100%;min-width:0;
+    padding:13px!important;margin:0!important;
+    background:#fff;border:1px solid #deebda;border-radius:15px;
+    box-shadow:0 7px 22px rgba(13,62,43,.045);
+  }
+  .dashboard-body .panel-table tbody td{
+    display:flex!important;flex-direction:column;align-items:flex-start;
+    width:100%!important;min-width:0!important;max-width:100%;
+    padding:9px 0!important;border:0!important;
+    border-bottom:1px solid #edf1eb!important;
+    text-align:left;white-space:normal!important;
+    word-break:normal!important;overflow-wrap:break-word!important;
+    hyphens:none!important;font-size:.85rem;line-height:1.45
+  }
+  .dashboard-body .panel-table tbody td:last-child{border-bottom:0!important}
+  .dashboard-body .panel-table tbody td[data-label]:before{
+    content:attr(data-label);display:block;max-width:100%;
+    margin-bottom:4px;color:#5e7b68;
+    font-size:.65rem;font-weight:800;letter-spacing:.07em;
+    line-height:1.4;text-transform:uppercase;white-space:normal
+  }
+  .dashboard-body .panel-table tbody td b{
+    display:block;font-size:1rem;line-height:1.35;
+    font-weight:800;color:#123e30;overflow-wrap:break-word;
+  }
+  .dashboard-body .panel-table tbody td .sub{font-size:.8rem;line-height:1.5}
+  .dashboard-body .panel-table tbody td .table-actions{
+    display:flex;flex-wrap:wrap;justify-content:flex-start;
+    align-items:center;gap:8px;width:100%
+  }
+  .dashboard-body .panel-table tbody td .table-actions button{
+    min-width:0;max-width:100%;padding:9px 11px;min-height:36px;
+    white-space:normal!important;word-break:normal!important;
+    overflow-wrap:break-word;text-align:center;line-height:1.25
+  }
+  .dashboard-body .panel-table tbody td .vacina-foto-mini{
+    width:88px;height:76px;object-fit:cover;border-radius:12px
+  }
+  .dashboard-body .panel-table tbody td[colspan]{
+    text-align:center;align-items:center;color:#60796a
+  }
+  .dashboard-body .panel-card h2,.dashboard-body .panel-card h3{
+    text-wrap:balance;word-break:normal!important;overflow-wrap:break-word
+  }
+  .dashboard-body .panel-heading h1{text-wrap:balance;word-break:normal!important}
+}
+@media(max-width:390px){
+  .dashboard-body .panel-table tbody tr{padding:11px!important}
+  .dashboard-body .panel-table tbody td{font-size:.8rem}
+}
+
+/* Mantém cartões decorativos e balões da página inicial dentro da foto no celular. */
+@media(max-width:650px){
+  .hero .hero-art{width:100%;max-width:100%;min-width:0;isolation:isolate}
+  .hero .floating-pill{box-sizing:border-box;max-width:69%;z-index:4}
+  .hero .pill-top{top:9%;right:6%;left:auto;padding:10px 12px;border-radius:14px;font-size:.78rem;transform:rotate(4deg)}
+  .hero .pill-bottom{left:9%;bottom:9%;right:auto;max-width:68%;padding:11px 13px;font-size:.78rem;line-height:1.4;transform:rotate(-3deg)}
+  .hero .pill-bottom span{font-size:1.06rem;margin-right:4px}
+  .hero .hero-photo{right:8%;width:78%}
+  .hero .hero-shape{right:5%;width:86%}
+  .mission-visual{min-width:0;max-width:100%}
+  .mission-sticker{right:9px;max-width:min(52%,165px);padding:13px 14px;transform:rotate(3deg);font-size:.85rem}
+}
+@media(max-width:380px){
+  .hero .pill-top{right:7%;font-size:.72rem;padding:8px 10px}
+  .hero .pill-bottom{left:10%;font-size:.72rem;padding:9px 11px}
+}
+
+
+/* Foto e identificação do animal na aba Vacinações. */
+.dashboard-body .vacina-animal-cell{
+  display:flex;align-items:center;gap:12px;min-width:0
+}
+.dashboard-body .vacina-animal-cell .vacina-foto-mini{
+  display:block;width:68px;height:68px;flex:0 0 68px;min-width:0;
+  object-fit:cover;border-radius:14px;border:1px solid #d9e7d7;
+  background:#e7f0e5
+}
+.dashboard-body .vacina-animal-cell .vacina-foto-mini[hidden]{display:none}
+.dashboard-body .vacina-animal-nome{
+  display:flex;flex-direction:column;gap:3px;min-width:0
+}
+.dashboard-body .vacina-animal-nome b{
+  line-height:1.25;font-size:.95rem;overflow-wrap:break-word
+}
+.dashboard-body .vacina-animal-nome .sub{font-size:.76rem;color:#607a6b}
+.dashboard-body .vacinacao-estados{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+@media(max-width:800px){
+  .dashboard-body .panel-table tbody td .vacina-animal-cell{
+    flex-direction:row!important;align-items:center;gap:10px
+  }
+  .dashboard-body .panel-table tbody td .vacina-animal-cell .vacina-foto-mini{
+    width:62px;height:62px;flex-basis:62px
+  }
+}
+
+
+/* Comunicação pós-aprovação — confirmação, mensagem e WhatsApp. */
+.dashboard-body .aprovacao-resumo{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:15px 0 18px
+}
+.dashboard-body .aprovacao-resumo>div{
+  min-width:0;border-radius:12px;border:1px solid #dbeada;
+  background:#f1f7ee;padding:11px 13px
+}
+.dashboard-body .aprovacao-resumo span{
+  display:block;color:#5e7a69;font-size:.71rem;
+  font-weight:750;margin-bottom:4px
+}
+.dashboard-body .aprovacao-resumo strong{
+  display:block;color:#183c31;font-size:.85rem;
+  line-height:1.4;overflow-wrap:anywhere
+}
+.dashboard-body #mensagem-aprovacao{
+  width:100%;min-height:225px;resize:vertical;
+  border:1px solid #dbe8d9;border-radius:13px;
+  padding:12px 14px;font-size:.85rem;
+  line-height:1.6;color:#214c3c;background:#fffdf9
+}
+.dashboard-body .aprovacao-acoes{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0
+}
+.dashboard-body .aprovacao-acoes .btn{
+  display:inline-flex;justify-content:center;
+  align-items:center;min-height:39px;text-decoration:none;
+  white-space:normal;text-align:center
+}
+@media(max-width:600px){
+  .dashboard-body .aprovacao-resumo{grid-template-columns:minmax(0,1fr)}
+  .dashboard-body .aprovacao-acoes{flex-direction:column;align-items:stretch}
+  .dashboard-body .aprovacao-acoes .btn{width:100%}
+}
+
+/* Etapas visuais da aprovação antes de abrir o WhatsApp. */
+.dashboard-body .aprovacao-etapas{
+ border:1px solid #d9e7d7;background:#f0f7ed;border-radius:14px;
+ padding:13px 16px;margin:13px 0 18px;color:#20523e
+}
+.dashboard-body .aprovacao-etapas strong{font-size:.85rem;display:block;line-height:1.4}
+.dashboard-body .aprovacao-etapas p{font-size:.82rem;line-height:1.6;margin:7px 0 0;color:#506d59}

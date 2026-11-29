@@ -82,6 +82,13 @@ class FluxoHomologacaoTest {
                         "uf","SC","capacidade",10))))
                 .andExpect(status().isCreated()).andReturn()).get("id").asLong();
 
+        // O voluntário precisa estar vinculado ao abrigo antes de gerenciar seus animais.
+        mvc.perform(post("/api/abrigos/{id}/voluntarios", abrigoId)
+                .header("Authorization", tokenAdmin)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(Map.of("usuarioId", voluntario.getId()))))
+                .andExpect(status().isOk());
+
         // RF04 - voluntário registra um animal. Catálogo público o encontra.
         long animalId = json(mvc.perform(post("/api/animais")
                 .header("Authorization", tokenVoluntario)
@@ -129,7 +136,11 @@ class FluxoHomologacaoTest {
                 .header("Authorization",tokenAdotante)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body(Map.of("animalId",animalId,
-                        "justificativa","Tenho ambiente seguro e condições de cuidar do animal."))))
+                        "justificativa","Tenho ambiente seguro e condições de cuidar do animal.",
+                        "telefoneContato","47999998888", "tipoMoradia","CASA",
+                        "disponibilidade","Tenho rotina para cuidados, alimentação e passeios.",
+                        "experienciaAnimais","Já tive animais de estimação.",
+                        "aceitaDocumentacao",true))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDENTE"))
                 .andReturn()).get("id").asLong();
@@ -137,14 +148,30 @@ class FluxoHomologacaoTest {
                 .header("Authorization",tokenVoluntario))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("EM_ANALISE"));
+        // Enquanto está em análise o animal permanece disponível no catálogo.
         mvc.perform(get("/api/animais/{id}",animalId))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DISPONIVEL"));
+        // Fluxo de avaliação: realizar contato, entrevista, conferir documentos
+        // e orientações antes de aprovar a solicitação.
+        mvc.perform(patch("/api/solicitacoes/{id}/triagem",pedidoId)
+                .header("Authorization",tokenVoluntario)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(Map.of(
+                        "contato",true,"documentos",true,"entrevista",true,
+                        "ambiente",true,"orientacoes",true,
+                        "observacoes","Visita e entrevista registradas pela equipe."))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.triagemDocumentos").value(true));
         mvc.perform(patch("/api/solicitacoes/{id}/aprovar",pedidoId)
                 .header("Authorization",tokenVoluntario)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body(Map.of("parecer","Aprovado após análise da equipe."))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("APROVADA"));
+        // Após aprovação, o animal fica reservado, não disponível publicamente.
+        mvc.perform(get("/api/animais/{id}",animalId))
+                .andExpect(status().isNotFound());
 
         // RF10 - formalização exige termo e gera animal ADOTADO.
         long adocaoId = json(mvc.perform(post("/api/adocoes")

@@ -58,3 +58,9 @@ button .ui-arrow,a .ui-arrow{margin-left:.25em}
 /* Aviso de natureza academica, exibido imediatamente na abertura do site. */
 .announcement.announcement-academic{background:#f6e9bd;color:#30291d;text-align:center;border-bottom:1px solid #e6d8a3;padding:8px 14px;font-size:.75rem;font-weight:600;line-height:1.45;letter-spacing:.005em}
 @media(max-width:650px){.announcement.announcement-academic{font-size:.67rem;padding:9px 12px}}
+
+/* Ícones vetoriais em controles e ornamentos (sem emoji dependente do aparelho). */
+.menu-toggle .icon{width:21px;height:21px;display:block}
+.eyebrow-paw .icon,.star .icon,.decor .icon,.impact-tag .icon{width:1em;height:1em;display:inline-block;vertical-align:-.13em}
+.floating-pill .icon,.pet-badge .icon{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex-shrink:0}
+.pet-badge{display:inline-flex;align-items:center;gap:4px}

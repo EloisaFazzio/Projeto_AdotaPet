@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/painel.css"><link rel="stylesheet" href="/etapa1.css"><link rel="stylesheet" href="/ajustes.css">
-  <script src="/painel.js" defer></script>
-  <link rel="stylesheet" href="/ajustes-ongs-vacinas.css">
-<script src="/painel-final.js?v=16" defer></script>
+  <link rel="stylesheet" href="/adocao-aprimorada.css?v=20261129-approval-steps">
+  <link rel="stylesheet" href="/painel.css"><link rel="stylesheet" href="/etapa1.css"><link rel="stylesheet" href="/ajustes.css?v=20261129-painel-refinado">
+  <script src="/painel.js?v=20261129-selects-compactos" defer></script>
+  <link rel="stylesheet" href="/ajustes-ongs-vacinas.css?v=20261129-sticky-compacto-sem-vazio">
+<script src="/painel-final.js?v=20261129-ong" defer></script>
   <link rel="stylesheet" href="/fotos-pets-final.css?v=20261115b">
-  <script src="/fotos-pets-final.js?v=20261115b" defer></script>
-  <script src="/painel-final.js?v=20261115b" defer></script>
+  <script src="/fotos-pets-final.js?v=20261129-adocao" defer></script>
+  <script src="/painel-final.js?v=20261129-ong" defer></script>
 </head>
 <body class="dashboard-body">
 <svg id="adotapet-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -44,19 +45,25 @@
   </header>
   <div class="container panel-shell">
     <aside class="panel-sidebar">
-      <div class="panel-sidebar-heading"><small>PAINEL ADMINISTRATIVO</small><strong>Gestão AdotaPet</strong></div>
+      <div class="panel-sidebar-inner">
+      <div class="panel-sidebar-heading"><small><span>PAINEL</span><span>ADMINISTRATIVO</span></small><strong>Gestão AdotaPet</strong></div>
       <nav aria-label="Seções do painel" id="panel-nav">
-        <button type="button" data-view="resumo" class="active">⌂ <span>Visão geral</span></button>
+        <div class="panel-sidebar-menu">
+        <button type="button" data-view="resumo" class="active"><svg class="icon" aria-hidden="true" focusable="false"><use href="#home"></use></svg> <span>Visão geral</span></button>
         <button type="button" data-view="animais"><svg class="icon" aria-hidden="true"><use href="#paw"></use></svg> <span>Animais</span></button>
-        <button type="button" data-view="solicitacoes">♡ <span>Solicitações</span></button>
+        <button type="button" data-view="solicitacoes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#heart"></use></svg> <span>Solicitações</span></button>
         <button type="button" data-view="adocoes"><svg class="icon" aria-hidden="true"><use href="#home"></use></svg> <span>Adoções</span></button>
-        <button type="button" data-view="vacinas">✚ <span>Vacinas</span></button>
-        <button type="button" data-view="aplicacoes">◷ <span>Vacinações</span></button>
-        <button type="button" data-view="abrigos">⌂ <span>Abrigos</span></button>
-        <button type="button" data-view="usuarios" data-admin-only>♙ <span>Usuários</span></button>
-        <button type="button" data-view="relatorios" data-admin-only>▥ <span>Relatórios</span></button>
+        <button type="button" data-view="vacinas"><svg class="icon" aria-hidden="true" focusable="false"><use href="#vaccine"></use></svg> <span>Vacinas</span></button>
+        <button type="button" data-view="aplicacoes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#vaccine"></use></svg> <span>Vacinações</span></button>
+        <button type="button" data-view="abrigos"><svg class="icon" aria-hidden="true" focusable="false"><use href="#home"></use></svg> <span>Abrigos</span></button>
+        <button type="button" data-view="usuarios" data-admin-only><svg class="icon" aria-hidden="true" focusable="false"><use href="#users"></use></svg> <span>Usuários</span></button>
+        </div>
+        <div class="panel-sidebar-footer">
+        <button type="button" data-view="relatorios" data-admin-only><svg class="icon" aria-hidden="true" focusable="false"><use href="#chart"></use></svg> <span>Relatórios</span></button>
+        </div>
       </nav>
-      <div class="sidebar-tip"><span>✧</span><p>Transparência e cuidado em cada etapa da adoção.</p></div>
+      </div>
+      <div class="sidebar-tip"><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#paw"></use></svg></span><p>Transparência e cuidado em cada etapa da adoção.</p></div>
     </aside>
     <main class="panel-main" id="panel-main">
       <div class="panel-heading">

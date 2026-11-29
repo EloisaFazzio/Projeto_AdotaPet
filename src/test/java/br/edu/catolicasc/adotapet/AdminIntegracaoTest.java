@@ -48,12 +48,22 @@ class AdminIntegracaoTest {
     void adminCadastraVoluntarioSemExporHashEAdotanteNaoConsegue() throws Exception {
         Usuario admin = criarUsuario(Perfil.ADMIN);
         Usuario adotante = criarUsuario(Perfil.ADOTANTE);
+        // Voluntários agora devem ser vinculados a uma ONG no cadastro.
+        String abrigoResposta = mvc.perform(post("/api/abrigos")
+                .header("Authorization", token(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("nome", "ONG de Integração", "endereco", "Rua de Teste 10",
+                        "cidade", "Jaraguá do Sul", "uf", "SC", "capacidade", 20))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long abrigoId = mapper.readTree(abrigoResposta).get("id").asLong();
         Map<String, Object> novo = Map.of(
                 "nome", "Maria Voluntária",
                 "email", "maria-" + UUID.randomUUID() + "@exemplo.com",
                 "senha", "SenhaForte123!",
                 "perfil", "VOLUNTARIO",
-                "cidade", "Jaraguá do Sul");
+                "cidade", "Jaraguá do Sul",
+                "abrigoId", abrigoId);
         String corpo = json(novo);
         mvc.perform(post("/api/usuarios")
                 .header("Authorization", token(adotante))

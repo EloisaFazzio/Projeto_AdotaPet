@@ -44,6 +44,22 @@ class RegrasDominioTest {
     }
 
     @Test
+    void animalPermaneceDisponivelEnquantoSolicitacaoEstaEmAnalise() {
+        Animal animal = new Animal();
+        Usuario analista = new Usuario();
+        analista.setPerfil(Perfil.ADMIN);
+        SolicitacaoAdocao solicitacao = new SolicitacaoAdocao();
+        solicitacao.setAnimal(animal);
+        solicitacao.iniciarAnalise(analista);
+        assertEquals(StatusSolicitacao.EM_ANALISE, solicitacao.getStatus());
+        assertEquals(StatusAnimal.DISPONIVEL, animal.getStatus());
+
+        solicitacao.aprovar(analista, "Avaliação concluída e aprovada.");
+        assertEquals(StatusSolicitacao.APROVADA, solicitacao.getStatus());
+        assertEquals(StatusAnimal.EM_PROCESSO_ADOCAO, animal.getStatus());
+    }
+
+    @Test
     void apenasEquipeAtivaPodeAnalisar() {
         Usuario usuario = new Usuario();
         usuario.setPerfil(Perfil.ADMIN);

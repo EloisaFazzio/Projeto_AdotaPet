@@ -2,6 +2,11 @@ package br.edu.catolicasc.adotapet.api;
 
 import br.edu.catolicasc.adotapet.model.Animal;
 import br.edu.catolicasc.adotapet.repository.AnimalRepository;
+import br.edu.catolicasc.adotapet.repository.AbrigoRepository;
+import br.edu.catolicasc.adotapet.repository.UsuarioRepository;
+import br.edu.catolicasc.adotapet.model.Usuario;
+import br.edu.catolicasc.adotapet.model.enums.Perfil;
+import org.springframework.security.core.Authentication;
 import java.io.IOException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -18,14 +23,34 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/animais")
 public class AnimalImagemController {
     private final AnimalRepository animais;
-    public AnimalImagemController(AnimalRepository animais) {this.animais = animais;}
+    private final AbrigoRepository abrigos;
+    private final UsuarioRepository usuarios;
+    public AnimalImagemController(AnimalRepository animais, AbrigoRepository abrigos, UsuarioRepository usuarios) {
+        this.animais = animais; this.abrigos = abrigos; this.usuarios = usuarios;
+    }
+    private void conferirAcesso(Animal animal, Authentication autenticacao) {
+        if (autenticacao == null || !autenticacao.isAuthenticated())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso não autorizado.");
+        boolean voluntario = autenticacao.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_VOLUNTARIO"));
+        if (!voluntario) return;
+        Usuario usuario = usuarios.findByEmail(autenticacao.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
+        if (!usuario.isAtivo() || usuario.getPerfil() != Perfil.VOLUNTARIO
+                || abrigos.findByVoluntariosId(usuario.getId()).stream()
+                .noneMatch(a -> a.getId().equals(animal.getAbrigo().getId()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Animal de outra organização.");
+        }
+    }
 
     @PutMapping(value="/{id}/imagem", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','VOLUNTARIO')")
     @Transactional
-    public ResponseEntity<Void> anexar(@PathVariable Long id, @RequestParam("arquivo") MultipartFile arquivo)
+    public ResponseEntity<Void> anexar(@PathVariable Long id, @RequestParam("arquivo") MultipartFile arquivo,
+                                      Authentication autenticacao)
             throws IOException {
         Animal animal = buscar(id);
+        conferirAcesso(animal, autenticacao);
         if (arquivo.isEmpty() || arquivo.getSize() > 2 * 1024 * 1024) {
             throw new IllegalArgumentException("Escolha uma foto de até 2 MB.");
         }
@@ -54,8 +79,9 @@ public class AnimalImagemController {
     @DeleteMapping("/{id}/imagem")
     @PreAuthorize("hasAnyRole('ADMIN','VOLUNTARIO')")
     @Transactional
-    public ResponseEntity<Void> remover(@PathVariable Long id) {
+    public ResponseEntity<Void> remover(@PathVariable Long id, Authentication autenticacao) {
         Animal animal = buscar(id);
+        conferirAcesso(animal, autenticacao);
         animal.setImagemDados(null);
         animal.setImagemMime(null);
         animais.save(animal);

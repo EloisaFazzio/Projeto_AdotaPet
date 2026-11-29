@@ -1,6 +1,8 @@
 package br.edu.catolicasc.adotapet.api;
 
 import br.edu.catolicasc.adotapet.model.Usuario;
+import br.edu.catolicasc.adotapet.model.Abrigo;
+import br.edu.catolicasc.adotapet.repository.AbrigoRepository;
 import br.edu.catolicasc.adotapet.model.enums.Perfil;
 import br.edu.catolicasc.adotapet.repository.UsuarioRepository;
 import jakarta.validation.Valid;
@@ -25,17 +27,20 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioController {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder senhas;
+    private final AbrigoRepository abrigos;
 
-    public UsuarioController(UsuarioRepository usuarios, PasswordEncoder senhas) {
+    public UsuarioController(UsuarioRepository usuarios, PasswordEncoder senhas, AbrigoRepository abrigos) {
         this.usuarios = usuarios;
         this.senhas = senhas;
+        this.abrigos = abrigos;
     }
 
     public record UsuarioResumo(Long id, String nome, String email, String telefone,
-                                String cidade, Perfil perfil, boolean ativo) {
+                                String cidade, Perfil perfil, boolean ativo, Long abrigoId) {
         static UsuarioResumo of(Usuario u) {
             return new UsuarioResumo(u.getId(), u.getNome(), u.getEmail(),
-                    u.getTelefone(), u.getCidade(), u.getPerfil(), u.isAtivo());
+                    u.getTelefone(), u.getCidade(), u.getPerfil(), u.isAtivo(),
+                    u.getAbrigos().stream().findFirst().map(Abrigo::getId).orElse(null));
         }
     }
 
@@ -44,14 +49,14 @@ public class UsuarioController {
                               @NotBlank @Size(min = 8, max = 72) String senha,
                               @Size(max = 20) String telefone,
                               @Size(max = 80) String cidade,
-                              @NotNull Perfil perfil) {}
+                              @NotNull Perfil perfil, Long abrigoId) {}
 
     public record EditarUsuario(@NotBlank @Size(max = 120) String nome,
                                 @NotBlank @Email @Size(max = 160) String email,
                                 @Size(min = 8, max = 72) String novaSenha,
                                 @Size(max = 20) String telefone,
                                 @Size(max = 80) String cidade,
-                                @NotNull Perfil perfil) {}
+                                @NotNull Perfil perfil, Long abrigoId) {}
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -82,6 +87,8 @@ public class UsuarioController {
         usuario.setCidade(entrada.cidade());
         usuario.setPerfil(entrada.perfil());
         usuario.setAtivo(true);
+        usuarios.saveAndFlush(usuario);
+        vincularAbrigo(usuario, entrada.abrigoId());
         return UsuarioResumo.of(usuarios.saveAndFlush(usuario));
     }
 
@@ -106,6 +113,7 @@ public class UsuarioController {
         usuario.setTelefone(entrada.telefone());
         usuario.setCidade(entrada.cidade());
         usuario.setPerfil(entrada.perfil());
+        vincularAbrigo(usuario, entrada.abrigoId());
         if (entrada.novaSenha() != null && !entrada.novaSenha().isBlank()) {
             usuario.setSenhaHash(senhas.encode(entrada.novaSenha()));
         }
@@ -130,6 +138,19 @@ public class UsuarioController {
         Usuario usuario = buscar(id);
         usuario.setAtivo(true);
         return UsuarioResumo.of(usuario);
+    }
+
+    private void vincularAbrigo(Usuario usuario, Long abrigoId) {
+        if (usuario.getPerfil() != Perfil.VOLUNTARIO) {
+            if (abrigoId != null) throw new IllegalArgumentException("Somente voluntários podem ser vinculados a uma ONG.");
+            return;
+        }
+        if (abrigoId == null) throw new IllegalArgumentException("Selecione a ONG do voluntário.");
+        Abrigo escolhido = abrigos.findById(abrigoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "ONG não encontrada."));
+        // O formulário de usuários gerencia a ONG principal.
+        // Preserva outros vínculos existentes para não alterar associações criadas em Abrigos.
+        usuario.getAbrigos().add(escolhido);
     }
 
     private Usuario buscar(Long id) {

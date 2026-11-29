@@ -107,12 +107,13 @@ function idadeAnimal(dataNascimento) {
 
 function cartaoPet(p) {
   return '<article class="pet-card" data-abrigo="' + escapeHtml(p.abrigo || "") + '">' +
-    '<div class="pet-portrait"><span class="pet-badge">♡ Disponível</span><span class="pet-emoji" aria-hidden="true">' +
+    '<div class="pet-portrait"><span class="pet-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#heart"></use></svg> Disponível</span><span class="pet-emoji" aria-hidden="true">' +
     ("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#" + (animalIcon[p.especie] || "paw") + "\"></use></svg>") + '</span></div>' +
     '<div class="pet-content"><h3>' + escapeHtml(p.nome) + '</h3>' +
     '<div class="small-line">' + escapeHtml(idadeAnimal(p.dataNascimento)) + ' · ' + escapeHtml(capitalize(p.sexo)) + '</div>' +
-    '<div class="row"><span class="chip">' + escapeHtml(p.especie === "OUTRA" && p.raca ? p.raca : capitalize(p.especie)) +
-    '</span><span class="chip">' + escapeHtml(capitalize(p.porte)) + '</span></div>' +
+    '<div class="row"><span class="chip">' + escapeHtml(p.especie === "OUTRA" && p.raca ? p.raca : capitalize(p.especie) + (p.raca ? " · " + p.raca : "")) +
+    '</span><span class="chip">' + escapeHtml(capitalize(p.porte)) + '</span>' +
+    (p.castrado ? '<span class="chip">Castrado</span>' : '') + '</div>' +
     '<p class="desc">' + escapeHtml(p.descricao || "Conheça a história deste animal e converse com a equipe da ONG.") + '</p>' +
     '<div class="pet-footer"><span class="location">⌖ ' + escapeHtml(p.cidade || "Cidade não informada") +
     '</span><button class="btn btn-deep" type="button" data-adopt="' + p.id + '">Conhecer <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button></div></div></article>';
@@ -214,30 +215,51 @@ function modalAdocao(pet) {
     return;
   }
   if (sessao.usuario.perfil !== "ADOTANTE") {
-    avisar("Apenas contas do perfil adotante podem solicitar adoção.");
+    avisar("Somente adotantes podem enviar solicitações.");
     return;
   }
-  abrirModal(cabecalhoModal("Quero adotar " + pet.nome + " ♡",
-    "A equipe da ONG analisará sua justificativa antes da adoção ser formalizada.") +
-    '<div class="request-item"><h3>' + escapeHtml(pet.nome) + '</h3><p>' +
-    escapeHtml(capitalize(pet.especie)) + ' · ' + escapeHtml(capitalize(pet.porte)) + ' · ' +
-    escapeHtml(pet.cidade) + '</p></div>' +
-    '<form id="adoption-form"><div class="form-field"><label for="adoption-reason">Por que deseja adotar este animal?</label>' +
-    '<textarea id="adoption-reason" maxlength="1000" minlength="15" required placeholder="Conte sobre seu lar, rotina e como pretende cuidar dele."></textarea></div>' +
-    '<p class="dialog-msg">A solicitação fica registrada com o status PENDENTE. O envio não significa aprovação automática.</p>' +
-    '<button type="submit" class="btn btn-deep">Enviar solicitação <svg class="ui-arrow ui-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></button>' +
-    '<p class="form-response dialog-msg" role="alert" hidden></p></form>');
+  abrirModal(cabecalhoModal("Solicitar adoção de " + pet.nome,
+    "Conte um pouco sobre você para que a organização possa avaliar o melhor acolhimento para este animal.") +
+    '<form id="adoption-form" class="adoption-form">' +
+      '<div class="adoption-step"><span>01</span><strong>Contato e perfil</strong></div>' +
+      '<div class="form-grid">' +
+        '<div class="form-field"><label for="adoption-phone">Telefone ou WhatsApp *</label>' +
+          '<input id="adoption-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(47) 99999-9999" minlength="10" maxlength="24" required></div>' +
+        '<div class="form-field"><label for="adoption-home">Onde o animal irá morar? *</label>' +
+          '<select id="adoption-home" required><option value="">Selecione</option><option value="CASA">Casa</option><option value="APARTAMENTO">Apartamento</option><option value="OUTRO">Outro tipo de moradia</option></select></div></div>' +
+      '<div class="adoption-step"><span>02</span><strong>Sua motivação e rotina</strong></div>' +
+      '<div class="form-field"><label for="adoption-reason">Por que você deseja adotar ' + escapeHtml(pet.nome) + '? *</label>' +
+        '<textarea id="adoption-reason" maxlength="1000" minlength="15" required placeholder="Conte por que escolheu este animal e como pretende cuidar dele."></textarea></div>' +
+      '<div class="form-field"><label for="adoption-routine">Como será sua rotina de cuidados? *</label>' +
+        '<textarea id="adoption-routine" maxlength="600" minlength="10" required placeholder="Tempo disponível, espaço, alimentação, cuidados veterinários e passeios, quando aplicável."></textarea></div>' +
+      '<div class="form-field"><label for="adoption-experience">Experiência com animais (opcional)</label>' +
+        '<textarea id="adoption-experience" maxlength="600" placeholder="Conte se já cuidou de animais ou se será sua primeira adoção."></textarea></div>' +
+      '<div class="adoption-step"><span>03</span><strong>Documentação e próximos passos</strong></div>' +
+      '<div class="adoption-docs"><strong>Documentos para a etapa de avaliação</strong><p>A equipe poderá solicitar um documento de identificação e um comprovante de residência por um canal privado e seguro, além de conversar sobre os cuidados necessários. Não envie fotos de documentos neste formulário.</p></div>' +
+      '<label class="adoption-consent"><input type="checkbox" id="adoption-docs-consent" required><span>Estou disponível para apresentar os documentos solicitados diretamente à organização e autorizo o uso destas informações para analisar minha solicitação. *</span></label>' +
+      '<p class="dialog-msg">O envio inicia uma análise e não garante a aprovação. A equipe entrará em contato pelo número informado.</p>' +
+      '<button class="btn btn-deep" type="submit">Enviar solicitação</button>' +
+      '<p class="form-response dialog-msg" role="alert" hidden></p>' +
+    '</form>');
   $("adoption-form").addEventListener("submit", async event => {
     event.preventDefault();
-    const botao = event.target.querySelector("button[type=submit]");
+    const botao = event.target.querySelector('button[type="submit"]');
     botao.disabled = true;
     try {
-      await api("/api/solicitacoes",{
-        method:"POST",
-        body:JSON.stringify({animalId:pet.id,justificativa:$("adoption-reason").value.trim()})
+      await api("/api/solicitacoes", {
+        method: "POST",
+        body: JSON.stringify({
+          animalId:pet.id,
+          justificativa:$("adoption-reason").value.trim(),
+          telefoneContato:$("adoption-phone").value.trim(),
+          tipoMoradia:$("adoption-home").value,
+          disponibilidade:$("adoption-routine").value.trim(),
+          experienciaAnimais:$("adoption-experience").value.trim(),
+          aceitaDocumentacao:$("adoption-docs-consent").checked
+        })
       });
       fecharModal();
-      avisar("Sua solicitação foi registrada! Acompanhe em Meus pedidos.");
+      avisar("Solicitação enviada! A organização entrará em contato para as próximas etapas.");
     } catch (erro) { mensagemForm(erro.message); }
     finally { botao.disabled = false; }
   });
@@ -249,7 +271,45 @@ async function modalMeusPedidos() {
     '<div class="dialog-msg">Carregando...</div>');
   try {
     const pedidos = await api("/api/usuarios/me/solicitacoes");
-    $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos", "Acompanhe o andamento das suas solicitações.") +
+    // A falha da API de documentos não deve impedir a consulta dos pedidos.
+    let idUsuario=Number(sessao.usuario.id);
+    let docs=[];
+    let erroDocumentos="";
+    try {
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        const perfil=await api("/api/auth/me");
+        idUsuario=Number(perfil.id);
+      }
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        throw new Error("Não foi possível identificar sua conta.");
+      }
+      docs=await api("/api/documentos-usuarios/usuario/"+idUsuario);
+      if (!Array.isArray(docs)) throw new Error("Resposta inválida ao consultar documentos.");
+    } catch (erro) {
+      erroDocumentos=erro.message || "Não foi possível carregar seus documentos.";
+      docs=[];
+    }
+    const tiposDocumento=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
+    const pendentes=tiposDocumento.map(([tipo,nome])=>{
+      const ok=docs.some(d=>d.tipo===tipo);
+      return '<div class="doc-check-row"><span class="doc-status '+(ok?'doc-ok':'')+'">'+(ok?'✓':'○')+'</span>'+
+        '<span>'+escapeHtml(nome)+' — '+(ok?'Recebido':'Pendente')+'</span></div>';
+    }).join("");
+    const listaDocs=docs.map(d=>'<div class="doc-arquivo"><span>'+escapeHtml(d.nomeArquivo)+'</span>'+
+      '<button type="button" data-user-doc-download="'+Number(d.id)+'" class="text-button">Baixar</button>'+
+      '<button type="button" data-user-doc-delete="'+Number(d.id)+'" class="text-button">Excluir</button></div>').join("");
+    const docsHtml='<details class="request-item" open><summary><strong>Minha documentação de adoção</strong></summary>'+
+      '<p class="dialog-msg">Acompanhe os documentos solicitados e envie os arquivos necessários para a análise da sua adoção.</p>'+
+      (erroDocumentos?'<div class="dialog-msg" role="alert">Não foi possível consultar os documentos neste momento. Seus pedidos continuam disponíveis. <button type="button" class="btn btn-outline btn-small" id="retry-my-documents">Tentar novamente</button></div>':'')+
+      '<div class="doc-checklist">'+(erroDocumentos?'<p class="dialog-msg">Situação dos documentos temporariamente indisponível.</p>':pendentes)+'</div><div>'+listaDocs+'</div>'+
+      '<form id="adopter-doc-form" class="adoption-form"><div class="form-field"><label for="adopter-doc-tipo">Tipo de documento</label>'+
+      '<select id="adopter-doc-tipo"><option value="IDENTIFICACAO">Documento de identificação</option>'+
+      '<option value="RESIDENCIA">Comprovante de residência</option>'+
+      '<option value="FOTO_AMBIENTE">Foto do ambiente</option></select></div>'+
+      '<div class="form-field"><label for="adopter-doc-arquivo">Adicionar documento ou foto</label>'+
+      '<input type="file" id="adopter-doc-arquivo" accept=".pdf,.jpg,.jpeg,.png" required></div>'+
+      '<button type="submit" class="btn btn-deep btn-small">Enviar arquivo</button></form></details>';
+    $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos", "Acompanhe o andamento das suas solicitações.") + docsHtml +
       (pedidos.length ? pedidos.map(p =>
         '<article class="request-item"><h3>' + escapeHtml(p.animal) + '</h3><span class="status">' +
         escapeHtml(capitalize(p.status)) + '</span><p>Solicitado em: ' +
@@ -259,6 +319,43 @@ async function modalMeusPedidos() {
         (p.status === "PENDENTE" ? '<button type="button" class="btn btn-outline btn-small" data-cancel="' +
           p.id + '">Cancelar pedido</button>' : "") + '</article>').join("") :
         '<p class="dialog-msg">Você ainda não possui solicitações. Conheça os animais disponíveis!</p>');
+    $("retry-my-documents")?.addEventListener("click",()=>modalMeusPedidos());
+    $("adopter-doc-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        avisar("Faça login novamente para enviar seus documentos.");
+        return;
+      }
+      const arquivo=$("adopter-doc-arquivo").files[0];
+      if(!arquivo||arquivo.size>2*1024*1024){avisar("O arquivo deve ter até 2 MB.");return;}
+      const dados=new FormData();
+      dados.append("tipo",$("adopter-doc-tipo").value);
+      dados.append("arquivo",arquivo);
+      const botao=event.currentTarget.querySelector('button[type="submit"]');botao.disabled=true;
+      try{
+        const resposta=await fetch("/api/documentos-usuarios/usuario/"+idUsuario,{
+          method:"POST",headers:{"Authorization":"Bearer "+sessao.token},body:dados
+        });
+        if(!resposta.ok)throw Error("O arquivo não pôde ser enviado. Confira o formato PDF, JPG ou PNG.");
+        avisar("Arquivo recebido com segurança.");
+        await modalMeusPedidos();
+      }catch(erro){avisar(erro.message);}finally{botao.disabled=false;}
+    });
+    $("dialog-content").querySelectorAll("[data-user-doc-download]").forEach(botao=>botao.addEventListener("click",async()=>{
+      const id=Number(botao.dataset.userDocDownload);
+      const resp=await fetch("/api/documentos-usuarios/"+id+"/download",{headers:{"Authorization":"Bearer "+sessao.token}});
+      if(!resp.ok){avisar("Não foi possível baixar o documento.");return;}
+      const url=URL.createObjectURL(await resp.blob()),a=document.createElement("a");
+      a.href=url;a.download="documento-adotapet-"+id;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+    $("dialog-content").querySelectorAll("[data-user-doc-delete]").forEach(botao=>botao.addEventListener("click",async()=>{
+      if(!confirm("Excluir definitivamente este documento?"))return;
+      const resp=await fetch("/api/documentos-usuarios/"+Number(botao.dataset.userDocDelete),{
+        method:"DELETE",headers:{"Authorization":"Bearer "+sessao.token}
+      });
+      if(!resp.ok){avisar("Não foi possível excluir o arquivo.");return;}
+      await modalMeusPedidos();
+    }));
     $("dialog-content").querySelectorAll("[data-cancel]").forEach(botao => botao.addEventListener("click", async () => {
       if (!confirm("Deseja cancelar este pedido pendente?")) return;
       try {
@@ -268,7 +365,17 @@ async function modalMeusPedidos() {
         await carregarCatalogo();
       } catch (erro) { avisar(erro.message); }
     }));
-  } catch (erro) { mensagemForm(erro.message); }
+  } catch (erro) {
+    // Não deixar o modal eternamente em "Carregando..." quando a API falhar.
+    if ($("app-dialog").open) {
+      $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos",
+        "Acompanhe o andamento das suas solicitações.") +
+        '<div class="dialog-msg" role="alert"><strong>Não foi possível carregar seus pedidos.</strong>'+
+        '<p>Verifique sua conexão ou tente novamente. Nenhum pedido foi alterado.</p>'+
+        '<button type="button" class="btn btn-outline btn-small" id="retry-my-requests">Tentar novamente</button></div>';
+      $("retry-my-requests")?.addEventListener("click",()=>modalMeusPedidos());
+    } else { avisar(erro.message || "Não foi possível carregar seus pedidos."); }
+  }
 }
 
 function selectAbrigos() {
@@ -387,17 +494,27 @@ $("btn-clear").addEventListener("click", () => {
   paginaAtual = 0;
   carregarCatalogo();
 });
+// A paginação deve apresentar imediatamente o começo dos novos cartões,
+// sem manter a posição da página perto dos botões no rodapé.
+async function navegarPagina(numero) {
+  if (!Number.isInteger(numero) || numero < 0 || numero >= totalPaginas || numero === paginaAtual) return;
+  paginaAtual = numero;
+  await carregarCatalogo();
+  // Após o novo conteúdo ser desenhado, posicionar o início da galeria sob o cabeçalho.
+  requestAnimationFrame(() => {
+    const galeria = $("pet-grid");
+    if (galeria && galeria.children.length) {
+      const topo = galeria.getBoundingClientRect().top + window.scrollY - 105;
+      window.scrollTo({top: Math.max(0, topo), behavior:"smooth"});
+    }
+  });
+}
 $("page-label").addEventListener("click", event => {
-  const botao=event.target.closest("button[data-pagina]");
-  if(!botao)return;
-  const proxima=Number(botao.dataset.pagina);
-  if(Number.isInteger(proxima) && proxima>=0 && proxima<totalPaginas && proxima!==paginaAtual){
-    paginaAtual=proxima;
-    carregarCatalogo();
-  }
+  const botao = event.target.closest("button[data-pagina]");
+  if (botao) navegarPagina(Number(botao.dataset.pagina));
 });
-$("prev-page").addEventListener("click", () => {if (paginaAtual > 0) {paginaAtual--;carregarCatalogo();}});
-$("next-page").addEventListener("click", () => {if (paginaAtual < totalPaginas - 1) {paginaAtual++;carregarCatalogo();}});
+$("prev-page").addEventListener("click", () => navegarPagina(paginaAtual - 1));
+$("next-page").addEventListener("click", () => navegarPagina(paginaAtual + 1));
 $("btn-account").addEventListener("click", () => modalAutenticacao("login"));
 $("btn-requests").addEventListener("click", modalMeusPedidos);
 $("btn-staff").addEventListener("click", () => { window.location.href = "/painel.html"; });
@@ -411,13 +528,13 @@ $("app-dialog").addEventListener("click", event => { if (event.target === $("app
 $("menu-toggle").addEventListener("click", () => {
   const aberto = $("main-menu").classList.toggle("open");
   $("menu-toggle").setAttribute("aria-expanded", String(aberto));
-  $("menu-toggle").textContent = aberto ? "×" : "☰";
+  $("menu-toggle").innerHTML = aberto ? '<svg class="icon" aria-hidden="true" focusable="false"><use href="#close"></use></svg>' : '<svg class="icon" aria-hidden="true" focusable="false"><use href="#menu"></use></svg>';
 });
 $("main-menu").addEventListener("click", event => {
   if (event.target.closest("a")) {
     $("main-menu").classList.remove("open");
     $("menu-toggle").setAttribute("aria-expanded","false");
-    $("menu-toggle").textContent = "☰";
+    $("menu-toggle").innerHTML = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#menu"></use></svg>';
   }
 });
 $("year").textContent = new Date().getFullYear();
