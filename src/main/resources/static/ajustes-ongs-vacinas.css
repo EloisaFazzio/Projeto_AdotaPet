@@ -90,7 +90,7 @@
 }
 
 
-/* Menu mobile fixo: ocupa a altura visível e mantém Relatórios no rodapé do menu. */
+/* Mobile: faixa verde acompanha TODO o conteúdo; ícones permanecem visíveis. */
 @media (max-width: 800px) {
   .dashboard-body .panel-shell {
     display: grid !important;
@@ -99,37 +99,43 @@
     align-items: stretch !important;
     min-width: 0 !important;
     padding-bottom: 18px !important;
-    isolation: isolate;
+    isolation: auto !important;
   }
   .dashboard-body .panel-sidebar {
-    /* Sticky conserva o espaço da coluna. Fixed retirava a lateral do grid,
-       colocando o conteúdo principal na coluna de apenas 84px. */
-    position: sticky !important;
-    top: 92px !important;
+    position: relative !important;
+    top: auto !important;
     bottom: auto !important;
-    left: auto !important;
-    right: auto !important;
-    align-self: start !important;
+    align-self: stretch !important;
     width: 84px !important;
     max-width: 84px !important;
     min-width: 0 !important;
-    height: calc(100dvh - 102px) !important;
-    min-height: 0 !important;
-    max-height: calc(100dvh - 102px) !important;
-    z-index: 2 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    padding: 12px 5px 9px !important;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    padding: 10px 4px 12px !important;
     margin: 0 !important;
+    overflow: visible !important;
     box-sizing: border-box !important;
     border-radius: 18px !important;
     background: #062f29 !important;
-    overflow: hidden !important;
+    z-index: auto !important;
+  }
+  .dashboard-body .panel-sidebar-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    position: sticky !important;
+    top: 93px !important;
+    height: calc(100dvh - 107px) !important;
+    max-height: calc(100dvh - 107px) !important;
+    min-height: 0 !important;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
   }
   .dashboard-body .panel-sidebar-heading {
-    flex: 0 0 auto;
-    padding: 2px 0 10px !important;
+    flex: 0 0 auto !important;
     text-align: center !important;
+    padding: 3px 0 9px !important;
     border-bottom: 1px solid rgba(218,238,219,.25);
   }
   .dashboard-body .panel-sidebar-heading small {
@@ -138,38 +144,37 @@
     align-items: center !important;
     gap: 2px;
     font-size: 7px !important;
-    letter-spacing: -.02em !important;
     line-height: 1.2 !important;
+    letter-spacing: -.02em !important;
+    white-space: normal !important;
     overflow-wrap: normal !important;
     word-break: normal !important;
     hyphens: none !important;
   }
   .dashboard-body .panel-sidebar-heading small span {
     white-space: nowrap !important;
-    font-size: inherit;
+    font-size: inherit !important;
   }
   .dashboard-body .panel-sidebar-heading strong {
     display: block;
-    margin-top: 7px !important;
     font-size: 10px !important;
     line-height: 1.22 !important;
-    text-align: center;
+    margin-top: 7px !important;
   }
   .dashboard-body .panel-sidebar nav {
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
-    width: 100% !important;
     gap: 5px !important;
-    padding: 12px 0 0 !important;
+    padding: 10px 0 0 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .dashboard-body .panel-sidebar nav::-webkit-scrollbar { display: none; }
+  .dashboard-body .panel-sidebar nav::-webkit-scrollbar { display:none; }
   .dashboard-body .panel-sidebar nav button {
     flex: 0 0 auto !important;
     width: 100% !important;
@@ -178,23 +183,23 @@
     gap: 4px !important;
     border-radius: 11px !important;
     font-size: .59rem !important;
-    line-height: 1.15 !important;
     white-space: normal !important;
+    line-height: 1.15 !important;
   }
   .dashboard-body .panel-sidebar nav button[data-view="relatorios"]:not([hidden]) {
     position: sticky !important;
     bottom: 0 !important;
-    z-index: 2;
+    z-index: 2 !important;
+    flex-shrink: 0 !important;
     margin-top: auto !important;
-    margin-bottom: 0 !important;
-    box-shadow: 0 -7px 11px #062f29;
-    background: #10473b;
+    background: #10473b !important;
+    box-shadow: 0 -6px 10px #062f29;
   }
   .dashboard-body .panel-sidebar nav button[data-view="relatorios"].active {
     background: #2b6553 !important;
   }
-  .dashboard-body .panel-sidebar nav button[hidden] { display: none !important; }
-  .dashboard-body .sidebar-tip { display: none !important; }
+  .dashboard-body .panel-sidebar nav button[hidden] { display:none !important; }
+  .dashboard-body .sidebar-tip {display:none !important;}
   .dashboard-body .panel-main {
     min-width: 0 !important;
     width: 100% !important;
