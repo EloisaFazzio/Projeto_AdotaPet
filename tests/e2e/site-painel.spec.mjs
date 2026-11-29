@@ -102,7 +102,9 @@ test('adotante solicita e ONG formaliza adoção pelo navegador', async ({ page 
 
   // Volta à home; encerra sessão do ADMIN.
   await page.goto('/');
-  await expect(page.locator('#pet-grid')).toContainText(animal);
+  // O catálogo é paginado e pode exibir outros animais primeiro.
+  // A verificação pública do novo cadastro acontece após aplicar os filtros.
+  await expect(page.locator('#filter-form')).toBeVisible();
   await page.locator('#btn-logout').click();
   await expect(page.locator('#btn-account')).toBeVisible();
 
@@ -128,7 +130,11 @@ test('adotante solicita e ONG formaliza adoção pelo navegador', async ({ page 
   await expect(card).toBeVisible();
   await card.locator('[data-adopt]').click();
   await expect(page.locator('#adoption-form')).toBeVisible();
+  await page.locator('#adoption-phone').fill('47999998888');
+  await page.locator('#adoption-home').selectOption('CASA');
   await page.locator('#adoption-reason').fill('Tenho condições de oferecer um lar seguro e cuidado veterinário.');
+  await page.locator('#adoption-routine').fill('Tenho tempo diário para alimentar, acompanhar consultas e passear.');
+  await page.locator('#adoption-docs-consent').check();
   await page.locator('#adoption-form button[type="submit"]').click();
   await expect(page.locator('#app-dialog')).toBeHidden();
 
@@ -147,14 +153,24 @@ test('adotante solicita e ONG formaliza adoção pelo navegador', async ({ page 
   await expect(page.locator('#btn-staff')).toBeVisible();
   await page.locator('#btn-staff').click();
   await page.locator('#panel-nav [data-view="solicitacoes"]').click();
-  const linhaPedido = page.locator('#panel-content tr').filter({ hasText: animal });
+  const linhaPedido = page.locator('#panel-content .pedido-card').filter({ hasText: animal });
   await expect(linhaPedido).toBeVisible();
   page.once('dialog', dialog => dialog.accept());
   await linhaPedido.locator('[data-action="analisar"]').click();
+  await expect(linhaPedido.locator('[data-action="triagem"]')).toBeVisible();
+  await linhaPedido.locator('[data-action="triagem"]').click();
+  for (const campo of ['contato', 'documentos', 'entrevista', 'ambiente', 'orientacoes']) {
+    await page.locator('#operation-form [name="' + campo + '"]').check();
+  }
+  await page.locator('#operation-form button[type="submit"]').click();
+  await expect(page.locator('#form-dialog')).toBeHidden();
   await expect(linhaPedido.locator('[data-action="aprovar"]')).toBeVisible();
   await linhaPedido.locator('[data-action="aprovar"]').click();
   await page.locator('#f-parecer').fill('Aprovado após verificação de condições e responsabilidades.');
+  await page.locator('#operation-form [name="confirmacao"]').check();
   await page.locator('#operation-form button[type="submit"]').click();
+  await expect(page.locator('#form-title')).toContainText('Solicitação aprovada');
+  await page.locator('#fechar-aprovacao').click();
   await expect(page.locator('#form-dialog')).toBeHidden();
   await expect(linhaPedido.locator('[data-action="formalizar"]')).toBeVisible();
   await linhaPedido.locator('[data-action="formalizar"]').click();
