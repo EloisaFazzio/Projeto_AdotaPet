@@ -175,3 +175,27 @@
     justify-content:center !important;
   }
 }
+
+/* Relatórios é um botão real da lista principal, sempre após Usuários.
+   Nenhuma segunda coluna ou rodapé flutuante interfere na navegação. */
+.dashboard-body #panel-nav .panel-sidebar-menu > .panel-report-link {
+  order:99 !important;
+  position:static !important;
+  inset:auto !important;
+  transform:none !important;
+  flex:0 0 auto !important;
+  margin-top:7px !important;
+  border-top:1px solid rgba(218,238,219,.25) !important;
+  border-radius:10px !important;
+}
+@media (max-width:800px){
+  .dashboard-body #panel-nav .panel-sidebar-menu {
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    scrollbar-width:thin !important;
+    scrollbar-color:#588a70 transparent;
+  }
+  .dashboard-body #panel-nav .panel-sidebar-menu > .panel-report-link {
+    margin-bottom:2px !important;
+  }
+}
