@@ -82,6 +82,13 @@ class FluxoHomologacaoTest {
                         "uf","SC","capacidade",10))))
                 .andExpect(status().isCreated()).andReturn()).get("id").asLong();
 
+        // O voluntário precisa estar vinculado ao abrigo antes de gerenciar seus animais.
+        mvc.perform(post("/api/abrigos/{id}/voluntarios", abrigoId)
+                .header("Authorization", tokenAdmin)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(Map.of("usuarioId", voluntario.getId()))))
+                .andExpect(status().isOk());
+
         // RF04 - voluntário registra um animal. Catálogo público o encontra.
         long animalId = json(mvc.perform(post("/api/animais")
                 .header("Authorization", tokenVoluntario)
