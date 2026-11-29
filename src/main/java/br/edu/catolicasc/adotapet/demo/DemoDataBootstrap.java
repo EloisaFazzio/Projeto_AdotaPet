@@ -26,8 +26,9 @@ public class DemoDataBootstrap {
             AdocaoRepository adocoes, VisitaAcompanhamentoRepository visitas,
             PasswordEncoder encoder, TransactionTemplate tx) {
         return args -> tx.executeWithoutResult(status -> {
-            // Não modifica registros reais. Uma segunda execução é idempotente.
-            if (abrigos.findAll().stream().anyMatch(a -> a.getNome().startsWith("DEMO — ") || a.getNome().equals("Lar Amigo Jaraguá"))) return;
+            // Apenas um banco novo e vazio recebe o cenário fictício.
+            // Não misturar demonstração com cadastros locais já existentes.
+            if (abrigos.count() > 0 || animais.count() > 0 || pedidos.count() > 0) return;
             String[][] locais = {
                 {"DEMO — Lar Amigo Jaraguá", "Jaraguá do Sul"},
                 {"DEMO — Patas de Schroeder", "Schroeder"},
