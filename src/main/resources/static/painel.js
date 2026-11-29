@@ -222,7 +222,7 @@ async function formAnimal(id) {
 async function solicitacoes() {
   const pedidos=await api(f("solicitacoes"));
   $("panel-content").innerHTML=sec("Solicitações de adoção",
-    '<p class="panel-muted">A aprovação exige parecer; solicitações concorrentes ativas são rejeitadas automaticamente pelo backend.</p>')+
+    '<p class="panel-muted">Avalie cada pedido com atenção e acompanhe as próximas etapas da adoção.</p>')+
     table(["Animal / adotante","Status","Justificativa / parecer","Ações"],
       pedidos.map(p=>row([
         "<b>"+esc(p.animal)+"</b><span class='sub'>"+esc(p.adotante)+"</span>",
