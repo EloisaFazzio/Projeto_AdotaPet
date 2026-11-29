@@ -18,220 +18,73 @@
 @media(max-width:650px){.panel-gato-destaque{grid-template-columns:1fr}.panel-gato-destaque img{height:190px}.panel-gato-destaque .panel-gato-texto{padding:0 20px 18px}#rede-ongs .ong-card-com-foto .ong-imagem{height:170px}}
 
 
-/* Adoções: formulário de datas e botões contidos no cartão em telas pequenas. */
-@media (max-width: 800px) {
-  .dashboard-body #panel-content,
-  .dashboard-body #panel-content > .panel-card,
-  .dashboard-body #adoption-results {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .dashboard-body #adoption-period {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    align-items: stretch;
-  }
-  .dashboard-body #adoption-period .panel-field {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .dashboard-body #adoption-period .panel-field label {
-    display: block;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .dashboard-body #adoption-period .panel-field input[type="date"] {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    font-size: 16px;
-    padding: 10px 12px;
-    -webkit-appearance: auto;
-    appearance: auto;
-  }
-  .dashboard-body #adoption-period .btn {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 42px;
-    box-sizing: border-box;
-    white-space: normal;
-    text-align: center;
-    justify-content: center;
-    padding: 10px 12px;
-  }
-}
 
-
-/* Correção mobile: formulários de datas de Adoções e Relatórios.
-   O controle de data nativo do iOS não pode ampliar a largura do card. */
-@media (max-width: 800px) {
-  .dashboard-body #panel-content,
-  .dashboard-body .panel-main,
-  .dashboard-body .panel-card {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+/* Formulários compactos de datas, feitos para a área estreita do iPhone. */
+.dashboard-body .data-filtro-responsiva{min-width:0;max-width:100%;box-sizing:border-box}
+.dashboard-body .data-seletores{display:none}
+@media(max-width:800px){
+  html,body.dashboard-body{max-width:100%;overflow-x:hidden}
+  .dashboard-body .panel-shell{
+    width:calc(100% - 16px)!important;
+    max-width:560px!important;
+    margin-inline:auto!important;
+    grid-template-columns:72px minmax(0,1fr)!important;
+    column-gap:9px!important;
+    min-width:0!important;
   }
-
-  .dashboard-body #adoption-period,
-  .dashboard-body #period-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    gap: 12px;
-    align-items: stretch;
-    box-sizing: border-box;
+  .dashboard-body .panel-sidebar{
+    width:72px!important;max-width:72px!important;
+    min-width:0!important;padding-inline:4px!important
   }
-
-  .dashboard-body #adoption-period > .panel-field,
-  .dashboard-body #period-form > .panel-field {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+  .dashboard-body .panel-main,.dashboard-body #panel-content,
+  .dashboard-body .panel-card{
+    min-width:0!important;width:100%;max-width:100%!important;
+    box-sizing:border-box
   }
-
-  .dashboard-body #adoption-period .panel-field label,
-  .dashboard-body #period-form .panel-field label {
-    display: block;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: break-word;
+  .dashboard-body #panel-content>.panel-card{
+    padding:14px 11px!important;
+    overflow:visible;
   }
-
-  .dashboard-body #adoption-period input[type="date"],
-  .dashboard-body #period-form input[type="date"] {
-    display: block;
-    width: 100%;
-    min-width: 0 !important;
-    max-width: 100%;
-    height: auto;
-    min-height: 44px;
-    padding: 9px 10px;
-    box-sizing: border-box;
-    font-size: 16px;
-    text-align: left;
-    -webkit-appearance: auto;
-    appearance: auto;
+  .dashboard-body #adoption-period,.dashboard-body #period-form{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    min-width:0!important;width:100%!important;max-width:100%!important;
+    gap:13px!important;box-sizing:border-box
   }
-
-  .dashboard-body #adoption-period .btn,
-  .dashboard-body #period-form .btn {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    white-space: normal;
+  .dashboard-body #adoption-period>.panel-field,
+  .dashboard-body #period-form>.panel-field{
+    min-width:0!important;width:100%!important;max-width:100%!important;
+    box-sizing:border-box
   }
-
-  .dashboard-body #period-result,
-  .dashboard-body #adoption-results,
-  .dashboard-body #period-result .metric {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+  .dashboard-body #adoption-period .data-nativa,
+  .dashboard-body #period-form .data-nativa{display:none!important}
+  .dashboard-body .data-seletores{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;min-width:0;width:100%;max-width:100%;
+    box-sizing:border-box
   }
-}
-
-
-/* iPhone/Safari: os controles date têm largura intrínseca maior que a coluna.
-   Compactar o próprio conteúdo do controle e ampliar a área útil. */
-@media (max-width: 720px) {
-  .dashboard-body .panel-shell {
-    grid-template-columns: 72px minmax(0, 1fr) !important;
-    column-gap: 8px !important;
+  .dashboard-body .data-seletores label{
+    display:flex!important;flex-direction:column;gap:4px;min-width:0!important;
+    font-size:.68rem!important;color:#5c7768;font-weight:700;
+    letter-spacing:0;text-transform:none
   }
-  .dashboard-body .panel-sidebar {
-    width: 72px !important;
-    max-width: 72px !important;
-    padding-inline: 4px !important;
-  }
-  .dashboard-body .panel-sidebar nav button {
-    font-size: .58rem;
-    padding-inline: 2px;
-  }
-  .dashboard-body .panel-main,
-  .dashboard-body #panel-content {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .dashboard-body #panel-content > .panel-card {
-    padding: 12px 9px !important;
-    min-width: 0 !important;
-    overflow: hidden;
-  }
-  .dashboard-body #adoption-period,
-  .dashboard-body #period-form {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow: hidden;
-  }
-  .dashboard-body #adoption-period .panel-field,
-  .dashboard-body #period-form .panel-field {
-    min-width: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: hidden;
-  }
-  .dashboard-body #adoption-period input[type="date"],
-  .dashboard-body #period-form input[type="date"] {
-    display: block;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    font-size: 13px !important;
-    padding: 9px 6px !important;
-    text-align: left !important;
-    letter-spacing: -.02em;
-  }
-  .dashboard-body #adoption-period input[type="date"]::-webkit-datetime-edit,
-  .dashboard-body #period-form input[type="date"]::-webkit-datetime-edit {
-    font-size: 13px !important;
-    padding: 0 !important;
-    min-width: 0 !important;
-    letter-spacing: -.03em;
-  }
-  .dashboard-body #adoption-period input[type="date"]::-webkit-calendar-picker-indicator,
-  .dashboard-body #period-form input[type="date"]::-webkit-calendar-picker-indicator {
-    width: 13px;
-    height: 13px;
-    padding: 0;
-    margin: 0 0 0 2px;
-    flex-shrink: 0;
+  .dashboard-body .data-seletores select{
+    display:block;width:100%!important;max-width:100%;min-width:0!important;
+    height:43px;min-height:43px;
+    padding:7px 3px!important;
+    font-size:14px!important;line-height:1.2;
+    color:#173d32;background:#fff;border:1px solid #b9d1be;
+    border-radius:10px;box-sizing:border-box;text-align:center;
+    -webkit-appearance:menulist;appearance:menulist
   }
   .dashboard-body #adoption-period .btn,
-  .dashboard-body #period-form .btn {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
+  .dashboard-body #period-form .btn{
+    display:flex;width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box;padding:10px 12px!important;justify-content:center;
+    text-align:center;min-height:44px;white-space:normal
+  }
+  .dashboard-body #adoption-results,.dashboard-body #period-result{
+    min-width:0!important;max-width:100%!important;width:100%;
+    box-sizing:border-box
   }
 }
