@@ -43,11 +43,11 @@ O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A e
 | Perfil | E-mail de acesso | Senha informada | O que avaliar |
 | --- | --- | --- | --- |
 | **Administrador (ADMIN)** | `administrador@gmail.com` | `973636363636` | Usuários, ONGs/abrigos, animais, vacinas, solicitações, adoções e relatórios. |
-| **Voluntário (VOLUNTARIO)** | `zedapinga@gmail.com` | `123456` | Animais da rede, dados da ONG vinculada, solicitações e checklist, vacinação e acompanhamento, conforme permissões. |
+| **Voluntário (VOLUNTARIO)** | `zedapinga@gmail.com` | `12345678` | Animais da rede, dados da ONG vinculada, solicitações e checklist, vacinação e acompanhamento, conforme permissões. |
 
 - **Site:** https://adotapet-site.onrender.com/
 - **Painel:** https://adotapet-site.onrender.com/painel.html
-- **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha do voluntário tem apenas seis caracteres e **não atende ao mínimo atual de oito caracteres para novos cadastros**; se a conta tiver de ser recriada, será necessário definir outra senha e atualizar esta tabela.
+- **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha demonstrativa do voluntário atende ao mínimo atual de oito caracteres para novos cadastros.
 - **Para executar no computador do professor:** o ZIP não inclui o banco de dados online nem contas já existentes. A conta ADMIN local é criada com os valores do `.env`; o voluntário deve ser cadastrado e vinculado a uma ONG pelo administrador, com uma senha compatível com as validações do sistema.
 - **Segurança:** estas credenciais estão publicadas por escolha da equipe para demonstração. Qualquer pessoa que leia o README poderá tentar utilizá-las. Não reutilize essas senhas em outras contas e altere-as após a avaliação.
 
