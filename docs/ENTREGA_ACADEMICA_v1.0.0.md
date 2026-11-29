@@ -5,7 +5,9 @@
 ## Links oficiais
 
 - [Código-fonte completo (main)](https://github.com/EloisaFazzio/Projeto_AdotaPet)
-- [Demonstração pública do repositório — GitHub Pages](https://eloisafazzio.github.io/Projeto_AdotaPet/)
+- [Site público AdotaPet — Render](https://adotapet-site.onrender.com/) (frontend atualizado)
+- [Painel de avaliação online](https://adotapet-site.onrender.com/painel.html)
+- [GitHub Pages antigo](https://eloisafazzio.github.io/Projeto_AdotaPet/) (redirecionamento histórico)
 - [Guia de execução local](HOMOLOGACAO_LOCAL.md)
 - [Auditoria de arquivos e limpeza](AUDITORIA_FINAL.md)
 - [Pull Request de integração #20](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/20)
