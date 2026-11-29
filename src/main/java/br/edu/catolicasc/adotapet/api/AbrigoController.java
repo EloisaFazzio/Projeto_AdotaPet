@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -65,7 +66,16 @@ public class AbrigoController {
 
     @GetMapping
     @Transactional(readOnly = true)
-    public List<AbrigoResumo> listar() {
+    public List<AbrigoResumo> listar(@RequestParam(defaultValue = "false") boolean minhas,
+                                     Authentication autenticacao) {
+        if (minhas && autenticacao != null && autenticacao.isAuthenticated()
+                && autenticacao.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_VOLUNTARIO"))) {
+            Usuario voluntario = usuarios.findByEmail(autenticacao.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
+            if (!voluntario.isAtivo() || voluntario.getPerfil() != Perfil.VOLUNTARIO)
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            return abrigos.findByVoluntariosId(voluntario.getId()).stream().map(AbrigoResumo::of).toList();
+        }
         return abrigos.findAll().stream().map(AbrigoResumo::of).toList();
     }
 
