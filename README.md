@@ -190,7 +190,7 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
 
 ## 📚 Documentação
 
-**Para avaliação:** acesse [o AdotaPet online no Render](https://adotapet-academico-qqeq.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [guia de hospedagem](docs/HOSPEDAGEM_RENDER_NEON.md). O ambiente online executa Spring Boot e PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
+**Para avaliação:** acesse [o AdotaPet online no Render](https://adotapet-academico-qqeq.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O ambiente online executa Spring Boot e PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
 
 
 A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
