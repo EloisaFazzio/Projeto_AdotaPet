@@ -159,3 +159,89 @@
  .dashboard-body .pedido-whatsapp{font-size:.75rem}
  .dashboard-body .badge-vacinacao{margin-left:0}
 }
+
+
+/* Padrão mobile único para tabelas das abas do painel: cartões de leitura natural. */
+@media (max-width:800px){
+  .dashboard-body .panel-main,
+  .dashboard-body #panel-content,
+  .dashboard-body .panel-card,
+  .dashboard-body .panel-table-wrap{min-width:0;max-width:100%}
+  .dashboard-body .panel-table-wrap{overflow:visible!important;width:100%}
+  .dashboard-body .panel-table{
+    display:block!important;width:100%!important;min-width:0!important;
+    border:0!important;table-layout:auto!important
+  }
+  .dashboard-body .panel-table thead{display:none!important}
+  .dashboard-body .panel-table tbody{
+    display:grid!important;grid-template-columns:minmax(0,1fr);
+    gap:12px;width:100%;min-width:0
+  }
+  .dashboard-body .panel-table tbody tr{
+    display:block!important;width:100%;min-width:0;
+    padding:13px!important;margin:0!important;
+    background:#fff;border:1px solid #deebda;border-radius:15px;
+    box-shadow:0 7px 22px rgba(13,62,43,.045);
+  }
+  .dashboard-body .panel-table tbody td{
+    display:flex!important;flex-direction:column;align-items:flex-start;
+    width:100%!important;min-width:0!important;max-width:100%;
+    padding:9px 0!important;border:0!important;
+    border-bottom:1px solid #edf1eb!important;
+    text-align:left;white-space:normal!important;
+    word-break:normal!important;overflow-wrap:break-word!important;
+    hyphens:none!important;font-size:.85rem;line-height:1.45
+  }
+  .dashboard-body .panel-table tbody td:last-child{border-bottom:0!important}
+  .dashboard-body .panel-table tbody td[data-label]:before{
+    content:attr(data-label);display:block;max-width:100%;
+    margin-bottom:4px;color:#5e7b68;
+    font-size:.65rem;font-weight:800;letter-spacing:.07em;
+    line-height:1.4;text-transform:uppercase;white-space:normal
+  }
+  .dashboard-body .panel-table tbody td b{
+    display:block;font-size:1rem;line-height:1.35;
+    font-weight:800;color:#123e30;overflow-wrap:break-word;
+  }
+  .dashboard-body .panel-table tbody td .sub{font-size:.8rem;line-height:1.5}
+  .dashboard-body .panel-table tbody td .table-actions{
+    display:flex;flex-wrap:wrap;justify-content:flex-start;
+    align-items:center;gap:8px;width:100%
+  }
+  .dashboard-body .panel-table tbody td .table-actions button{
+    min-width:0;max-width:100%;padding:9px 11px;min-height:36px;
+    white-space:normal!important;word-break:normal!important;
+    overflow-wrap:break-word;text-align:center;line-height:1.25
+  }
+  .dashboard-body .panel-table tbody td .vacina-foto-mini{
+    width:88px;height:76px;object-fit:cover;border-radius:12px
+  }
+  .dashboard-body .panel-table tbody td[colspan]{
+    text-align:center;align-items:center;color:#60796a
+  }
+  .dashboard-body .panel-card h2,.dashboard-body .panel-card h3{
+    text-wrap:balance;word-break:normal!important;overflow-wrap:break-word
+  }
+  .dashboard-body .panel-heading h1{text-wrap:balance;word-break:normal!important}
+}
+@media(max-width:390px){
+  .dashboard-body .panel-table tbody tr{padding:11px!important}
+  .dashboard-body .panel-table tbody td{font-size:.8rem}
+}
+
+/* Mantém cartões decorativos e balões da página inicial dentro da foto no celular. */
+@media(max-width:650px){
+  .hero .hero-art{width:100%;max-width:100%;min-width:0;isolation:isolate}
+  .hero .floating-pill{box-sizing:border-box;max-width:69%;z-index:4}
+  .hero .pill-top{top:9%;right:6%;left:auto;padding:10px 12px;border-radius:14px;font-size:.78rem;transform:rotate(4deg)}
+  .hero .pill-bottom{left:9%;bottom:9%;right:auto;max-width:68%;padding:11px 13px;font-size:.78rem;line-height:1.4;transform:rotate(-3deg)}
+  .hero .pill-bottom span{font-size:1.06rem;margin-right:4px}
+  .hero .hero-photo{right:8%;width:78%}
+  .hero .hero-shape{right:5%;width:86%}
+  .mission-visual{min-width:0;max-width:100%}
+  .mission-sticker{right:9px;max-width:min(52%,165px);padding:13px 14px;transform:rotate(3deg);font-size:.85rem}
+}
+@media(max-width:380px){
+  .hero .pill-top{right:7%;font-size:.72rem;padding:8px 10px}
+  .hero .pill-bottom{left:10%;font-size:.72rem;padding:9px 11px}
+}
