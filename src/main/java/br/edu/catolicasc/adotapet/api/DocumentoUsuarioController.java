@@ -5,6 +5,8 @@ import br.edu.catolicasc.adotapet.model.Usuario;
 import br.edu.catolicasc.adotapet.model.enums.Perfil;
 import br.edu.catolicasc.adotapet.repository.DocumentoUsuarioRepository;
 import br.edu.catolicasc.adotapet.repository.UsuarioRepository;
+import br.edu.catolicasc.adotapet.repository.SolicitacaoAdocaoRepository;
+import br.edu.catolicasc.adotapet.security.EscopoVoluntario;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,19 +19,24 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Arquivos privados: somente o próprio adotante e administradores têm acesso. */
+/** Arquivos privados: adotantes, administradores e voluntários vinculados à ONG da solicitação. */
 @RestController
 @RequestMapping("/api/documentos-usuarios")
-@PreAuthorize("hasAnyRole('ADMIN','ADOTANTE')")
+@PreAuthorize("hasAnyRole('ADMIN','ADOTANTE','VOLUNTARIO')")
 public class DocumentoUsuarioController {
     private static final long LIMITE_BYTES=2L*1024*1024;
     private static final Set<String> TIPOS=Set.of("IDENTIFICACAO","RESIDENCIA","FOTO_AMBIENTE");
     private final DocumentoUsuarioRepository documentos;
     private final UsuarioRepository usuarios;
+    private final SolicitacaoAdocaoRepository solicitacoes;
+    private final EscopoVoluntario escopo;
 
-    public DocumentoUsuarioController(DocumentoUsuarioRepository documentos,UsuarioRepository usuarios){
+    public DocumentoUsuarioController(DocumentoUsuarioRepository documentos,UsuarioRepository usuarios,
+                                      SolicitacaoAdocaoRepository solicitacoes,EscopoVoluntario escopo){
         this.documentos=documentos;
         this.usuarios=usuarios;
+        this.solicitacoes=solicitacoes;
+        this.escopo=escopo;
     }
 
     public record ArquivoResumo(Long id,String tipo,String nomeArquivo,LocalDateTime criadoEm) {
@@ -38,12 +45,20 @@ public class DocumentoUsuarioController {
         }
     }
 
-    private Usuario autorizado(Long usuarioId,Authentication autenticacao){
+    private Usuario autorizado(Long usuarioId,Authentication autenticacao,boolean alterar){
         if(autenticacao==null||!autenticacao.isAuthenticated())
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Usuario atual=usuarios.findByEmail(autenticacao.getName())
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        if(!atual.isAtivo() || (atual.getPerfil()!=Perfil.ADMIN && !atual.getId().equals(usuarioId)))
+        if(!atual.isAtivo())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso não autorizado.");
+        boolean titular=atual.getId().equals(usuarioId) && atual.getPerfil()==Perfil.ADOTANTE;
+        boolean administrador=atual.getPerfil()==Perfil.ADMIN;
+        boolean voluntarioAutorizado=!alterar && atual.getPerfil()==Perfil.VOLUNTARIO
+                && escopo.ehVoluntario(autenticacao)
+                && solicitacoes.findByAdotanteId(usuarioId).stream()
+                   .anyMatch(p -> escopo.autorizado(autenticacao,p.getAnimal()));
+        if(!(titular || administrador || voluntarioAutorizado))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Documento privado.");
         Usuario dono=usuarios.findById(usuarioId)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Usuário não encontrado."));
@@ -55,7 +70,7 @@ public class DocumentoUsuarioController {
     @GetMapping("/usuario/{id}")
     @Transactional(readOnly=true)
     public List<ArquivoResumo> listar(@PathVariable Long id,Authentication auth){
-        autorizado(id,auth);
+        autorizado(id,auth,false);
         return documentos.findByUsuarioIdOrderByCriadoEmDesc(id).stream().map(ArquivoResumo::of).toList();
     }
 
@@ -75,7 +90,7 @@ public class DocumentoUsuarioController {
     @Transactional
     public ArquivoResumo anexar(@PathVariable Long id,@RequestParam("tipo") String tipo,
             @RequestParam("arquivo") MultipartFile arquivo,Authentication auth) throws IOException {
-        Usuario dono=autorizado(id,auth);
+        Usuario dono=autorizado(id,auth,true);
         if(!TIPOS.contains(tipo)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Tipo de documento inválido.");
         if(arquivo.isEmpty()||arquivo.getSize()>LIMITE_BYTES)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"O arquivo deve ter até 2 MB.");
@@ -90,17 +105,17 @@ public class DocumentoUsuarioController {
         return ArquivoResumo.of(documentos.save(doc));
     }
 
-    private DocumentoUsuario obter(Long id,Authentication auth){
+    private DocumentoUsuario obter(Long id,Authentication auth,boolean alterar){
         DocumentoUsuario doc=documentos.findById(id)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
-        autorizado(doc.getUsuario().getId(),auth);
+        autorizado(doc.getUsuario().getId(),auth,alterar);
         return doc;
     }
 
     @GetMapping("/{id}/download")
     @Transactional(readOnly=true)
     public ResponseEntity<byte[]> baixar(@PathVariable Long id,Authentication auth){
-        DocumentoUsuario doc=obter(id,auth);
+        DocumentoUsuario doc=obter(id,auth,false);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(doc.getMime()))
                 .header(HttpHeaders.CACHE_CONTROL,"no-store")
                 .header("X-Content-Type-Options","nosniff")
@@ -112,6 +127,6 @@ public class DocumentoUsuarioController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
     public void excluir(@PathVariable Long id,Authentication auth){
-        documentos.delete(obter(id,auth));
+        documentos.delete(obter(id,auth,true));
     }
 }
