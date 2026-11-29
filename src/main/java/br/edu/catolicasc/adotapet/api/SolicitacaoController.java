@@ -42,16 +42,38 @@ public class SolicitacaoController {
                               @NotBlank @Size(max=600) String disponibilidade,
                               boolean aceitaDocumentacao) {}
     public record Parecer(@NotBlank String parecer) {}
+    public record Triagem(java.time.LocalDateTime visitaAgendadaEm,
+                         boolean contato, boolean documentos, boolean entrevista,
+                         boolean ambiente, boolean orientacoes,
+                         @Size(max=1000) String observacoes) {}
     public record PedidoResumo(Long id, Long animalId, String animal, Long adotanteId, String adotante,
                                StatusSolicitacao status, String justificativa, String parecer,
                                LocalDateTime solicitadaEm, String telefoneContato, String tipoMoradia,
-                               String experienciaAnimais, String disponibilidade, boolean aceitaDocumentacao) {
+                               String experienciaAnimais, String disponibilidade, boolean aceitaDocumentacao,
+                               Long abrigoId, String ong, LocalDateTime visitaAgendadaEm,
+                               boolean triagemContato, boolean triagemDocumentos,
+                               boolean triagemEntrevista, boolean triagemAmbiente,
+                               boolean triagemOrientacoes, String observacoesTriagem) {
         public static PedidoResumo of(SolicitacaoAdocao s) {
             return new PedidoResumo(s.getId(), s.getAnimal().getId(), s.getAnimal().getNome(),
                     s.getAdotante().getId(), s.getAdotante().getNome(), s.getStatus(), s.getJustificativa(), s.getParecer(), s.getSolicitadaEm(),
                     s.getTelefoneContato(), s.getTipoMoradia(), s.getExperienciaAnimais(),
-                    s.getDisponibilidade(), s.isAceitaDocumentacao());
+                    s.getDisponibilidade(), s.isAceitaDocumentacao(),
+                    s.getAnimal().getAbrigo().getId(), s.getAnimal().getAbrigo().getNome(),
+                    s.getVisitaAgendadaEm(), s.isTriagemContato(), s.isTriagemDocumentos(),
+                    s.isTriagemEntrevista(), s.isTriagemAmbiente(),
+                    s.isTriagemOrientacoes(), s.getObservacoesTriagem());
         }
+    }
+
+    private PedidoResumo resumoEquipe(SolicitacaoAdocao s, Authentication auth) {
+        PedidoResumo completo = PedidoResumo.of(s);
+        if (escopo.autorizado(auth, s.getAnimal())) return completo;
+        // Acompanhamento de outras ONGs: sem dados pessoais, telefone, documentos ou parecer.
+        return new PedidoResumo(completo.id(), completo.animalId(), completo.animal(),
+            null, "Adotante de outra ONG", completo.status(), "", null, completo.solicitadaEm(),
+            null, null, null, null, false, completo.abrigoId(), completo.ong(),
+            null, false, false, false, false, false, null);
     }
 
     private Usuario usuario(Authentication auth) {
@@ -107,9 +129,9 @@ public class SolicitacaoController {
     public List<PedidoResumo> listar(@RequestParam(required = false) StatusSolicitacao status,
                                     Authentication auth) {
         List<SolicitacaoAdocao> pedidos = status == null ? solicitacoes.findAll() : solicitacoes.findByStatus(status);
-        return pedidos.stream().filter(s -> escopo.autorizado(auth, s.getAnimal()))
+        return pedidos.stream()
                 .sorted(Comparator.comparing(SolicitacaoAdocao::getSolicitadaEm).reversed())
-                .map(PedidoResumo::of).toList();
+                .map(s -> resumoEquipe(s, auth)).toList();
     }
 
     /** RF08: adotante só pode consultar o próprio pedido; equipe pode consultar qualquer pedido. */
@@ -165,6 +187,25 @@ public class SolicitacaoController {
         escopo.exigir(auth, s.getAnimal());
         animais.bloquearPorId(s.getAnimal().getId());
         s.iniciarAnalise(usuario(auth));
+        return PedidoResumo.of(s);
+    }
+
+    @PatchMapping("/solicitacoes/{id}/triagem")
+    @PreAuthorize("hasAnyRole('ADMIN','VOLUNTARIO')")
+    @Transactional
+    public PedidoResumo salvarTriagem(@PathVariable Long id,
+                                       @Valid @RequestBody Triagem entrada, Authentication auth) {
+        SolicitacaoAdocao s = pedido(id);
+        escopo.exigir(auth, s.getAnimal());
+        if (s.getStatus() != StatusSolicitacao.EM_ANALISE)
+            throw new IllegalStateException("Inicie a análise antes de agendar a visita ou registrar o checklist.");
+        s.setVisitaAgendadaEm(entrada.visitaAgendadaEm());
+        s.setTriagemContato(entrada.contato());
+        s.setTriagemDocumentos(entrada.documentos());
+        s.setTriagemEntrevista(entrada.entrevista());
+        s.setTriagemAmbiente(entrada.ambiente());
+        s.setTriagemOrientacoes(entrada.orientacoes());
+        s.setObservacoesTriagem(entrada.observacoes()==null?null:entrada.observacoes().trim());
         return PedidoResumo.of(s);
     }
 
