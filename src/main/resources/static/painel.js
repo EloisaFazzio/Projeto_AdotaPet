@@ -368,10 +368,21 @@ async function formVacina(id) {
     }));
 }
 async function aplicacoes() {
-  const vencidas=await api(f("vacinacoes/vencidas"));
+  const [vencidas,registros]=await Promise.all([
+    api(f("vacinacoes/vencidas")),api(f("vacinacoes/registradas"))
+  ]);
   action("+ Registrar vacinação",()=>formAplicacao());
-  $("panel-content").innerHTML=sec("Doses vencidas",
-    '<p class="panel-muted"></p>')+
+  $("panel-content").innerHTML=sec("Vacinações registradas",
+    '<p class="panel-muted">Acompanhe os registros de vacinação dos animais sem alterar sua disponibilidade para adoção.</p>')+
+    table(["Animal","Vacina","Data","Situação"],registros.map(v=>row([
+      "<b>"+esc(v.animal)+"</b><span class='sub'>Animal #"+Number(v.animalId)+"</span>",
+      esc(v.vacina),
+      esc(v.dataAplicacao),
+      v.demonstracao?'<span class="pill pill-neutral">Registro de teste — não comprova vacinação</span>':
+        '<span class="pill">Registrada</span>'
+    ])))+
+    sec("Doses vencidas",
+    '<p class="panel-muted">Consulte os reforços pendentes conforme os registros de aplicação.</p>')+
     table(["Animal","Vacina","Aplicação","Próxima dose"],
       vencidas.map(v=>row([
         "<b>"+esc(v.animal)+"</b><span class='sub'>ID "+Number(v.animalId)+"</span>",
