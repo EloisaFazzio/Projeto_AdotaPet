@@ -54,3 +54,7 @@ footer .adotapet-redes-intro p{color:#b2d4c0;font-size:.83rem;line-height:1.5;ma
 .ui-arrow{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.16em;flex:none;stroke:currentColor;fill:none}
 button .ui-arrow,a .ui-arrow{margin-left:.25em}
 .ui-arrow-left{margin-left:0;margin-right:.25em}
+
+/* Aviso de natureza academica, exibido imediatamente na abertura do site. */
+.announcement.announcement-academic{background:#f6e9bd;color:#30291d;text-align:center;border-bottom:1px solid #e6d8a3;padding:8px 14px;font-size:.75rem;font-weight:600;line-height:1.45;letter-spacing:.005em}
+@media(max-width:650px){.announcement.announcement-academic{font-size:.67rem;padding:9px 12px}}
