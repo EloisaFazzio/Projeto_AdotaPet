@@ -32,21 +32,24 @@ O **Spring Boot 3.3.5 + Java 17 + PostgreSQL/H2** está disponível na `main`: s
 
 | Perfil | Responsabilidades previstas |
 | --- | --- |
-| **Administrador (ADMIN)** | Gerenciar usuários, abrigos, vacinas e relatórios. |
-| **Adotante (ADOTANTE)** | Consultar animais disponíveis e solicitar adoção. |
+| **Administrador (ADMIN)** | Gerenciar usuários, abrigos, animais, vacinas, solicitações de adoção e relatórios. |
+| **Voluntário (VOLUNTARIO)** | Consultar os animais da rede, atuar nas solicitações da ONG vinculada, registrar vacinação, visitas e etapas de avaliação conforme as permissões. |
+| **Adotante (ADOTANTE)** | Consultar animais disponíveis, solicitar adoção e acompanhar seus pedidos. |
 
-## Acesso de avaliação — perfil administrador
+## Acessos para avaliação acadêmica — administrador e voluntário
 
-Para a avaliação acadêmica, o AdotaPet possui um **perfil de administrador (ADMIN)**, com permissões para verificar o funcionamento geral do sistema, incluindo gestão de usuários, animais, abrigos, vacinação, solicitações de adoção e relatórios.
+O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A equipe forneceu as credenciais abaixo para constarem visivelmente no README**; elas são informações públicas neste repositório. Utilize **somente contas demonstrativas**, sem dados pessoais reais, e troque as senhas antes de utilizar o sistema fora da avaliação.
+
+| Perfil | E-mail de acesso | Senha informada | O que avaliar |
+| --- | --- | --- | --- |
+| **Administrador (ADMIN)** | `administrador@gmail.com` | `973636363636` | Usuários, ONGs/abrigos, animais, vacinas, solicitações, adoções e relatórios. |
+| **Voluntário (VOLUNTARIO)** | `zedapinga@gmail.com` | `123456` | Animais da rede, dados da ONG vinculada, solicitações e checklist, vacinação e acompanhamento, conforme permissões. |
 
 - **Site:** https://adotapet-site.onrender.com/
-- **Painel administrativo:** https://adotapet-site.onrender.com/painel.html
-- **Conta indicada para a avaliação:** `administrador@gmail.com` (perfil ADMIN; a disponibilidade e o login devem ser confirmados no ambiente publicado).
-- **Senha:** fornecida **diretamente e em particular ao professor**; não é publicada no repositório.
-
-**Orientação ao avaliador:** utilizar a conta de avaliação enviada pela equipe, acessar o painel e navegar pelos módulos administrativos. Este ambiente é acadêmico e deve utilizar apenas dados fictícios. Não inserir informações pessoais reais nem alterar ou remover registros compartilhados sem combinar com a equipe.
-
-**Segurança:** a senha é um segredo do ambiente. Não a adicionar ao README, código, commits, Issues, Pull Requests ou capturas de tela. Caso a senha tenha sido divulgada fora de um canal privado, substituí-la por uma nova senha de acesso temporário antes da avaliação.
+- **Painel:** https://adotapet-site.onrender.com/painel.html
+- **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha do voluntário tem apenas seis caracteres e **não atende ao mínimo atual de oito caracteres para novos cadastros**; se a conta tiver de ser recriada, será necessário definir outra senha e atualizar esta tabela.
+- **Para executar no computador do professor:** o ZIP não inclui o banco de dados online nem contas já existentes. A conta ADMIN local é criada com os valores do `.env`; o voluntário deve ser cadastrado e vinculado a uma ONG pelo administrador, com uma senha compatível com as validações do sistema.
+- **Segurança:** estas credenciais estão publicadas por escolha da equipe para demonstração. Qualquer pessoa que leia o README poderá tentar utilizá-las. Não reutilize essas senhas em outras contas e altere-as após a avaliação.
 
 ## 🧰 Tecnologias
 
@@ -92,7 +95,8 @@ README.md
 
 ### Modelo de domínio
 
-O modelo possui oito entidades JPA independentes:
+O resumo abaixo apresenta as **sete entidades centrais** utilizadas no cadastro e no processo de adoção:
+
 - `Usuario`
 - `Abrigo`
 - `Animal`
@@ -100,9 +104,10 @@ O modelo possui oito entidades JPA independentes:
 - `VacinacaoAnimal`
 - `SolicitacaoAdocao`
 - `Adocao`
-- `VisitaAcompanhamento`
 
-Para facilitar a leitura, o diagrama agrupa visualmente as responsabilidades em seis blocos conceituais: **Abrigo**, **Animal**, **Vacinação do Animal**, **Usuário**, **Processo de Adoção** e **Acompanhamento Pós-Adoção**. 
+O acompanhamento pós-adoção também existe na implementação, mas foi omitido desta **lista resumida do README**, conforme a apresentação desejada. Para o mapeamento JPA completo e fiel ao código, consulte a [documentação técnica](docs/Mapeamento%20de%20Entidades%20JPA.md).
+
+O diagrama agrupa visualmente as responsabilidades em seis blocos conceituais: **Abrigo**, **Animal**, **Vacinação do Animal**, **Usuário**, **Processo de Adoção** e **Acompanhamento Pós-Adoção**.
 
 ## 📋 Regras de negócio consideradas
 
