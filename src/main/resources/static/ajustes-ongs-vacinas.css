@@ -157,3 +157,81 @@
     box-sizing: border-box;
   }
 }
+
+
+/* iPhone/Safari: os controles date têm largura intrínseca maior que a coluna.
+   Compactar o próprio conteúdo do controle e ampliar a área útil. */
+@media (max-width: 720px) {
+  .dashboard-body .panel-shell {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    column-gap: 8px !important;
+  }
+  .dashboard-body .panel-sidebar {
+    width: 72px !important;
+    max-width: 72px !important;
+    padding-inline: 4px !important;
+  }
+  .dashboard-body .panel-sidebar nav button {
+    font-size: .58rem;
+    padding-inline: 2px;
+  }
+  .dashboard-body .panel-main,
+  .dashboard-body #panel-content {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard-body #panel-content > .panel-card {
+    padding: 12px 9px !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+  .dashboard-body #adoption-period,
+  .dashboard-body #period-form {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden;
+  }
+  .dashboard-body #adoption-period .panel-field,
+  .dashboard-body #period-form .panel-field {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden;
+  }
+  .dashboard-body #adoption-period input[type="date"],
+  .dashboard-body #period-form input[type="date"] {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    padding: 9px 6px !important;
+    text-align: left !important;
+    letter-spacing: -.02em;
+  }
+  .dashboard-body #adoption-period input[type="date"]::-webkit-datetime-edit,
+  .dashboard-body #period-form input[type="date"]::-webkit-datetime-edit {
+    font-size: 13px !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    letter-spacing: -.03em;
+  }
+  .dashboard-body #adoption-period input[type="date"]::-webkit-calendar-picker-indicator,
+  .dashboard-body #period-form input[type="date"]::-webkit-calendar-picker-indicator {
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    margin: 0 0 0 2px;
+    flex-shrink: 0;
+  }
+  .dashboard-body #adoption-period .btn,
+  .dashboard-body #period-form .btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
