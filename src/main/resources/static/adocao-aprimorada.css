@@ -273,3 +273,41 @@
     width:62px;height:62px;flex-basis:62px
   }
 }
+
+
+/* Comunicação pós-aprovação — confirmação, mensagem e WhatsApp. */
+.dashboard-body .aprovacao-resumo{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:15px 0 18px
+}
+.dashboard-body .aprovacao-resumo>div{
+  min-width:0;border-radius:12px;border:1px solid #dbeada;
+  background:#f1f7ee;padding:11px 13px
+}
+.dashboard-body .aprovacao-resumo span{
+  display:block;color:#5e7a69;font-size:.71rem;
+  font-weight:750;margin-bottom:4px
+}
+.dashboard-body .aprovacao-resumo strong{
+  display:block;color:#183c31;font-size:.85rem;
+  line-height:1.4;overflow-wrap:anywhere
+}
+.dashboard-body #mensagem-aprovacao{
+  width:100%;min-height:225px;resize:vertical;
+  border:1px solid #dbe8d9;border-radius:13px;
+  padding:12px 14px;font-size:.85rem;
+  line-height:1.6;color:#214c3c;background:#fffdf9
+}
+.dashboard-body .aprovacao-acoes{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0
+}
+.dashboard-body .aprovacao-acoes .btn{
+  display:inline-flex;justify-content:center;
+  align-items:center;min-height:39px;text-decoration:none;
+  white-space:normal;text-align:center
+}
+@media(max-width:600px){
+  .dashboard-body .aprovacao-resumo{grid-template-columns:minmax(0,1fr)}
+  .dashboard-body .aprovacao-acoes{flex-direction:column;align-items:stretch}
+  .dashboard-body .aprovacao-acoes .btn{width:100%}
+}
