@@ -155,10 +155,10 @@ test('adotante solicita e ONG formaliza adoção pelo navegador', async ({ page 
   await page.locator('#panel-nav [data-view="solicitacoes"]').click();
   const linhaPedido = page.locator('#panel-content .pedido-card').filter({ hasText: animal });
   await expect(linhaPedido).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
+  // Iniciar avaliação já abre automaticamente o checklist de triagem.
   await linhaPedido.locator('[data-action="analisar"]').click();
-  await expect(linhaPedido.locator('[data-action="triagem"]')).toBeVisible();
-  await linhaPedido.locator('[data-action="triagem"]').click();
+  await expect(page.locator('#form-dialog')).toBeVisible();
+  await expect(page.locator('#form-title')).toContainText('Visita e checklist');
   for (const campo of ['contato', 'documentos', 'entrevista', 'ambiente', 'orientacoes']) {
     await page.locator('#operation-form [name="' + campo + '"]').check();
   }
