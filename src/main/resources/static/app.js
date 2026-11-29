@@ -271,8 +271,24 @@ async function modalMeusPedidos() {
     '<div class="dialog-msg">Carregando...</div>');
   try {
     const pedidos = await api("/api/usuarios/me/solicitacoes");
-    const idUsuario=Number(sessao.usuario.id);
-    const docs=await api("/api/documentos-usuarios/usuario/"+idUsuario);
+    // A falha da API de documentos não deve impedir a consulta dos pedidos.
+    let idUsuario=Number(sessao.usuario.id);
+    let docs=[];
+    let erroDocumentos="";
+    try {
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        const perfil=await api("/api/auth/me");
+        idUsuario=Number(perfil.id);
+      }
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        throw new Error("Não foi possível identificar sua conta.");
+      }
+      docs=await api("/api/documentos-usuarios/usuario/"+idUsuario);
+      if (!Array.isArray(docs)) throw new Error("Resposta inválida ao consultar documentos.");
+    } catch (erro) {
+      erroDocumentos=erro.message || "Não foi possível carregar seus documentos.";
+      docs=[];
+    }
     const tiposDocumento=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
     const pendentes=tiposDocumento.map(([tipo,nome])=>{
       const ok=docs.some(d=>d.tipo===tipo);
@@ -284,7 +300,8 @@ async function modalMeusPedidos() {
       '<button type="button" data-user-doc-delete="'+Number(d.id)+'" class="text-button">Excluir</button></div>').join("");
     const docsHtml='<details class="request-item" open><summary><strong>Minha documentação de adoção</strong></summary>'+
       '<p class="dialog-msg">Acompanhe os documentos solicitados e envie os arquivos necessários para a análise da sua adoção.</p>'+
-      '<div class="doc-checklist">'+pendentes+'</div><div>'+listaDocs+'</div>'+
+      (erroDocumentos?'<div class="dialog-msg" role="alert">Não foi possível consultar os documentos neste momento. Seus pedidos continuam disponíveis. <button type="button" class="btn btn-outline btn-small" id="retry-my-documents">Tentar novamente</button></div>':'')+
+      '<div class="doc-checklist">'+(erroDocumentos?'<p class="dialog-msg">Situação dos documentos temporariamente indisponível.</p>':pendentes)+'</div><div>'+listaDocs+'</div>'+
       '<form id="adopter-doc-form" class="adoption-form"><div class="form-field"><label for="adopter-doc-tipo">Tipo de documento</label>'+
       '<select id="adopter-doc-tipo"><option value="IDENTIFICACAO">Documento de identificação</option>'+
       '<option value="RESIDENCIA">Comprovante de residência</option>'+
@@ -302,8 +319,13 @@ async function modalMeusPedidos() {
         (p.status === "PENDENTE" ? '<button type="button" class="btn btn-outline btn-small" data-cancel="' +
           p.id + '">Cancelar pedido</button>' : "") + '</article>').join("") :
         '<p class="dialog-msg">Você ainda não possui solicitações. Conheça os animais disponíveis!</p>');
+    $("retry-my-documents")?.addEventListener("click",()=>modalMeusPedidos());
     $("adopter-doc-form").addEventListener("submit",async event=>{
       event.preventDefault();
+      if (!Number.isSafeInteger(idUsuario) || idUsuario < 1) {
+        avisar("Faça login novamente para enviar seus documentos.");
+        return;
+      }
       const arquivo=$("adopter-doc-arquivo").files[0];
       if(!arquivo||arquivo.size>2*1024*1024){avisar("O arquivo deve ter até 2 MB.");return;}
       const dados=new FormData();
@@ -343,7 +365,17 @@ async function modalMeusPedidos() {
         await carregarCatalogo();
       } catch (erro) { avisar(erro.message); }
     }));
-  } catch (erro) { mensagemForm(erro.message); }
+  } catch (erro) {
+    // Não deixar o modal eternamente em "Carregando..." quando a API falhar.
+    if ($("app-dialog").open) {
+      $("dialog-content").innerHTML = cabecalhoModal("Meus pedidos",
+        "Acompanhe o andamento das suas solicitações.") +
+        '<div class="dialog-msg" role="alert"><strong>Não foi possível carregar seus pedidos.</strong>'+
+        '<p>Verifique sua conexão ou tente novamente. Nenhum pedido foi alterado.</p>'+
+        '<button type="button" class="btn btn-outline btn-small" id="retry-my-requests">Tentar novamente</button></div>';
+      $("retry-my-requests")?.addEventListener("click",()=>modalMeusPedidos());
+    } else { avisar(erro.message || "Não foi possível carregar seus pedidos."); }
+  }
 }
 
 function selectAbrigos() {
