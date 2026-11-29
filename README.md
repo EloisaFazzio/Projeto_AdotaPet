@@ -159,6 +159,8 @@ jdbc:postgresql://<host>:5432/<database>
 ```
 
 
+**Atenção para avaliação (29/11/2026):** as atualizações recentes da interface publicada e da API estão nas branches `feat/frontend-estatico-adotapet` e `feat/hospedagem-render-neon`. A branch `main` ainda não foi sincronizada com todas essas mudanças. Portanto, baixar `main` **não garante** reproduzir a interface online atual. A integração deve ser revisada e aprovada antes de declarar as versões equivalentes. A instalação local também não copia dados nem senhas da hospedagem.
+
 ## ✅ Baixar e executar o AdotaPet do GitHub (Windows)
 
 Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para estudar e executar o projeto localmente. O download inclui frontend, backend Spring Boot, testes e documentação. **Não inclui os registros de um banco PostgreSQL já utilizado, credenciais ou arquivos privados**: cada pessoa inicia seu próprio ambiente.
@@ -191,19 +193,19 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
 **Testes automatizados:** com Java 17 e Maven instalados no computador, execute `mvn test` na raiz do projeto. Os testes também são verificados pelo GitHub Actions.
 
 
-> **Distinção importante:** o site principal é https://adotapet-academico-qqeq.onrender.com/, com Java/Spring Boot e Neon. O antigo GitHub Pages apenas encaminha para o Render. Este é um **protótipo acadêmico com dados fictícios**, não homologado para adoções reais nem para o tratamento de dados pessoais de produção.
+> **Distinção importante:** o endereço público https://adotapet-site.onrender.com/ é um frontend estático separado da API Java/Spring Boot hospedada no Render e do PostgreSQL no Neon. O antigo GitHub Pages encaminha para o site público. É um **protótipo acadêmico com dados fictícios**, não homologado para adoções reais nem para tratamento de dados pessoais de produção.
 
 ## 🖥️ Interface web e integração
 
-- **Site público oficial:** https://adotapet-academico-qqeq.onrender.com/
-- **Painel da ONG online:** https://adotapet-academico-qqeq.onrender.com/painel.html
-- **Swagger/OpenAPI online:** https://adotapet-academico-qqeq.onrender.com/swagger-ui.html (ambiente acadêmico).
+- **Site público oficial:** https://adotapet-site.onrender.com/
+- **Painel da ONG online:** https://adotapet-site.onrender.com/painel.html
+- **Swagger/OpenAPI:** disponível na aplicação Java ao executar localmente: http://localhost:8080/swagger-ui.html (não no site estático).
 - **Execução local:** http://localhost:8080 (site), http://localhost:8080/painel.html (painel) e http://localhost:8080/swagger-ui.html (Swagger).
 - A integração dos PRs #9, #14, #17, #10 e #15 foi incorporada à `main` pelo [PR #20](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/20).
 
 ## 📚 Documentação
 
-**Para avaliação:** acesse [o AdotaPet online no Render](https://adotapet-academico-qqeq.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O ambiente online executa Spring Boot e PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
+**Para avaliação:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
 
 
 A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
