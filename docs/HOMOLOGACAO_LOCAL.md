@@ -59,6 +59,9 @@ Quando o servidor terminar de inicializar, acesse no navegador:
 
 Faça login com as credenciais administrativas definidas no .env. Em seguida, clique em **Área da ONG** para abrir o painel.
 
+**Contas de avaliação:** a seção [Acessos para avaliação acadêmica](../README.md#acessos-para-avaliação-acadêmica--administrador-e-voluntário) informa as credenciais de demonstração escolhidas pela equipe. No computador do avaliador, o banco é novo: a conta ADMIN utiliza os valores definidos no `.env` e a conta VOLUNTARIO deve ser criada no painel e vinculada a uma ONG. Para novos usuários, a senha precisa ter pelo menos oito caracteres; a senha de seis caracteres divulgada para o voluntário não pode ser usada em um cadastro novo.
+
+
 **Primeira execução:** um banco PostgreSQL novo começa sem os registros do ambiente original. Não interprete o catálogo vazio como falha de download: cadastre abrigos e animais fictícios pelo painel ou utilize a carga demonstrativa de desenvolvimento conforme o README. Não restaure backups privados durante a avaliação.
 
 ## 4. Sequência sugerida de testes
