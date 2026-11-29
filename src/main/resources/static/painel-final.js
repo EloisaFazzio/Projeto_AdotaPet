@@ -18,8 +18,8 @@
    );
  };
  formAnimal=async function(id){
-   const [abrigos,a]=await Promise.all([api(f('abrigos')),id?api(f('animais/'+id)):Promise.resolve(null)]);
-   if(!abrigos.length){toast('Cadastre um abrigo antes de cadastrar um animal.');return;}
+   const [abrigos,a]=await Promise.all([api(f(admin()?'abrigos':'abrigos?minhas=true')),id?api(f('animais/'+id)):Promise.resolve(null)]);
+   if(!abrigos.length){toast(admin()?'Cadastre um abrigo antes de cadastrar um animal.':'Sua conta ainda não está vinculada a uma organização. Solicite o vínculo ao administrador.');return;}
    const foto='<div class="animal-foto-form"><label for="animal-foto-final">Anexar foto do animal (opcional)</label>'+
      '<input id="animal-foto-final" type="file" name="foto" accept="image/jpeg,image/png,image/webp">'+
      '<small>JPG, PNG ou WebP; máximo de 2 MB. A nova foto substitui a anterior.</small></div>';
