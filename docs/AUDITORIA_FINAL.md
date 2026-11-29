@@ -12,13 +12,13 @@ Revisamos os arquivos da branch `main`, incluindo páginas HTML, CSS, JavaScript
 | `src/main/resources/static/` | Interface original entregue pelo backend Java |
 | `src/test/` | Testes Java |
 | `tests/e2e/`, `playwright.config.mjs`, `package.json` | Testes automatizados de navegador |
-| `site-demo/` | Cópia adaptada do frontend original para o GitHub Pages gratuito |
-| `site-demo/demo-api.js` | Simulação local de API com dados fictícios e sem gravação |
+| `site-demo/` | Página histórica de redirecionamento do GitHub Pages para o Render |
+| `site-demo/demo-api.js` | Arquivo legado de demonstração; não substitui a API Spring Boot publicada |
 | `docs/` | Diagramas, JPA, dicionário, documentação e homologação |
 | `.github/workflows/` | Testes Java, frontend, integração e publicação gratuita |
 | `Dockerfile`, `compose.yaml`, `.env.example` | Execução local/ambiente Docker; `.env` não é versionado |
 
-**A duplicação entre `site-demo` e `src/main/resources/static` é intencional e necessária na configuração atual:** a primeira pasta publica somente o frontend no GitHub Pages, e a segunda é distribuída junto ao backend Java. Não excluir uma delas só por terem nomes repetidos.
+**A separação é intencional:** `site-demo/` mantém o redirecionamento do endereço antigo no GitHub Pages, enquanto `src/main/resources/static/` contém a interface usada pelo backend e como base do frontend publicado no Render. Não remover uma delas apenas por causa dos nomes semelhantes.
 
 ## Arquivos removidos nesta limpeza (18 entradas, 9 por pasta)
 
@@ -45,10 +45,10 @@ Os arquivos de fotos utilizados pela aplicação (por exemplo `batmiau.webp`, `b
 
 ## Verificações e condições da entrega
 
-- A integração da PR #20 foi incorporada à `main`.
-- Publicamos a demonstração do AdotaPet em `https://eloisafazzio.github.io/Projeto_AdotaPet/` pelo GitHub Pages.
-- O sistema Java completo deve continuar sendo testado localmente pelo guia `docs/HOMOLOGACAO_LOCAL.md`.
-- Após a limpeza, validar CI do backend, frontend e GitHub Pages e inspecionar visualmente o site desktop e celular.
+- Os PRs #20 e #28 foram integrados à `main`.
+- O site público está em https://adotapet-site.onrender.com/; o endereço antigo do GitHub Pages redireciona para ele.
+- O backend completo tem instruções para execução local em `docs/HOMOLOGACAO_LOCAL.md`.
+- Os testes automatizados de Java, frontend, homologação full stack e instalação limpa Docker concluíram com sucesso na revisão da integração. O funcionamento das contas demonstrativas online e a conferência visual em todos os aparelhos dependem de validação específica.
 - A publicação de dados reais ainda depende de segurança, LGPD, migrações e testes E2E, conforme Issue #13. Não declarar o backend pronto para produção.
 
 ## Histórico e manutenção
