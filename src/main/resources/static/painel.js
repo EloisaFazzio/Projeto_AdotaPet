@@ -205,7 +205,7 @@ async function animais() {
     const foto='<img class="rede-animal-foto" loading="lazy" alt="Foto de '+nome+'" data-rede-id="'+Number(a.id)+'" data-rede-nome="'+nome+'">';
     return '<article class="rede-animal-card"><div class="rede-animal-imagem">'+foto+'</div>'+
       '<div class="rede-animal-info"><span class="rede-animal-selo">ONG responsável: '+ong+'</span>'+
-      '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+'</p>'+
+      '<h3>'+nome+'</h3><p>'+esc(tipo)+' · '+esc(label(a.porte))+(a.castrado?' · Castrado':'')+'</p>'+
       '<p><strong>'+ong+'</strong> · '+cidade+'</p><div>'+badge(a.status)+
       (vacinados.has(Number(a.id))?'<span class="badge-vacinacao">Vacinação registrada ('+vacinados.get(Number(a.id))+' dose(s))</span>':'')+'</div>'+
       '<div class="rede-animal-acoes">'+(proprio?
