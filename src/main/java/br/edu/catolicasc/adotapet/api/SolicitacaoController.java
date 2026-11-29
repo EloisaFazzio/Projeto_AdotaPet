@@ -7,6 +7,8 @@ import br.edu.catolicasc.adotapet.security.EscopoVoluntario;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -32,13 +34,23 @@ public class SolicitacaoController {
         this.escopo = escopo;
     }
 
-    public record NovoPedido(@NotNull Long animalId, @NotBlank String justificativa) {}
+    public record NovoPedido(@NotNull Long animalId,
+                              @NotBlank @Size(min=15,max=1000) String justificativa,
+                              @NotBlank @Pattern(regexp="[+0-9()\\s-]{10,24}") String telefoneContato,
+                              @NotBlank String tipoMoradia,
+                              @Size(max=600) String experienciaAnimais,
+                              @NotBlank @Size(max=600) String disponibilidade,
+                              boolean aceitaDocumentacao) {}
     public record Parecer(@NotBlank String parecer) {}
     public record PedidoResumo(Long id, Long animalId, String animal, String adotante,
-                               StatusSolicitacao status, String justificativa, String parecer, LocalDateTime solicitadaEm) {
+                               StatusSolicitacao status, String justificativa, String parecer,
+                               LocalDateTime solicitadaEm, String telefoneContato, String tipoMoradia,
+                               String experienciaAnimais, String disponibilidade, boolean aceitaDocumentacao) {
         public static PedidoResumo of(SolicitacaoAdocao s) {
             return new PedidoResumo(s.getId(), s.getAnimal().getId(), s.getAnimal().getNome(),
-                    s.getAdotante().getNome(), s.getStatus(), s.getJustificativa(), s.getParecer(), s.getSolicitadaEm());
+                    s.getAdotante().getNome(), s.getStatus(), s.getJustificativa(), s.getParecer(), s.getSolicitadaEm(),
+                    s.getTelefoneContato(), s.getTipoMoradia(), s.getExperienciaAnimais(),
+                    s.getDisponibilidade(), s.isAceitaDocumentacao());
         }
     }
 
@@ -65,7 +77,17 @@ public class SolicitacaoController {
                 Set.of(StatusSolicitacao.PENDENTE, StatusSolicitacao.EM_ANALISE))) {
             throw new IllegalStateException("Você já possui uma solicitação ativa para este animal.");
         }
+        if (!entrada.aceitaDocumentacao()) {
+            throw new IllegalArgumentException("Confirme a disponibilidade para apresentar documentos à equipe por canal seguro.");
+        }
+        if (!List.of("CASA", "APARTAMENTO", "OUTRO").contains(entrada.tipoMoradia()))
+            throw new IllegalArgumentException("Informe um tipo de moradia válido.");
         SolicitacaoAdocao s = new SolicitacaoAdocao();
+        s.setTelefoneContato(entrada.telefoneContato().trim());
+        s.setTipoMoradia(entrada.tipoMoradia());
+        s.setExperienciaAnimais(entrada.experienciaAnimais() == null ? null : entrada.experienciaAnimais().trim());
+        s.setDisponibilidade(entrada.disponibilidade().trim());
+        s.setAceitaDocumentacao(true);
         s.setAdotante(adotante); s.setAnimal(animal); s.setJustificativa(entrada.justificativa().trim());
         return PedidoResumo.of(solicitacoes.saveAndFlush(s));
     }
