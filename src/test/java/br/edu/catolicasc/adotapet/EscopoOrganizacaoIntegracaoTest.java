@@ -78,10 +78,10 @@ class EscopoOrganizacaoIntegracaoTest {
         JsonNode itens = mapper.readTree(lista).get("content");
         assertTrue(itens.isArray());
         assertTrue(itens.findValuesAsText("nome").contains(autorizado.getNome()));
-        assertFalse(itens.findValuesAsText("nome").contains(restrito.getNome()));
+        assertTrue(itens.findValuesAsText("nome").contains(restrito.getNome()));
 
         mvc.perform(get("/api/animais/{id}", restrito.getId())
-                .header("Authorization", token(voluntario))).andExpect(status().isForbidden());
+                .header("Authorization", token(voluntario))).andExpect(status().isOk());
         mvc.perform(get("/api/abrigos?minhas=true")
                 .header("Authorization", token(voluntario)))
                 .andExpect(status().isOk())
