@@ -65,3 +65,66 @@
 .doc-arquivo>span{flex:1;min-width:100px;overflow-wrap:anywhere}
 #adopter-doc-form{margin:15px 0;display:grid;gap:12px}
 @media(max-width:650px){.rede-animal-grid{grid-template-columns:minmax(0,1fr)}.rede-animal-imagem{height:175px}}
+
+
+/* Painel > Abrigos: tabela ampla no computador, cartões legíveis no celular. */
+.dashboard-body .ong-painel-desktop{display:block;min-width:0}
+.dashboard-body .ong-painel-mobile{display:none}
+.dashboard-body .ong-painel-desktop .ong-painel-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dashboard-body .ong-painel-desktop .panel-table{min-width:680px;table-layout:auto}
+.dashboard-body .ong-painel-desktop .panel-table th,
+.dashboard-body .ong-painel-desktop .panel-table td{
+  word-break:normal;overflow-wrap:normal;white-space:normal
+}
+.dashboard-body .ong-painel-desktop .panel-table th:first-child,
+.dashboard-body .ong-painel-desktop .panel-table td:first-child{min-width:170px}
+.dashboard-body .ong-painel-desktop .panel-table th:last-child,
+.dashboard-body .ong-painel-desktop .panel-table td:last-child{min-width:215px}
+@media(max-width:800px){
+  .dashboard-body .ong-painel-desktop{display:none}
+  .dashboard-body .ong-painel-mobile{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px;min-width:0}
+  .dashboard-body .ong-painel-card{
+    min-width:0;background:#fffdf9;border:1px solid #dce8d9;
+    border-radius:17px;padding:15px 13px;box-shadow:0 9px 24px rgba(12,55,38,.05)
+  }
+  .dashboard-body .ong-painel-card-cabecalho{display:flex;align-items:flex-start;gap:10px;min-width:0}
+  .dashboard-body .ong-painel-marcador{
+    width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+    background:#e1f2d8;color:#184a37;border-radius:11px
+  }
+  .dashboard-body .ong-painel-marcador .icon{width:19px;height:19px}
+  .dashboard-body .ong-painel-titulo{min-width:0;flex:1}
+  .dashboard-body .ong-painel-legenda{
+    display:block;color:#6b876f;font-weight:750;font-size:.57rem;
+    letter-spacing:.07em;line-height:1.4
+  }
+  .dashboard-body .ong-painel-titulo h3{
+    margin:4px 0 0;color:#123b30;font-size:clamp(.97rem,3.6vw,1.22rem);
+    line-height:1.27;word-break:normal;overflow-wrap:break-word;hyphens:none
+  }
+  .dashboard-body .ong-painel-dados{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+    margin:14px 0 0;padding:12px 0;
+    border-top:1px solid #e5ede3;border-bottom:1px solid #e5ede3
+  }
+  .dashboard-body .ong-painel-dados>div{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:baseline;gap:8px;min-width:0}
+  .dashboard-body .ong-painel-dados dt{font-size:.7rem;font-weight:750;color:#6b8072}
+  .dashboard-body .ong-painel-dados dd{
+    min-width:0;margin:0;font-size:.81rem;color:#183f33;
+    font-weight:650;word-break:normal;overflow-wrap:break-word;hyphens:none
+  }
+  .dashboard-body .ong-painel-card-rodape{margin-top:12px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes button{
+    min-width:0;width:100%;min-height:36px;padding:8px 5px;
+    border-radius:10px;white-space:normal;font-size:.7rem;line-height:1.2;
+    overflow-wrap:normal;word-break:normal
+  }
+  .dashboard-body .ong-painel-card .ong-painel-acoes button:last-child{grid-column:1/-1}
+}
+@media(max-width:375px){
+  .dashboard-body .ong-painel-card{padding:12px 9px}
+  .dashboard-body .ong-painel-dados>div{grid-template-columns:60px minmax(0,1fr);gap:5px}
+  .dashboard-body .ong-painel-card .ong-painel-acoes{grid-template-columns:minmax(0,1fr)}
+  .dashboard-body .ong-painel-card .ong-painel-acoes button:last-child{grid-column:auto}
+}
