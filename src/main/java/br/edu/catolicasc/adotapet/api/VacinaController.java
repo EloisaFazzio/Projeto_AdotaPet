@@ -118,6 +118,20 @@ public class VacinaController {
                 .map(DadosAplicacao::of).toList();
     }
 
+    public record ResumoVacinacao(Long animalId, Long dosesRegistradas) {}
+
+    @GetMapping("/vacinacoes/resumo")
+    @Transactional(readOnly = true)
+    public List<ResumoVacinacao> resumoRede() {
+        // A equipe visualiza somente quantidades, sem documentos ou dados veterinários privados.
+        return aplicacoes.findAll().stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        v -> v.getAnimal().getId(), java.util.stream.Collectors.counting()))
+                .entrySet().stream()
+                .map(e -> new ResumoVacinacao(e.getKey(), e.getValue()))
+                .toList();
+    }
+
     @GetMapping("/vacinacoes/vencidas")
     @Transactional(readOnly = true)
     public List<DadosAplicacao> vencidas(Authentication autenticacao) {
