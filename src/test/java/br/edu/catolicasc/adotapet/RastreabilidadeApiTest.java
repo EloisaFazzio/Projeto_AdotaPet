@@ -127,7 +127,7 @@ class RastreabilidadeApiTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/usuarios/{id}/solicitacoes", dono.getId())
                 .header("Authorization", token(voluntario)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(pedido.getId()));
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
