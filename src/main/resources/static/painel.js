@@ -566,7 +566,7 @@ async function formUsuario(id) {
     field("nome","Nome completo","text",{required:true,maxlength:120,value:u?.nome})+
     field("email","E-mail","email",{required:true,maxlength:160,value:u?.email})+
     '<div class="panel-form-row">'+select("perfil","Perfil",p,u?.perfil||"ADOTANTE")+
-    field("senha","Senha "+(id?"(opcional — alterar)":"(mín. 8 caracteres)"),"password",{required:!id,minlength:8,maxlength:72})+'</div>'+
+    field("senha",id?"Nova senha":"Senha (mínimo de 8 caracteres)","password",{required:!id,minlength:8,maxlength:72})+'</div>'+
     '<div class="panel-form-row">'+field("telefone","Telefone (opcional)","text",{maxlength:20,value:u?.telefone})+
     field("cidade","Cidade (opcional)","text",{maxlength:80,value:u?.cidade})+'</div>'+
     '<div id="volunteer-ong-field" class="panel-field">'+
