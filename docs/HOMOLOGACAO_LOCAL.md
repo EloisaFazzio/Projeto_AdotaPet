@@ -42,7 +42,13 @@ $bytes = New-Object byte[] 32
 
 Copie o resultado para o campo JWT_SECRET do arquivo .env. O arquivo .env está incluído no .gitignore para não ser enviado ao GitHub.
 
-**Demonstração pronta para avaliação:** mantenha `ADOTAPET_DEMO_SEED=true` no `.env` (já vem assim no `.env.example`). Essa opção só popula dados fictícios quando o projeto é executado com o perfil `dev` e em banco local. Defina `false` para iniciar sem a carga.
+**Demonstração pronta para avaliação:** mantenha `ADOTAPET_DEMO_SEED=true` no `.env` (já vem assim no `.env.example`). Essa opção ativa a carga fictícia no perfil `dev`, utilizado pelo Docker Compose local. Defina `false` para iniciar sem essa carga. A configuração fica assim:
+
+~~~dotenv
+ADOTAPET_DEMO_SEED=true
+~~~
+
+**Não é necessário cadastrar os dados abaixo manualmente.** Em um banco novo e vazio, a aplicação prepara abrigos, animais, vacinação, perfis fictícios, solicitações, adoção e acompanhamento. O professor só precisa configurar a conta ADMIN no `.env` e abrir o painel após iniciar os contêineres.
 
 ## 3. Iniciar o site
 
@@ -83,6 +89,15 @@ Depois de iniciar com o Docker Compose e acessar o painel usando o ADMIN configu
 **Importante:** estes são exemplos didáticos, **não uma cópia dos registros reais ou demonstrativos do banco online**. As imagens enviadas para o banco online também não são transferidas pelo GitHub. Os dados locais do professor ficam independentes. O administrador pode continuar criando e alterando registros para demonstrar as operações CRUD.
 
 Para desativar o cenário automático, ajuste `ADOTAPET_DEMO_SEED=false` no `.env` antes de iniciar uma instalação nova. Essa configuração não remove dados já gravados no banco.
+
+### Se os dados não aparecerem
+
+1. Confirme que o projeto baixado é a versão mais recente da branch `main` e que `ADOTAPET_DEMO_SEED=true` está no arquivo `.env`.
+2. Execute `docker compose ps` para verificar os contêineres e `docker compose logs --tail=120 aplicacao` para conferir a inicialização.
+3. Se o banco local já contiver abrigos, animais ou solicitações, a carga automática **não será aplicada** para preservar os cadastros anteriores. Isso não representa falha.
+4. Para visualizar o cenário pré-preenchido, utilize uma instalação nova e isolada. **Não apague o volume PostgreSQL existente**: `docker compose down -v` remove dados persistentes. Faça backup antes de qualquer operação que exclua volumes.
+
+A carga local permite navegar pelos exemplos; **não reproduz automaticamente senhas demonstrativas nem imagens enviadas ao sistema online**. Para testar operações como VOLUNTARIO, cadastre uma conta local específica com senha privada pelo ADMIN.
 
 ## 5. Parar o ambiente sem perder os dados
 
