@@ -242,6 +242,7 @@ async function solicitacoes() {
     const moradia=({CASA:"Casa",APARTAMENTO:"Apartamento",OUTRO:"Outro tipo de moradia"})[p.tipoMoradia]||"Não informado";
     const foto='<img class="pedido-foto" loading="lazy" alt="Foto de '+esc(p.animal)+'" data-pedido-foto="'+Number(p.animalId)+'" data-pedido-nome="'+esc(p.animal)+'">';
     const acoes='<div class="pedido-acoes">'+
+        (p.adotanteId ? btn("Ver documentos","documentos-usuario",p.adotanteId) : "")+
         (p.status==="PENDENTE"?btn("Iniciar análise","analisar",p.id):"")+
         (p.status==="EM_ANALISE"?btn("Aprovar","aprovar",p.id):"")+
         (["PENDENTE","EM_ANALISE"].includes(p.status)?btn("Rejeitar","rejeitar",p.id,"action-danger"):"")+
@@ -453,8 +454,10 @@ async function usuarios() {
     ])));
 }
 async function documentosUsuario(id) {
-  if(!admin()) return;
-  const u=await api(f("usuarios/"+id));
+  if(!equipe()) return;
+  // Voluntários não acessam a API administrativa de usuários.
+  // O nome do adotante é obtido de solicitações autorizadas a este perfil.
+  const u=admin()?await api(f("usuarios/"+id)):{nome:"adotante"};
   const docs=await api(f("documentos-usuarios/usuario/"+id));
   const tipos=[["IDENTIFICACAO","Documento de identificação"],["RESIDENCIA","Comprovante de residência"],["FOTO_AMBIENTE","Foto do ambiente (opcional)"]];
   const checklist=tipos.map(([tipo,nome])=>{
@@ -464,18 +467,18 @@ async function documentosUsuario(id) {
   }).join("");
   const lista=docs.map(d=>'<div class="doc-arquivo"><span>'+esc(d.nomeArquivo)+'</span>'+
     '<button type="button" class="action-button" data-doc-download="'+Number(d.id)+'">Baixar</button>'+
-    '<button type="button" class="action-button action-danger" data-doc-excluir="'+Number(d.id)+'">Excluir</button></div>').join("");
+    (admin()?'<button type="button" class="action-button action-danger" data-doc-excluir="'+Number(d.id)+'">Excluir</button>':"")+'</div>').join("");
   $("form-container").innerHTML='<span class="eyebrow">AVALIAÇÃO DE ADOÇÃO</span><h2 id="form-title">Documentação de '+esc(u.nome)+'</h2>'+
-    '<p class="panel-muted">Checklist de arquivos enviados pelo adotante. Utilize apenas dados fictícios neste ambiente acadêmico.</p>'+
+    '<p class="panel-muted">Confira os documentos recebidos e as pendências para a avaliação responsável da solicitação. Os arquivos são de acesso restrito.</p>'+
     '<div class="doc-checklist">'+checklist+'</div>'+
     '<div class="doc-arquivos">'+(lista||'<p class="panel-muted">Nenhum arquivo anexado.</p>')+'</div>'+
-    '<form id="doc-upload-form" class="panel-form">'+
+    (admin()?'<form id="doc-upload-form" class="panel-form">'+
     '<div class="panel-field"><label for="doc-tipo">Documento</label><select id="doc-tipo" required><option value="IDENTIFICACAO">Documento de identificação</option><option value="RESIDENCIA">Comprovante de residência</option><option value="FOTO_AMBIENTE">Foto do ambiente</option></select></div>'+
     '<div class="panel-field"><label for="doc-arquivo">Adicionar documento ou foto (PDF, JPG ou PNG, até 2 MB)</label><input id="doc-arquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>'+
-    '<p class="panel-muted">Os anexos não são públicos. Somente o próprio adotante e administradores podem consultá-los. Não envie documentos reais neste projeto de demonstração.</p>'+
-    '<p id="doc-erro" class="panel-alert" hidden></p><button type="submit" class="btn btn-deep">Adicionar arquivo</button></form>';
+    '<p class="panel-muted">Os arquivos são privados e ficam disponíveis apenas para o adotante e a equipe autorizada a analisar a solicitação.</p>'+
+    '<p id="doc-erro" class="panel-alert" hidden></p><button type="submit" class="btn btn-deep">Adicionar arquivo</button></form>':'<p class="panel-muted">Você pode visualizar os documentos relacionados às solicitações da sua organização. O envio e a exclusão são realizados pelo adotante ou administrador.</p>');
   $("form-dialog").showModal();
-  $("doc-upload-form").addEventListener("submit",async e=>{
+  if(admin()) $("doc-upload-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const file=$("doc-arquivo").files[0],tipo=$("doc-tipo").value;
     if(!file||file.size>2*1024*1024){$("doc-erro").hidden=false;$("doc-erro").textContent="O arquivo deve ter até 2 MB.";return;}
