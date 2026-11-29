@@ -50,6 +50,27 @@ public class SolicitacaoAdocao {
     @Column(name = "aceita_documentacao", nullable = false)
     private boolean aceitaDocumentacao = false;
 
+    @Column(name="visita_agendada_em")
+    private LocalDateTime visitaAgendadaEm;
+
+    @Column(name="triagem_contato")
+    private boolean triagemContato;
+
+    @Column(name="triagem_documentos")
+    private boolean triagemDocumentos;
+
+    @Column(name="triagem_entrevista")
+    private boolean triagemEntrevista;
+
+    @Column(name="triagem_ambiente")
+    private boolean triagemAmbiente;
+
+    @Column(name="triagem_orientacoes")
+    private boolean triagemOrientacoes;
+
+    @Column(name="observacoes_triagem",length=1000)
+    private String observacoesTriagem;
+
     @Column(length = 1000)
     private String parecer;
 
@@ -172,6 +193,21 @@ public class SolicitacaoAdocao {
     public void setDisponibilidade(String v) { this.disponibilidade = v; }
     public boolean isAceitaDocumentacao() { return aceitaDocumentacao; }
     public void setAceitaDocumentacao(boolean v) { this.aceitaDocumentacao = v; }
+
+    public LocalDateTime getVisitaAgendadaEm(){return visitaAgendadaEm;}
+    public void setVisitaAgendadaEm(LocalDateTime v){visitaAgendadaEm=v;}
+    public boolean isTriagemContato(){return triagemContato;}
+    public void setTriagemContato(boolean v){triagemContato=v;}
+    public boolean isTriagemDocumentos(){return triagemDocumentos;}
+    public void setTriagemDocumentos(boolean v){triagemDocumentos=v;}
+    public boolean isTriagemEntrevista(){return triagemEntrevista;}
+    public void setTriagemEntrevista(boolean v){triagemEntrevista=v;}
+    public boolean isTriagemAmbiente(){return triagemAmbiente;}
+    public void setTriagemAmbiente(boolean v){triagemAmbiente=v;}
+    public boolean isTriagemOrientacoes(){return triagemOrientacoes;}
+    public void setTriagemOrientacoes(boolean v){triagemOrientacoes=v;}
+    public String getObservacoesTriagem(){return observacoesTriagem;}
+    public void setObservacoesTriagem(String v){observacoesTriagem=v;}
 
     public String getParecer() {
         return parecer;
