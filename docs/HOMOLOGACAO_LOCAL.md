@@ -148,17 +148,17 @@ docker ps --format "table {{.Names}}\t{{.Ports}}"
 
 Procure pela indicação `8080->8080` ou `127.0.0.1:8080->8080`. Se ela aparecer, leia o **nome do contêiner na primeira coluna**.
 
-**Passo 4.** Se o ocupante for **um contêiner antigo do AdotaPet que você reconhece**, pare exclusivamente esse contêiner:
+**Passo 4.** Se a porta 8080 estiver ocupada, identifique **qual aplicativo está usando a porta** antes de continuar. Isso não significa que exista uma instalação anterior do AdotaPet; pode ser qualquer programa do computador.
+
+- **Se a porta estiver livre:** não é necessário parar nenhum aplicativo. Vá diretamente ao passo 5.
+- **Se outro aplicativo estiver usando a porta:** encerre-o pela interface normal do próprio programa, **somente se você souber o que é e puder fechá-lo com segurança**.
+- **Se o Docker mostrar um contêiner usando a porta 8080:** verifique o nome na saída de `docker ps`. Somente se tiver certeza de que é um contêiner seu, que pode ser interrompido, execute:
 
 ~~~powershell
 docker stop NOME_DO_CONTAINER
 ~~~
 
-Substitua `NOME_DO_CONTAINER` pelo nome que você encontrou no passo anterior. **Não digite literalmente `NOME_DO_CONTAINER`.**
-
-**Outra maneira, para uma instalação anterior que você conhece:** abra o PowerShell na **pasta do projeto antigo** e execute `docker compose down` (sem `-v`). Se a instalação antiga tiver sido iniciada com `-p NOME`, use `docker compose -p NOME down`, substituindo `NOME` pelo identificador usado nela. Isso encerra os contêineres daquela instalação **sem apagar o volume do banco**.
-
-**Se o ocupante não for o AdotaPet:** identifique o programa antes de fechá-lo. Feche-o pelo método normal do próprio aplicativo, se isso for seguro. **Não use `Stop-Process -Force` nem `docker system prune` indiscriminadamente.**
+Substitua `NOME_DO_CONTAINER` pelo nome exibido pelo Docker; não digite esse texto literalmente. **Se não reconhecer o aplicativo ou contêiner, não o interrompa.** Nesse caso, solicite ajuda a alguém responsável pelo computador antes de prosseguir. Não use comandos para apagar contêineres, volumes ou bancos de dados.
 
 **Passo 5.** Repita a verificação:
 
@@ -271,7 +271,7 @@ Confira se o Docker Desktop está instalado, aberto e funcionando. Feche e reabr
 
 ### C. A porta 8080 está ocupada
 
-Siga a **[seção 5.1 — verificar e liberar a porta 8080](#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar)**. Ela mostra como verificar o PID, identificar o contêiner do Docker e parar apenas o programa antigo com segurança. A seguir, confirme o mapeamento conforme a **[seção 5.4](#54-confirmar-que-a-porta-correta-foi-usada)**.
+Siga a **[seção 5.1 — verificar e liberar a porta 8080](#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar)**. Ela mostra como verificar o PID, identificar o aplicativo ou contêiner responsável e decidir com segurança se ele pode ser encerrado. A seguir, confirme o mapeamento conforme a **[seção 5.4](#54-confirmar-que-a-porta-correta-foi-usada)**.
 
 **Lembrete:** a porta 8080 é **local**. Ela pode estar disponível em um computador e ocupada em outro. Não existe uma garantia de disponibilidade feita pelo GitHub; a verificação depende do computador usado.
 
@@ -287,7 +287,7 @@ Siga a **[seção 5.1 — verificar e liberar a porta 8080](#51-verificar-se-a-p
 docker compose -p adotapet-avaliacao up --build -d
 ~~~
 
-**Atenção:** o comando padrão deste guia já usa `-p adotapet-entrega2026` para isolar o banco novo. Se uma instalação antiga continuar usando a porta 8080, a instalação nova não conseguirá ocupar a mesma porta. Execute `docker ps` para identificar o contêiner antigo e pare **somente** aquele contêiner com `docker stop NOME_DO_CONTAINER` (substitua pelo nome real). Se preferir parar toda a instalação antiga, execute `docker compose down` na pasta antiga, **sem `-v`**. Depois, execute novamente `docker compose -p adotapet-entrega2026 up --build -d` na pasta nova. O banco antigo será preservado.
+**Atenção:** ambientes isolados também precisam de uma porta 8080 disponível. Se ela estiver ocupada, siga a seção 5.1 para identificar o aplicativo responsável antes de prosseguir. Não interrompa programas desconhecidos nem apague volumes para liberar uma porta.
 
 **Nunca utilize `docker compose down -v` apenas para tentar corrigir o problema.** A opção `-v` remove volumes, podendo apagar cadastros locais.
 
