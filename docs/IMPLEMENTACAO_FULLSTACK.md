@@ -1,6 +1,6 @@
 # AdotaPet — desenvolvimento full stack (incremental)
 
-Desenvolvemos esta etapa do AdotaPet a partir da documentação acadêmica e do diagrama UML de oito entidades. Apresentamos abaixo a implementação full stack integrada ao projeto.
+Esta documentação registra a implementação full stack integrada ao projeto acadêmico. O [diagrama atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) representa **nove entidades JPA**, incluindo `DocumentoUsuario`; a [modelagem original](Diagrama%20de%20Classe.svg) permanece preservada como histórico.
 
 ## Tecnologias
 - Backend Java 17, Spring Boot 3.3.5, Spring Data JPA, H2 local, PostgreSQL/Supabase.
@@ -8,6 +8,9 @@ Desenvolvemos esta etapa do AdotaPet a partir da documentação acadêmica e do 
 - Frontend em HTML, CSS e JavaScript, integrado ao Spring Boot e à API no mesmo domínio.
 
 ## Executar localmente
+**Método recomendado para visitantes:** siga o [Guia público de instalação com Docker Desktop](HOMOLOGACAO_LOCAL.md); não é preciso instalar Java ou Maven separadamente.
+
+**Método alternativo para desenvolvedores (sem Docker):**
 1. Instalar Java 17 e Maven.
 2. Definir opcionalmente `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` (12+ caracteres) e `ADOTAPET_ADMIN_NAME` para criar a conta ADMIN inicial. **Não usar uma senha pública ou versioná-la.**
 3. Para tokens persistirem entre reinícios, definir `JWT_SECRET` com **32 bytes aleatórios em Base64**, por exemplo: `openssl rand -base64 32`. Sem essa variável, em desenvolvimento é criada uma chave temporária por inicialização. Com perfil `prod`, a variável é obrigatória.
@@ -55,8 +58,12 @@ Desenvolvemos esta etapa do AdotaPet a partir da documentação acadêmica e do 
 `POST /api/solicitacoes`: `{"animalId":1,"justificativa":"Tenho condições de oferecer um lar seguro e acompanhamento veterinário."}` com cabeçalho `Authorization: Bearer <token>`.
 
 ### Cuidados
-- Não existe catálogo fictício pré-carregado: animal e abrigo devem ser cadastrados por um usuário autorizado.
-- Nunca inclua foto de banco de imagens como se fosse foto real de um animal cadastrado. O modelo acadêmico ainda não possui mídia/imagens.
+- Na instalação nova com Docker, `ADOTAPET_DEMO_SEED=true` carrega um catálogo acadêmico demonstrativo de **16 animais**, com os nomes e fotografias versionados. No modo H2 sem Docker, a disponibilidade dos dados depende da configuração utilizada.
+- O projeto já possui imagens estáticas de animais e campos opcionais de mídia para `Animal` e `Vacina`. A procedência e a autorização de uso das fotografias continuam importantes para qualquer utilização real.
 - O login usa token no cabeçalho; em produção, considerar renovação e revogação, políticas de senha, limite de tentativas e monitoramento.
-- As Issues abertas registram funcionalidades ainda pendentes: gestão completa de usuários/abrigos, interface administrativa de vacinação e relatórios, OpenAPI, desempenho, LGPD e testes mais extensos.
+- Gestão de usuários e abrigos, vacinação, relatórios e OpenAPI/Swagger já constam da implementação acadêmica. Pendências de segurança, LGPD, desempenho e preparação para produção devem ser verificadas nas [Issues do repositório](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues).
 - A camada de persistência `ddl-auto=update` é adequada apenas para desenvolvimento; em produção, planejar migrações versionadas (Flyway ou Liquibase).
+
+## Evolução do fluxo de adoção e dos documentos
+
+A entidade `SolicitacaoAdocao` contempla dados de contato, moradia, experiência com animais, disponibilidade, aceite de documentação, agendamento de visita, etapas de triagem e observações. A entidade `DocumentoUsuario` mantém anexos privados vinculados ao usuário, com tipo, nome de arquivo, MIME e conteúdo binário. Consulte o [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md) e o [diagrama atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md). A existência de campos e endpoints não substitui a verificação funcional de cada fluxo na interface.
