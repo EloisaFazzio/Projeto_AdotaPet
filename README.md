@@ -187,7 +187,7 @@ Com **JDK 17 e Maven 3.9+** instalados, é possível executar `mvn spring-boot:r
 
 ## 📚 Documentação
 
-**Para conhecer o projeto:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
+**Para conhecer o projeto:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [visão geral do projeto](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
 
 
 A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
@@ -202,8 +202,8 @@ A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/
 - **[Rastreabilidade e Swagger](docs/API_RASTREABILIDADE_E_SWAGGER.md)** — endpoints adicionais da matriz.
 - **[Guia de instalação e verificação local](docs/HOMOLOGACAO_LOCAL.md)** — instruções detalhadas para qualquer pessoa iniciar o site completo com Docker Compose no Windows.
 - **[Auditoria de arquivos e entrega](docs/AUDITORIA_FINAL.md)** — classificação de arquivos ativos, redundantes e possíveis resíduos.
-- **[Triagem das Issues da entrega](docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
-- **[Marco da entrega acadêmica v1.0.0](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — resumo da versão, critérios atendidos e limitações. O PDF acadêmico da Etapa 1 foi entregue separadamente e ainda não está versionado neste repositório.
+- **[Acompanhamento das Issues(docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
+- **[Visão Geral do Projeto AdotaPet](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — resumo da versão, critérios atendidos e limitações. O PDF acadêmico da Etapa 1 foi entregue separadamente e ainda não está versionado neste repositório.
 
 ## 👩‍💻 Equipe
 
