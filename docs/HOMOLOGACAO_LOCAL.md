@@ -161,7 +161,7 @@ docker stop NOME_DO_CONTAINER
 
 Troque `NOME_DO_CONTAINER` pelo nome exato exibido na primeira coluna de `docker ps`. Não digite essas palavras literalmente. Esse comando **para o contêiner identificado, sem apagá-lo**.
 
-**Se não reconhecer o programa, PID ou contêiner, não o encerre.** Peça orientação à pessoa responsável pelo computador. Não use comandos para apagar contêineres, volumes ou bancos de dados.
+**Se não reconhecer o programa, PID ou contêiner, não o encerre.** Não use comandos para apagar contêineres, volumes ou bancos de dados.
 
 **Passo 5.** Repita a verificação:
 
