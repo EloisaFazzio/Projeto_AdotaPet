@@ -57,6 +57,10 @@ Não remover arquivos de imagens, migrations ou Java por suspeita apenas nominal
 
 ## Complemento da revisão de consistência — 22/11/2026
 
-- Confirmadas oito classes `@Entity` e seis grupos conceituais do `Diagrama de Classe.svg`.
+- Na revisão histórica de 22/11 foram documentadas oito entidades. Na conferência do código em 30/11, identificamos **nove classes `@Entity`**, incluindo `DocumentoUsuario`. O SVG original mantém seis agrupamentos conceituais, enquanto o [novo diagrama detalhado](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) representa as nove classes.
 - Corrigida omissão documental dos campos binários opcionais `imagem_dados` e de seus tipos MIME em `Animal` e `Vacina`, sem alterar o código ou remover recursos.
 - Conferidos os controladores e testes de rastreabilidade; pendências de produção e de homologação manual permanecem identificadas nas Issues.
+
+## Revisão documental de 30/11/2026
+
+Foram comparados o README, o guia de instalação, a atualização da modelagem, o mapeamento JPA e o dicionário de dados com o código atual. Mantivemos o diagrama SVG original e acrescentamos um diagrama detalhado em Mermaid; também identificamos os campos de triagem da solicitação e a entidade de documentos dos usuários. Esta auditoria de consistência documental **não equivale a nova certificação de segurança, auditoria de produção ou execução integral dos testes**. A lista histórica de arquivos excluídos foi preservada.
