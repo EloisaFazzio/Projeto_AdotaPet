@@ -202,6 +202,20 @@ ADOTAPET_DEMO_SEED=true
 
 Salve o arquivo no Bloco de Notas com **Ctrl+S** e feche a janela.
 
+**Passo 4.1 — Conferir a porta 8080 antes de iniciar (Windows).** No **mesmo PowerShell**, execute:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+docker ps --format "table {{.Names}}\t{{.Ports}}"
+```
+
+- Se o **primeiro comando não mostrar resultados**, nenhum processo TCP foi identificado escutando na porta 8080 naquele instante. Você pode prosseguir; o Docker ainda confirmará se conseguiu reservar a porta na inicialização.
+- Se mostrar uma linha, copie o número da coluna **`OwningProcess`** (PID) e execute `Get-Process -Id NUMERO_DO_PID` (trocando pelo PID exibido). Confira também a lista do **`docker ps`**: procure `8080->8080` ou `127.0.0.1:8080->8080` na coluna de portas.
+- **Se for um contêiner antigo do AdotaPet**, abra a pasta daquela instalação e use `docker compose down` (sem `-v`), **ou** pare exclusivamente o contêiner identificado com `docker stop NOME_DO_CONTAINER`. Se for outro programa, feche-o pelo próprio aplicativo depois de confirmar sua identidade. **Não encerre processos desconhecidos**, nem apague volumes ou bancos.
+- Se você não identificar o ocupante, consulte [o diagnóstico detalhado no guia](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar).
+
+**A configuração da porta já está feita no arquivo `compose.yaml`:** a linha `127.0.0.1:8080:8080` informa que o site ficará acessível em `http://localhost:8080`, somente neste computador. Não é necessário criar uma configuração de porta no `.env`.
+
 **Passo 5 — Iniciar o Docker.** Abra o **Docker Desktop**, confira que está funcionando, volte ao PowerShell da pasta do projeto e execute:
 
 ```powershell
@@ -209,7 +223,13 @@ docker compose -p adotapet-entrega2026 up --build -d
 docker compose -p adotapet-entrega2026 ps
 ```
 
-Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. Para investigar erros, execute `docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao`.
+Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. **Confirme a porta usada pela aplicação** com:
+
+```powershell
+docker compose -p adotapet-entrega2026 port aplicacao 8080
+```
+
+**Resultado esperado:** `127.0.0.1:8080` (ou formato equivalente com a porta `8080`). Esse comando só confirma o mapeamento; para verificar que o site responde, abra `http://localhost:8080` no navegador. Caso o Docker apresente `port is already allocated` ou `bind: address already in use`, a 8080 ainda está ocupada: volte ao passo 4.1. Para investigar outros erros, execute `docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao`.
 
 **Passo 6 — Abrir no navegador.** Acesse **http://localhost:8080** para visualizar os animais e **http://localhost:8080/painel.html** para entrar no painel. Faça login com o administrador criado no arquivo `.env`.
 
@@ -230,7 +250,7 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 
 **Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
 
-**Porta utilizada:** `8080` é a porta padrão do projeto. Não é necessário configurar portas alternativas ou restaurar backups para uma instalação normal. Se a porta `8080` já estiver ocupada por outra instalação, pare a aplicação anterior antes de iniciar a cópia — não execute as duas instâncias simultaneamente na mesma porta.
+**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre no computador do avaliador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se ocupada, identifique e pare somente a instalação anterior, sem apagar os dados.
 
 **Testes automatizados:** com Java 17 e Maven instalados no computador, execute `mvn test` na raiz do projeto. Os testes também são verificados pelo GitHub Actions.
 
