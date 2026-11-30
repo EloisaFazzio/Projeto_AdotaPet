@@ -69,49 +69,64 @@ O painel possui diferentes perfis para explorar as funcionalidades de gestão. A
 
 ## 🏗️ Estrutura do projeto
 
+A estrutura abaixo destaca os principais diretórios e arquivos da branch `main`. É uma visão organizada para leitura; os diretórios de frontend e backend contêm outros arquivos além dos exemplos apresentados.
+
 ```text
-src/
-└── main/
-    ├── java/br/edu/catolicasc/adotapet/
-    │   ├── AdotaPetApplication.java
-    │   ├── model/
-    │   │   └── enums/
-    │   ├── repository/
-    │   ├── api/
-    │   └── security/
-    └── resources/
-        ├── application.properties
-        └── static/
-            ├── index.html
-            ├── app.js
-            ├── styles.css
-            ├── painel.html
-            ├── painel.js
-            └── painel.css
-docs/
-pom.xml
-README.md
+Projeto_AdotaPet/
+├── src/
+│   ├── main/
+│   │   ├── java/br/edu/catolicasc/adotapet/
+│   │   │   ├── AdotaPetApplication.java
+│   │   │   ├── api/               # Controladores REST e documentação OpenAPI
+│   │   │   ├── model/             # Entidades do domínio e enumerações
+│   │   │   │   └── enums/
+│   │   │   ├── repository/        # Repositórios Spring Data JPA
+│   │   │   ├── security/          # Autenticação, autorização e JWT
+│   │   │   ├── conteudo/          # Conteúdo editável do site
+│   │   │   └── demo/             # Carga de dados de demonstração
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       └── static/           # Frontend público, painel, estilos e fotografias
+│   │           ├── index.html
+│   │           ├── app.js
+│   │           ├── styles.css
+│   │           ├── painel.html
+│   │           ├── painel.js
+│   │           ├── painel.css
+│   │           ├── imagens-pets/
+│   │           └── fotos-ongs/
+│   └── test/                      # Testes automatizados do backend
+├── docs/                          # Diagramas, modelagem e guias
+├── site-demo/                     # Redirecionamento histórico do GitHub Pages
+├── .github/workflows/             # Testes e automações do repositório
+├── Dockerfile
+├── compose.yaml
+├── .env.example
+├── pom.xml
+└── README.md
 ```
 
 ### Modelo de domínio e diagramas de classes
 
-O **Diagrama de Classe — modelo atual** representa as **nove entidades JPA** identificadas no backend e seus principais relacionamentos, incluindo os recursos acrescentados durante a evolução do AdotaPet:
+O modelo de domínio do AdotaPet contém **nove entidades JPA principais**, representadas no **Diagrama de Classe — modelo atual**:
 
-- `Abrigo` — organizações responsáveis pelos animais.
-- `Animal` — cadastro, características e situação de adoção.
-- `Usuario` — administradores, voluntários e adotantes.
+- `Abrigo` — organizações responsáveis pelo acolhimento.
+- `Animal` — cadastro, características, fotos e situação de adoção.
+- `Usuario` — contas de administradores, voluntários e adotantes.
 - `Vacina` — catálogo de vacinas.
-- `VacinacaoAnimal` — histórico de aplicações de vacinas.
-- `SolicitacaoAdocao` — pedidos, triagem e análise.
-- `Adocao` — formalização de uma solicitação aprovada.
-- `VisitaAcompanhamento` — acompanhamento após a adoção.
-- `DocumentoUsuario` — documentos associados aos usuários.
+- `VacinacaoAnimal` — histórico de aplicações em cada animal.
+- `SolicitacaoAdocao` — pedidos, informações e etapas de análise.
+- `Adocao` — formalização de solicitações aprovadas.
+- `VisitaAcompanhamento` — registro de acompanhamento pós-adoção.
+- `DocumentoUsuario` — arquivos e documentos vinculados aos usuários.
 
-**[Visualizar o Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — representação detalhada das classes, atributos e associações que constam no código.
+**[Visualizar o Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — apresenta atributos e relacionamentos dessas nove entidades.
 
-O **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** também foi preservado. Ele apresenta a proposta inicial em seis blocos conceituais: Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Os blocos resumem responsabilidades e **não equivalem a seis entidades JPA**.
+**Entidade complementar:** o backend também possui `ConteudoSite`, anotada com `@Entity` e localizada no pacote `conteudo/`. Ela armazena configurações textuais editáveis do site, por meio dos campos `chave` e `valor`, na tabela `conteudo_site`. Assim, existem **dez classes JPA anotadas com `@Entity` no backend**, sendo nove do domínio de adoção e uma dedicada ao conteúdo do site. Essa entidade complementar não integra o diagrama das nove classes centrais porque pertence a um módulo distinto; isso não significa que esteja ausente da implementação.
 
-Para compreender a evolução entre os modelos e verificar detalhes técnicos, consulte a [Atualização da Modelagem Conceitual](docs/Atualizacao-da-Modelagem.md), o [Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md) e o [Dicionário de Dados](docs/Dicion%C3%A1rio%20de%20Dados.md).
+O **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** foi preservado. Ele reúne a proposta inicial em seis blocos conceituais: Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Esses blocos representam responsabilidades e **não correspondem a seis tabelas ou entidades JPA**.
+
+Para compreender a evolução da modelagem, consulte também a [Atualização da Modelagem Conceitual](docs/Atualizacao-da-Modelagem.md), o [Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md) e o [Dicionário de Dados](docs/Dicion%C3%A1rio%20de%20Dados.md). Esses documentos detalham as nove entidades principais; `ConteudoSite` é identificada aqui como módulo complementar.
 
 ## 📋 Regras de negócio consideradas
 
@@ -202,7 +217,7 @@ A documentação técnica, os diagramas, os registros de evolução e as instru�
 - **[Rastreabilidade e Swagger](docs/API_RASTREABILIDADE_E_SWAGGER.md)** — endpoints adicionais da matriz.
 - **[Guia de instalação e verificação local](docs/HOMOLOGACAO_LOCAL.md)** — instruções detalhadas para qualquer pessoa iniciar o site completo com Docker Compose no Windows.
 - **[Auditoria de arquivos e entrega](docs/AUDITORIA_FINAL.md)** — classificação de arquivos ativos, redundantes e possíveis resíduos.
-- **[Acompanhamento das Issues(docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
+- **[Acompanhamento das Issues](docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
 - **[Visão Geral do Projeto](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — visão do sistema, histórico da versão e limitações conhecidas.
 
 ## 👩‍💻 Equipe
