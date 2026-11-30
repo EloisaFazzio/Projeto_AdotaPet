@@ -2,34 +2,73 @@
 
 ## Objetivo
 
-Reorganizamos o diagrama para apresentar as principais responsabilidades do sistema de forma mais objetiva e agrupar conceitos relacionados. Padronizamos o título como **Diagrama de Classe**, sem indicação de versão.
+Esta documentação registra a **evolução do modelo de classes** do AdotaPet, preservando o diagrama conceitual originalmente desenvolvido e apresentando sua correspondência com a implementação atual do backend. A atualização de 30/11/2026 foi conferida a partir das classes Java anotadas com `@Entity` na branch `main`.
 
-## Grupos apresentados no diagrama
+- [Diagrama de Classe original (SVG)](Diagrama%20de%20Classe.svg) — mantém a apresentação simplificada em seis blocos, importante para compreender a proposta inicial.
+- [Diagrama de Classe — modelo atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) — detalha as entidades persistentes e os relacionamentos implementados.
 
-1. **Abrigo** — dados essenciais do abrigo.
-2. **Animal** — cadastro e situação do animal.
-3. **Vacinação do Animal** — dados da vacina e informações de cada aplicação.
-4. **Usuário** — perfis de administrador, voluntário e adotante.
-5. **Processo de Adoção** — solicitação e formalização da adoção.
-6. **Acompanhamento Pós-Adoção** — visitas e observações sobre o bem-estar do animal.
+**Os diagramas têm finalidades diferentes e são complementares.** Os agrupamentos conceituais não devem ser confundidos com classes Java únicas ou com tabelas de banco de dados.
 
-## Compatibilidade com o modelo JPA
+## 1. Organização do diagrama original
 
-O agrupamento é apenas visual/conceitual. Ele não elimina nem funde as entidades implementadas no backend. O modelo JPA continua documentando oito entidades persistidas:
+O desenho original agrupa responsabilidades em seis blocos:
 
-- `Usuario`
-- `Abrigo`
-- `Animal`
-- `Vacina`
-- `VacinacaoAnimal`
-- `SolicitacaoAdocao`
-- `Adocao`
-- `VisitaAcompanhamento`
+1. **Abrigo:** identificação, localização, contato e capacidade.
+2. **Animal:** identificação, características e situação no abrigo.
+3. **Vacinação do Animal:** reúne, visualmente, o catálogo de vacinas e o histórico de aplicações.
+4. **Usuário:** cadastro e perfis de administrador, voluntário e adotante.
+5. **Processo de Adoção:** reúne a solicitação e a formalização da adoção.
+6. **Acompanhamento Pós-Adoção:** visitas e registros de bem-estar do animal.
 
-As classes `Vacina` e `VacinacaoAnimal` permanecem distintas porque o histórico precisa registrar várias aplicações de uma mesma vacina, com datas e informações próprias. Da mesma forma, `SolicitacaoAdocao` e `Adocao` representam etapas diferentes: pedido e formalização.
+A escolha original favorecia a leitura da proposta por pessoas que ainda não conheciam toda a estrutura técnica.
 
-Para detalhar a implementação, apresentamos também o [Mapeamento de Entidades JPA](Mapeamento%20de%20Entidades%20JPA.md) e o [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md) para obter o detalhamento técnico dos campos e relacionamentos.
+## 2. Evolução observada na implementação
 
-## Complemento de consistência — 22/11/2026
+No código consultado em 30/11/2026, existem **nove entidades JPA** no pacote `src/main/java/br/edu/catolicasc/adotapet/model`:
 
-As entidades `Animal` e `Vacina` possuem, além dos atributos resumidos no diagrama, campos opcionais para imagens (`imagemDados` e `imagemMime`). Essas propriedades não acrescentam classes ao modelo e estão registradas no [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md) e no [Mapeamento JPA](Mapeamento%20de%20Entidades%20JPA.md). A diferença entre diagrama conceitual e implementação detalhada é deliberada.
+| Entidade | Papel no sistema |
+| --- | --- |
+| `Abrigo` | Organização responsável pelo acolhimento dos animais |
+| `Animal` | Cadastro do animal, situação e informações de imagem |
+| `Usuario` | Contas e perfis; associação de voluntários com abrigos |
+| `Vacina` | Definição da vacina cadastrada |
+| `VacinacaoAnimal` | Registro de uma aplicação em determinado animal |
+| `SolicitacaoAdocao` | Pedido, dados de contato, justificativa, triagem e análise |
+| `Adocao` | Formalização vinculada a uma solicitação |
+| `VisitaAcompanhamento` | Registro de visita associada à adoção e ao voluntário |
+| `DocumentoUsuario` | Arquivo/documento associado a um usuário |
+
+Em relação ao desenho inicial, os principais detalhamentos são:
+
+- **Vacinação:** `Vacina` e `VacinacaoAnimal` são entidades distintas, permitindo que uma vacina seja aplicada em diferentes animais e datas.
+- **Processo de adoção:** `SolicitacaoAdocao` registra o pedido e sua avaliação; `Adocao` representa a formalização posterior. A solicitação inclui campos de triagem e agendamento de visita.
+- **Pós-adoção:** `VisitaAcompanhamento` mantém o vínculo com `Adocao` e com o voluntário responsável.
+- **Documentação:** `DocumentoUsuario`, ausente do diagrama conceitual inicial, representa documentos anexados a usuários.
+- **Imagens:** `Animal` e `Vacina` possuem campos opcionais `imagemDados` e `imagemMime`. Esses campos são atributos das entidades, não classes próprias.
+
+## 3. Relacionamentos relevantes
+
+| Origem | Destino | Associação na implementação |
+| --- | --- | --- |
+| `Abrigo` | `Animal` | Um abrigo pode ter vários animais; cada animal pertence a um abrigo |
+| `Usuario` | `Abrigo` | Muitos-para-muitos, pela tabela `voluntario_abrigo` |
+| `Animal` | `VacinacaoAnimal` | Um animal pode ter vários registros de vacinação |
+| `Vacina` | `VacinacaoAnimal` | Uma vacina pode constar em diversas aplicações |
+| `Usuario` | `SolicitacaoAdocao` | Um adotante pode criar solicitações; um analista pode analisá-las |
+| `Animal` | `SolicitacaoAdocao` | Um animal pode receber solicitações |
+| `SolicitacaoAdocao` | `Adocao` | Uma solicitação pode originar no máximo uma adoção formalizada |
+| `Adocao` | `VisitaAcompanhamento` | Uma adoção pode ter várias visitas |
+| `Usuario` | `VisitaAcompanhamento` | O voluntário é referenciado em cada visita |
+| `Usuario` | `DocumentoUsuario` | Cada documento pertence a um usuário |
+
+O diagrama detalhado é uma **representação das entidades e associações JPA**, não uma garantia de que todas as operações, validações e regras de acesso estejam desenhadas.
+
+## 4. Compatibilidade com a documentação técnica
+
+O [Mapeamento de Entidades JPA](Mapeamento%20de%20Entidades%20JPA.md) documenta as entidades e chaves de relacionamento, enquanto o [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md) descreve os campos disponíveis. Em caso de divergências entre documentos históricos e o modelo atual, as classes Java da branch `main` devem ser verificadas como referência técnica.
+
+## 5. Histórico e preservação
+
+A modelagem inicial **não foi excluída ou substituída**: o SVG permanece disponível, com os seis blocos que deram origem à apresentação acadêmica. O novo diagrama acrescenta as classes e vínculos identificados na evolução do sistema, sem modificar o código, o banco de dados ou os registros dos animais.
+
+Esta revisão atualiza a documentação, não representa uma migração do esquema ou uma nova implementação de funcionalidades.
