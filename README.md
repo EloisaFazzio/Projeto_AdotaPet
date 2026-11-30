@@ -95,7 +95,7 @@ README.md
 
 ### Modelo de domínio
 
-O resumo abaixo apresenta as **sete entidades centrais** utilizadas no cadastro e no processo de adoção:
+O resumo abaixo apresenta **sete entidades centrais** do cadastro e do processo de adoção. A modelagem persistente completa contém outras entidades de apoio e está representada no diagrama detalhado:
 
 - `Usuario`
 - `Abrigo`
@@ -105,9 +105,9 @@ O resumo abaixo apresenta as **sete entidades centrais** utilizadas no cadastro 
 - `SolicitacaoAdocao`
 - `Adocao`
 
-O acompanhamento pós-adoção também existe na implementação, mas foi omitido desta **lista resumida do README**, conforme a apresentação desejada. Para o mapeamento JPA completo e fiel ao código, consulte a [documentação técnica](docs/Mapeamento%20de%20Entidades%20JPA.md).
+O acompanhamento pós-adoção e os documentos dos usuários também estão implementados, mas não aparecem nesta **lista resumida**. Consulte o [Diagrama de Classe detalhado](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) para as nove entidades JPA e suas associações, e o [Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md) para detalhes de persistência.
 
-O diagrama agrupa visualmente as responsabilidades em seis blocos conceituais: **Abrigo**, **Animal**, **Vacinação do Animal**, **Usuário**, **Processo de Adoção** e **Acompanhamento Pós-Adoção**.
+O [diagrama original](docs/Diagrama%20de%20Classe.svg) agrupa visualmente as responsabilidades em seis blocos conceituais: **Abrigo**, **Animal**, **Vacinação do Animal**, **Usuário**, **Processo de Adoção** e **Acompanhamento Pós-Adoção**.
 
 ## 📋 Regras de negócio consideradas
 
@@ -188,7 +188,8 @@ Com **JDK 17 e Maven 3.9+** instalados, é possível executar `mvn spring-boot:r
 
 A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
 
-- **[Diagrama de Classe](docs/Diagrama%20de%20Classe.svg)** — visão conceitual das principais responsabilidades do domínio.
+- **[Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — versão detalhada com as nove entidades JPA e suas relações.
+- **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** — visão conceitual histórica em seis blocos, preservada sem alterações.
 - **[Atualização da Modelagem](docs/Atualizacao-da-Modelagem.md)** — explica os agrupamentos do diagrama e sua compatibilidade com o modelo persistente.
 - **[Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md)** — entidades, tabelas, chaves e relacionamentos.
 - **[Dicionário de Dados](docs/Dicion%C3%A1rio%20de%20Dados.md)** — campos, tipos, obrigatoriedade e restrições.
