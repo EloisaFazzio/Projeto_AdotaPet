@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 /** Registros explicitamente fictícios para homologação local; nunca habilite em produção. */
@@ -23,7 +22,6 @@ public class DemoDataBootstrap {
     ApplicationRunner dadosDemonstracao(AbrigoRepository abrigos, AnimalRepository animais,
             VacinaRepository vacinas, VacinacaoAnimalRepository aplicacoes,
             UsuarioRepository usuarios, SolicitacaoAdocaoRepository pedidos,
-            AdocaoRepository adocoes, VisitaAcompanhamentoRepository visitas,
             PasswordEncoder encoder, TransactionTemplate tx) {
         return args -> tx.executeWithoutResult(status -> {
             // Apenas um banco novo e vazio recebe o cenário fictício.
@@ -42,54 +40,65 @@ public class DemoDataBootstrap {
                 a.setCidade(locais[i][1]); a.setUf("SC"); a.setCapacidade(30);
                 rede[i] = abrigos.save(a);
             }
+            // Catálogo reproduz os 16 animais do site publicado em 29/11/2026.
+            // Nomes, espécies, descrições, abrigos e fotografias são preservados.
             String[][] pets = {
-                {"Luna","CAO","FEMEA","PEQUENO","0","","Carinhosa e tranquila, gosta de companhia."},
-                {"Thor","CAO","MACHO","GRANDE","1","","Brincalhão e cheio de energia."},
-                {"Mimi","GATO","FEMEA","PEQUENO","2","","Curiosa e acostumada a ambientes internos."},
-                {"Bento","GATO","MACHO","MEDIO","3","","Gosta de carinho e de lugares confortáveis."},
-                {"Nina","CAO","FEMEA","MEDIO","1","","Adora caminhadas e brincadeiras."},
-                {"Tobias","CAO","MACHO","PEQUENO","2","","Companheiro e sociável."},
-                {"Amora","GATO","FEMEA","PEQUENO","3","","Gatinha dócil e curiosa."},
-                {"Pipoca","OUTRA","FEMEA","PEQUENO","0","Coelho","Coelhinha calma, precisa de ambiente seguro."},
-                {"Mel","CAO","FEMEA","GRANDE","2","","Muito afetuosa e ativa."},
-                {"Batmiau","GATO","MACHO","MEDIO","0","","Sociável e atento ao ambiente."},
-                {"Fred","CAO","MACHO","MEDIO","3","","Amigável e curioso."},
-                {"Sol","OUTRA","MACHO","PEQUENO","1","Porquinho-da-índia","Pequeno e delicado, requer cuidados específicos."},
-                {"Bela","CAO","FEMEA","PEQUENO","0","","Gosta de colo e carinho."},
-                {"Chico","GATO","MACHO","PEQUENO","1","","Brinca bastante e gosta de explorar."},
-                {"Dora","CAO","FEMEA","MEDIO","2","","Esperta e muito companheira."},
-                {"Oliver","GATO","MACHO","PEQUENO","3","","Tranquilo, procura um lar acolhedor."}
+                {"Butterfly Paraguaia","CAO","FEMEA","PEQUENO","0","","A Butterfly tem nome de artista internacional, mas o maior talento é encontrar farelos num raio de três cômodos. Sua agenda é simples: café da manhã, reunião com a bolinha e aplausos antes do cochilo.","butterfly-paraguaia","true"},
+                {"Zé do Caixão","CAO","MACHO","GRANDE","1","","O Zé tem nome de quem mora num casarão misterioso, mas tem medo de aspirador de pó. Quando a máquina aparece, ele pede demissão do cargo de corajoso e se esconde atrás da primeira almofada.","ze-do-caixao","true"},
+                {"Nazaré","GATO","FEMEA","PEQUENO","2","","Nazaré não deixa passar uma novidade na vizinhança: observa tudo pela janela, registra mentalmente cada pombo e ainda olha para você como quem pergunta por que o almoço está cinco minutos atrasado.","nazare","true"},
+                {"Botox","GATO","MACHO","MEDIO","3","","Botox nasceu para a fotografia: sempre aparece com expressão de quem não aprovou a iluminação. Em casa, porém, abandona a pose de modelo por um carinho atrás da orelha e um cantinho quente.","botox","true"},
+                {"Credosvaldo","CAO","MACHO","PEQUENO","0","","Credosvaldo tem nome de contador que declara imposto de renda adiantado. Sua especialidade, no entanto, é auditar o estoque de petiscos e emitir um latido quando a despensa está abaixo da meta.","credosvaldo","true"},
+                {"Zeca Padoguinho","CAO","MACHO","PEQUENO","1","","Zeca Padoguinho não sabe fazer pão, mas conhece de longe o som de um pacote abrindo. Todos os dias ele faz inspeção na cozinha e cobra sua comissão em carinho, nunca em dinheiro.","zeca-padoguinho","true"},
+                {"Fiapo","CAO","FEMEA","PEQUENO","2","","Fiapo é cachorro, mas acredita ter tamanho de caminhão. Faz patrulhas muito sérias pelo quintal até encontrar uma folha seca; aí a investigação vira brincadeira e termina em um cochilo estratégico.","fiapo","true"},
+                {"Pinga","CAO","FEMEA","PEQUENO","3","","Pinga tem três hobbies: procurar o melhor lugar no sofá, vigiar a hora do lanche e fingir que não ouviu quando chamam para o banho. Para carinho, porém, sua audição funciona perfeitamente.","pinga","true"},
+                {"Vendida","CAO","FEMEA","MEDIO","0","","Vendida tem nome de promoção imperdível, mas ninguém leva esse amor sem assinar o contrato do carinho. Sua cláusula favorita: cafuné obrigatório e direito a acompanhar os humanos pela casa.","vendida","true"},
+                {"Batmiau","GATO","MACHO","MEDIO","1","","Batmiau trabalha no turno da noite como fiscal de barulhos suspeitos. Já investigou uma sacola, três sombras e o próprio rabo. Todos os casos foram encerrados por falta de provas e excesso de sono.","batmiau","true"},
+                {"Ximico e Ximiquinho","CAO","MACHO","MEDIO","2","","Ximico e Ximiquinho são especialistas em reuniões que poderiam ser um e-mail: um corre atrás da bolinha e o outro convoca a torcida. No fim, ambos votam por mais petiscos.","ximico-e-ximquinho","true"},
+                {"Sol","OUTRA","MACHO","PEQUENO","3","Porquinho-da-índia","Sol é um porquinho-da-índia com gosto refinado: considera uma folha de alface uma ocasião especial e recebe cada verdura como se fosse um banquete. O único problema é que a festa acaba rápido.","sol","false"},
+                {"Chiquinha","OUTRA","FEMEA","PEQUENO","0","Calopsita","Chiquinha é uma calopsita que leva a comunicação muito a sério. Faz anúncios importantes sobre a chegada do café, comenta a movimentação da casa e ainda exige que respeitem seu horário de descanso.","chiquinha","false"},
+                {"Viagra","GATO","MACHO","PEQUENO","1","","Viagra tem nome que faz a veterinária conferir a ficha duas vezes. Ele prefere ignorar a fama e se dedicar ao que realmente importa: dominar a almofada macia e ser o primeiro a notar uma caixa vazia.","viagra","true"},
+                {"Banguela","CAO","FEMEA","MEDIO","2","","Banguela tem cara de quem sabe guardar segredo, mas entrega tudo com o rabo abanando. Se você trouxer um brinquedo novo, ele organiza uma cerimônia de inauguração que dura até a hora do jantar.","banguela","true"},
+                {"Piolho Negão","GATO","MACHO","PEQUENO","3","","Piolho Negão se considera gerente do sol da tarde. Muda de cadeira conforme a luz caminha pela sala e avalia cada lugar com extrema exigência. Seu relatório diário sempre termina em ronronadas.","piolho-negao","true"}
             };
             Animal[] lista = new Animal[pets.length];
             for (int i = 0; i < pets.length; i++) {
                 String[] p = pets[i]; Animal a = new Animal();
                 a.setNome(p[0]); a.setEspecie(Especie.valueOf(p[1]));
                 a.setSexo(Sexo.valueOf(p[2])); a.setPorte(Porte.valueOf(p[3]));
-                a.setAbrigo(rede[Integer.parseInt(p[4])]); a.setRaca(p[5].isBlank()?null:p[5]);
+                a.setAbrigo(rede[Integer.parseInt(p[4])]); a.setRaca(p[5].isBlank() ? null : p[5]);
                 a.setDescricao(p[6]);
-                a.setDataNascimento(LocalDate.now().minusMonths(10 + i * 3L));
-                a.setCastrado(i % 3 == 0);
+                a.setDataNascimento(LocalDate.of(2024, 3, 1));
+                a.setCastrado(Boolean.parseBoolean(p[8]));
+                a.setStatus(StatusAnimal.DISPONIVEL);
+                // Foto original já está versionada no repositório e empacotada no JAR.
+                String recurso = "static/imagens-pets/" + p[7] + ".webp";
+                try (var entrada = DemoDataBootstrap.class.getClassLoader().getResourceAsStream(recurso)) {
+                    if (entrada == null) throw new IllegalStateException("Foto não encontrada: " + recurso);
+                    a.setImagemDados(entrada.readAllBytes());
+                    a.setImagemMime("image/webp");
+                } catch (java.io.IOException ex) {
+                    throw new IllegalStateException("Falha ao carregar a foto: " + recurso, ex);
+                }
                 lista[i] = animais.save(a);
             }
-            String[][] nomesVacinas = {{"Antirrábica canina","CAO"}, {"V8 canina","CAO"},
-                {"Antirrábica felina","GATO"}, {"V4 felina","GATO"}};
+            // Catálogo de vacinas do site publicado, sem registros inventados.
+            String[][] nomesVacinas = {
+                {"Vacina antirrábica canina","CAO"},
+                {"Vacina polivalente canina (V8)","CAO"},
+                {"Vacina polivalente felina (V4)","GATO"}
+            };
             Vacina[] catalogo = new Vacina[nomesVacinas.length];
             for (int i = 0; i < nomesVacinas.length; i++) {
                 Vacina vacina = new Vacina(); vacina.setNome(nomesVacinas[i][0]);
-                vacina.setEspecieAlvo(Especie.valueOf(nomesVacinas[i][1])); vacina.setIntervaloDias(365);
+                vacina.setEspecieAlvo(Especie.valueOf(nomesVacinas[i][1]));
                 catalogo[i] = vacinas.save(vacina);
             }
-            for (int i = 0; i < 8; i++) {
-                Animal a = lista[i];
-                Vacina v = a.getEspecie() == Especie.CAO ? catalogo[i % 2] :
-                           a.getEspecie() == Especie.GATO ? catalogo[2 + (i % 2)] : null;
-                if (v == null) continue;
-                VacinacaoAnimal dose = new VacinacaoAnimal(); dose.setAnimal(a); dose.setVacina(v);
-                dose.setDataAplicacao(LocalDate.now().minusDays(35 + i * 12));
-                dose.setProximaDose(dose.getDataAplicacao().plusDays(365));
-                dose.setVeterinario("Profissional fictício — demonstração");
-                aplicacoes.save(dose);
-            }
+            VacinacaoAnimal dose = new VacinacaoAnimal();
+            dose.setAnimal(lista[7]); // Pinga: vacinação demonstrativa presente no site.
+            dose.setVacina(catalogo[0]);
+            dose.setDataAplicacao(LocalDate.of(2026, 11, 29));
+            dose.setVeterinario("Registro demonstrativo — sem comprovação veterinária");
+            aplicacoes.save(dose);
             // Voluntário fictício vinculado a um abrigo; senha aleatória não divulgada.
             Usuario voluntario = new Usuario();
             voluntario.setNome("Voluntário demonstrativo");
@@ -99,40 +108,32 @@ public class DemoDataBootstrap {
             voluntario.setCidade("Jaraguá do Sul");
             voluntario.getAbrigos().add(rede[0]);
             usuarios.save(voluntario);
-            // Diferentes situações do processo para demonstração das telas e relatórios.
-            lista[4].setStatus(StatusAnimal.EM_TRATAMENTO);
-            animais.save(lista[4]);
-            // Tutores fictícios não recebem senha pública ou compartilhada.
-            for (int i = 0; i < 4; i++) {
-                Usuario tutor = new Usuario();
-                tutor.setNome("Tutor demonstrativo " + (i + 1));
-                tutor.setEmail("tutor-demo-" + (i+1) + "@example.invalid");
-                tutor.setSenhaHash(encoder.encode(UUID.randomUUID().toString()));
-                tutor.setPerfil(Perfil.ADOTANTE); tutor.setAtivo(true);
-                tutor.setCidade(locais[i][1]); usuarios.save(tutor);
-                SolicitacaoAdocao pedido = new SolicitacaoAdocao();
-                pedido.setAdotante(tutor); pedido.setAnimal(lista[i]);
-                pedido.setJustificativa("Tenho interesse em conhecer o animal e seguir todas as etapas da adoção responsável.");
-                if (i < 3) {
-                    pedido.iniciarAnalise(voluntario);
-                    pedido.setTriagemContato(true);
-                    pedido.setTriagemEntrevista(true);
-                    pedido.setObservacoesTriagem("Triagem fictícia para demonstração acadêmica.");
-                    if (i == 0) pedido.aprovar(voluntario, "Aprovada para demonstração.");
-                    if (i == 2) pedido.rejeitar(voluntario, "Não aprovada para demonstração.");
-                }
-                pedidos.save(pedido);
-                if (i == 0) {
-                    Adocao adocao = Adocao.formalizar(pedido, true,
-                            "Termo fictício assinado para a apresentação acadêmica.");
-                    adocao.setDataAdocao(LocalDate.now().minusDays(7));
-                    adocoes.save(adocao);
-                    VisitaAcompanhamento visita = adocao.registrarVisita(voluntario,
-                            LocalDate.now().minusDays(2),
-                            "Acompanhamento fictício: animal bem cuidado.", true);
-                    visitas.save(visita);
-                }
-            }
+            // Solicitações demonstrativas compatíveis com os status exibidos no site.
+            // Sem copiar nomes, e-mails ou informações de contato de pessoas.
+            Usuario tutorRejeitado = novoTutor(usuarios, encoder, "tutor-demo-1@example.invalid");
+            SolicitacaoAdocao rejeitada = new SolicitacaoAdocao();
+            rejeitada.setAdotante(tutorRejeitado); rejeitada.setAnimal(lista[11]); // Sol
+            rejeitada.setJustificativa("Solicitação fictícia para demonstração do processo.");
+            rejeitada.iniciarAnalise(voluntario);
+            rejeitada.rejeitar(voluntario, "Perfil não adequado");
+            pedidos.save(rejeitada);
+
+            Usuario tutorAnalise = novoTutor(usuarios, encoder, "tutor-demo-2@example.invalid");
+            SolicitacaoAdocao emAnalise = new SolicitacaoAdocao();
+            emAnalise.setAdotante(tutorAnalise); emAnalise.setAnimal(lista[1]); // Zé do Caixão
+            emAnalise.setJustificativa("Solicitação fictícia de adoção responsável.");
+            emAnalise.iniciarAnalise(voluntario);
+            pedidos.save(emAnalise);
         });
     }
+    private static Usuario novoTutor(UsuarioRepository usuarios, PasswordEncoder encoder, String email) {
+        Usuario tutor = new Usuario();
+        tutor.setNome("Adotante demonstrativo");
+        tutor.setEmail(email);
+        tutor.setSenhaHash(encoder.encode(UUID.randomUUID().toString()));
+        tutor.setPerfil(Perfil.ADOTANTE);
+        tutor.setAtivo(true);
+        return usuarios.save(tutor);
+    }
+
 }
