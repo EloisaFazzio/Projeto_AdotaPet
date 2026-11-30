@@ -53,19 +53,25 @@ O painel possui diferentes perfis para explorar as funcionalidades de gestão. A
 
 ## 🧰 Tecnologias
 
-**Hospedagem online:** Render Static Site gratuito (frontend) + Render Free (Spring Boot/Java 17, backend) + Neon Free (PostgreSQL). O GitHub Pages mantém apenas um encaminhamento do endereço anterior para o site oficial, via [`site-demo/`](site-demo/).
+As tecnologias abaixo foram conferidas com o `pom.xml`, o `Dockerfile`, o `compose.yaml`, o `package.json` e a configuração atual do backend.
 
+| Camada | Tecnologias utilizadas |
+| --- | --- |
+| **Backend** | Java 17, Spring Boot 3.3.5 e API REST |
+| **Persistência** | Spring Data JPA, Hibernate e PostgreSQL |
+| **Banco local alternativo** | H2 em memória, usado quando a aplicação é iniciada sem uma conexão PostgreSQL configurada |
+| **Segurança** | Spring Security, autenticação JWT (`jjwt`) e BCrypt |
+| **Validação** | Jakarta Bean Validation |
+| **Documentação da API** | OpenAPI/Swagger UI (`springdoc-openapi` 2.6.0) |
+| **Frontend** | HTML, CSS e JavaScript, sem framework de interface obrigatório |
+| **Build e dependências** | Apache Maven |
+| **Execução local recomendada** | Docker Desktop, Docker Compose e PostgreSQL 16 |
+| **Testes** | JUnit, Spring Boot Test, Spring Security Test e Playwright para testes de navegador |
+| **Automação** | GitHub Actions |
 
-- **Java 17**
-- **Spring Boot 3.3.5**
-- **Spring Data JPA / Hibernate**
-- **Maven**
-- **Docker Desktop / Docker Compose** para execução local com PostgreSQL
-- **HTML, CSS e JavaScript** no site público e no painel da ONG
-- **H2** para execução local por padrão
-- **PostgreSQL** para ambiente configurado, incluindo Supabase
-- **Bean Validation**
-- **JUnit / Spring Boot Test** para testes
+**Hospedagem do site:** o frontend público está no **Render Static Site**; a API Spring Boot utiliza um serviço Render separado, conectado ao banco **PostgreSQL no Neon**. O **GitHub Pages** mantém apenas o redirecionamento do endereço anterior, por meio de `site-demo/`. A plataforma **Supabase** aparece como possibilidade histórica de configuração de PostgreSQL, mas **não é o banco do ambiente online descrito nesta versão**.
+
+**Observação sobre a execução:** com Docker Compose, não é necessário instalar Java, Maven ou Visual Studio Code separadamente para iniciar o sistema; essas ferramentas só são necessárias em fluxos de desenvolvimento que as utilizem diretamente.
 
 ## 🏗️ Estrutura do projeto
 
