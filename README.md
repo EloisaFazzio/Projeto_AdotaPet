@@ -48,7 +48,7 @@ O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A e
 - **Site:** https://adotapet-site.onrender.com/
 - **Painel:** https://adotapet-site.onrender.com/painel.html
 - **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha demonstrativa do voluntário atende ao mínimo atual de oito caracteres para novos cadastros.
-- **Para executar no computador do professor:** o ZIP não inclui o banco de dados online nem contas já existentes. A conta ADMIN local é criada com os valores do `.env`. O Docker Compose cria uma demonstração fictícia pronta, incluindo voluntário vinculado a abrigo; contas adicionais utilizam senhas aleatórias e não são acessos compartilhados. Para entrar como voluntário, crie uma conta de teste com senha própria.
+- **Para executar no computador do professor:** a conta ADMIN local é criada com os valores escolhidos no `.env`. O Docker Compose carrega o catálogo acadêmico com os nomes e as fotografias originais dos 16 animais. Um voluntário fictício é incluído sem senha pública; para testar o acesso VOLUNTARIO, crie um usuário local de teste com senha própria. As credenciais do site online não são transferidas para a instalação.
 - **Segurança:** estas credenciais estão publicadas por escolha da equipe para demonstração. Qualquer pessoa que leia o README poderá tentar utilizá-las. Não reutilize essas senhas em outras contas e altere-as após a avaliação.
 
 ## 🧰 Tecnologias
@@ -170,39 +170,65 @@ jdbc:postgresql://<host>:5432/<database>
 
 Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para estudar e executar o projeto localmente. O download inclui frontend, backend Spring Boot, testes e documentação. **Não inclui os registros de um banco PostgreSQL já utilizado, credenciais ou arquivos privados**: cada pessoa inicia seu próprio ambiente.
 
-### Instalação recomendada — Docker Desktop
+### Instalação recomendada — Docker Desktop (passo a passo)
 
-1. Acesse [o repositório no GitHub](https://github.com/EloisaFazzio/Projeto_AdotaPet), selecione a branch `main` e clique em **Code → Download ZIP**.
-2. Extraia o ZIP e **abra a pasta que contém `pom.xml`, `compose.yaml` e `.env.example`**. Algumas extrações criam uma pasta `Projeto_AdotaPet-main` dentro de outra.
-3. Abra o PowerShell nessa pasta seguindo o passo a passo logo abaixo e crie seu arquivo local de configuração:
+**Não é necessário abrir o VS Code nem instalar Java 17 separadamente.** Você precisa de **Docker Desktop aberto** e de um navegador (Chrome ou Edge). O Docker prepara o Java e o PostgreSQL dentro dos contêineres.
 
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
-   ```
+**Passo 1 — Baixar o projeto.** Abra [o repositório no GitHub](https://github.com/EloisaFazzio/Projeto_AdotaPet), confira que a branch selecionada é **`main`**, clique em **Code → Download ZIP** e aguarde o arquivo chegar à pasta **Downloads**.
 
-**Como abrir essa pasta no PowerShell (Windows 11), sem precisar do VS Code:**
+**Passo 2 — Extrair o ZIP.** No Explorador de Arquivos do Windows, entre em **Downloads**, clique com o botão direito no ZIP e escolha **Extrair Tudo → Extrair**. Abra a pasta extraída até localizar os arquivos **`pom.xml`, `compose.yaml` e `.env.example`**. Se houver uma pasta com o mesmo nome dentro de outra, entre na mais interna até encontrar os três arquivos. **Não execute o projeto diretamente de dentro do ZIP.**
 
-1. Após **Code → Download ZIP**, abra a pasta **Downloads** no Explorador de Arquivos do Windows.
-2. Clique com o botão direito no arquivo `Projeto_AdotaPet-main.zip` e escolha **Extrair Tudo**. Entre na pasta extraída.
-3. **Abra a pasta interna que contém os arquivos `pom.xml`, `compose.yaml` e `.env.example`.** Se houver duas pastas com o nome `Projeto_AdotaPet-main`, entre na segunda até encontrar esses arquivos.
-4. Clique **uma vez na barra de endereço**, no topo do Explorador de Arquivos (onde aparece o caminho da pasta). Apague ou substitua o caminho digitando `powershell` e pressione **Enter**.
-5. Uma janela do **Windows PowerShell** será aberta **já dentro da pasta correta**. Confirme executando `dir compose.yaml`: se o arquivo aparecer, pode continuar com os comandos abaixo. Se aparecer um erro de arquivo não encontrado, abra a pasta correta e repita.
-6. **Não precisa abrir o projeto no Visual Studio Code** para executar com Docker.
+**Passo 3 — Abrir o PowerShell na pasta correta.**
 
-4. Preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` e, se desejar, `ADOTAPET_ADMIN_NAME` com **valores próprios e privados**. Para visualizar o projeto com cadastros fictícios prontos, **mantenha `ADOTAPET_DEMO_SEED=true` no `.env`** (valor sugerido no `.env.example`). O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md) explica como gerar o segredo JWT e as exigências das credenciais.
-5. Abra o Docker Desktop e, no PowerShell, execute:
+1. Com a pasta contendo os três arquivos aberta no Explorador de Arquivos, clique na **barra de endereço no topo da janela**, onde aparece o caminho da pasta.
+2. Digite `powershell` e pressione **Enter**. O terminal será aberto na pasta correta.
+3. No PowerShell, digite `dir compose.yaml` e pressione **Enter**. O nome do arquivo deve aparecer na tela. Caso contrário, volte ao Explorador e encontre a pasta correta.
+4. Todos os comandos seguintes devem ser digitados nesse PowerShell. **Não precisa abrir o VS Code.**
 
-   ```powershell
-   docker compose up --build -d
-   docker compose logs -f aplicacao
-   ```
+**Passo 4 — Criar o arquivo de configuração.** Digite os dois comandos abaixo, um por vez, pressionando **Enter** após cada um:
 
-6. Quando a aplicação iniciar, acesse **http://localhost:8080** (site) ou **http://localhost:8080/painel.html** (painel administrativo). Use as credenciais de administrador criadas no `.env`. Para encerrar a visualização dos logs, pressione **Ctrl+C**; os contêineres continuam em execução.
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-**Banco de dados e catálogo preparados para o professor:** o Docker Compose cria um PostgreSQL independente e, em um banco novo, preenche automaticamente o `DemoDataBootstrap` no perfil `dev`, com **4 abrigos, 16 animais, vacinas, aplicações, usuários fictícios, solicitações em diferentes etapas, uma adoção e uma visita de acompanhamento**. Basta entrar no painel como ADMIN (credenciais definidas no `.env`) para explorar as funcionalidades, sem cadastrar tudo do zero. Os registros são **fictícios** e não copiam dados, fotografias enviadas ou senhas do banco online. Para iniciar sem dados fictícios, ajuste `ADOTAPET_DEMO_SEED=false` no `.env`. A carga não sobrescreve dados existentes. Consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+No Bloco de Notas aberto, preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` (mínimo de 12 caracteres) e `ADOTAPET_ADMIN_NAME`. Use credenciais particulares para essa instalação, **sem publicá-las**. O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md#4-preparar-as-configurações-do-sistema) ensina, comando por comando, como gerar o `JWT_SECRET` com segurança.
 
-**Roteiro de visualização para o professor (sem cadastramento inicial):** depois de entrar com ADMIN no painel, visite **Abrigos → Usuários/Equipe → Animais → Vacinas/Vacinações → Solicitações → Adoções → Relatórios**. O cenário demonstrativo também contém uma visita de acompanhamento. No catálogo público, visualize os animais disponíveis. Os dados são criados **somente quando o banco local está vazio**. Se uma instalação anterior já contém cadastros, mantê-los é mais seguro do que apagar volumes; para uma avaliação com dados demonstrativos, use uma instalação local nova e isolada. **Não utilize `docker compose down -v` em um banco com dados que queira preservar.** Veja o [roteiro detalhado no guia de homologação](docs/HOMOLOGACAO_LOCAL.md#4-demonstração-para-o-professor--sem-cadastrar-tudo-do-zero).
+Para carregar automaticamente os animais e as fotos que aparecem no site publicado, mantenha a linha abaixo no `.env`:
+
+```dotenv
+ADOTAPET_DEMO_SEED=true
+```
+
+Salve o arquivo no Bloco de Notas com **Ctrl+S** e feche a janela.
+
+**Passo 5 — Iniciar o Docker.** Abra o **Docker Desktop**, confira que está funcionando, volte ao PowerShell da pasta do projeto e execute:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. Para investigar erros, execute `docker compose logs --tail=120 aplicacao`.
+
+**Passo 6 — Abrir no navegador.** Acesse **http://localhost:8080** para visualizar os animais e **http://localhost:8080/painel.html** para entrar no painel. Faça login com o administrador criado no arquivo `.env`.
+
+### O que aparece pronto para o professor
+
+Na primeira execução **com um banco local vazio**, a instalação prepara **os 16 animais que aparecem no site acadêmico online**, preservando os nomes, histórias, espécies, abrigos e arquivos de foto que estão versionados no repositório:
+
+- **Animais:** Butterfly Paraguaia, Zé do Caixão, Nazaré, Botox, Credosvaldo, Zeca Padoguinho, Fiapo, Pinga, Vendida, Batmiau, Ximico e Ximiquinho, Sol, Chiquinha, Viagra, Banguela e Piolho Negão.
+- **Abrigos:** os quatro abrigos acadêmicos Lar Amigo Jaraguá, Patas de Schroeder, Rede Animal Guaramirim e Cuidado em Corupá.
+- **Vacinação:** as três vacinas do catálogo acadêmico e o registro de vacinação demonstrativo da Pinga.
+- **Solicitações:** dois registros de exemplo, uma solicitação rejeitada e outra em análise, sem expor dados pessoais dos adotantes online.
+
+**É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar mais etapas de adoção, o professor poderá usar a interface com dados fictícios.
+
+**Se ainda aparecerem os nomes antigos:** o Docker pode estar preservando um volume de banco de outra instalação, mesmo depois de descartar o ZIP. A carga automática **não modifica bancos que já possuam animais, abrigos ou solicitações**. Para testar sem perder dados anteriores, siga a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos), que mostra como iniciar o projeto com um banco isolado. **Não use `docker compose down -v` sem backup**, pois isso pode apagar dados salvos.
+
+**Encerramento seguro:** na pasta do projeto, execute `docker compose down` para parar os serviços, mantendo os dados locais. Se usou o nome isolado `adotapet-avaliacao`, execute `docker compose -p adotapet-avaliacao down`.
+
+**Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
 
 **Porta utilizada:** `8080` é a porta padrão do projeto. Não é necessário configurar portas alternativas ou restaurar backups para uma instalação normal. Se a porta `8080` já estiver ocupada por outra instalação, pare a aplicação anterior antes de iniciar a cópia — não execute as duas instâncias simultaneamente na mesma porta.
 
