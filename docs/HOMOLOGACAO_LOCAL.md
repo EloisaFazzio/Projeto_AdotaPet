@@ -116,8 +116,6 @@ ADOTAPET_DEMO_SEED=true
 
 **4.6.** No Bloco de Notas, clique em **Arquivo → Salvar** (ou pressione **Ctrl+S**) e feche o editor.
 
-**4.7.** Não envie o conteúdo do `.env` por e-mail e não o adicione ao GitHub: ele contém senhas particulares da instalação.
-
 ## 5. Iniciar o AdotaPet com Docker
 
 ### 5.1. Verificar se a porta 8080 está livre antes de iniciar
