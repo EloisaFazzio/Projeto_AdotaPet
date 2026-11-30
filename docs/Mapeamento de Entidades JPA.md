@@ -6,12 +6,12 @@
 
 Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do repositório. O esquema físico final pode variar conforme o banco utilizado e a estratégia de geração de DDL do Hibernate.
 
-**Compatibilidade com os diagramas:** o [diagrama conceitual original](Diagrama%20de%20Classe.svg) agrupa responsabilidades em seis blocos para facilitar a leitura, enquanto o [diagrama detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) apresenta as **nove entidades JPA** verificadas na branch `main` em 30/11/2026: `Usuario`, `Abrigo`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao`, `VisitaAcompanhamento` e `DocumentoUsuario`. Os agrupamentos do SVG não fundem classes no código. O modelo distingue vacina de aplicação, solicitação de adoção formalizada e inclui documentos associados aos usuários.
+**Compatibilidade com os diagramas:** o [diagrama conceitual original](Diagrama%20de%20Classe.svg) agrupa responsabilidades em seis blocos para facilitar a leitura, enquanto o [diagrama detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) apresenta as **nove entidades JPA centrais do domínio de adoção** verificadas na branch `main` em 30/11/2026: `Usuario`, `Abrigo`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao`, `VisitaAcompanhamento` e `DocumentoUsuario`. Os agrupamentos do SVG não fundem classes no código. O modelo distingue vacina de aplicação, solicitação de adoção formalizada e inclui documentos associados aos usuários.
 
 ## 1. Convenções gerais
 
 - Cada classe anotada com `@Entity` representa uma entidade persistente.
-- As chaves primárias usam `@Id` e `@GeneratedValue(strategy = GenerationType.IDENTITY)`.
+- As nove entidades do domínio de adoção usam `@Id` e `@GeneratedValue(strategy = GenerationType.IDENTITY)`. A entidade complementar `ConteudoSite` usa chave textual definida pela aplicação, sem `@GeneratedValue`.
 - Enumerações são armazenadas como texto por meio de `@Enumerated(EnumType.STRING)`.
 - Relacionamentos que possuem `@JoinColumn` definem a coluna de chave estrangeira.
 - Campos com `nullable = false` são obrigatórios no mapeamento JPA.
@@ -30,6 +30,7 @@ Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do
 | `Adocao` | `adocao` | `id` |
 | `VisitaAcompanhamento` | `visita_acompanhamento` | `id` |
 | `DocumentoUsuario` | `documento_usuario` | `id` |
+| `ConteudoSite` (módulo complementar) | `conteudo_site` | `chave` (String) |
 
 ## 3. Mapeamento de relacionamentos
 
@@ -64,8 +65,12 @@ Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do
 
 ## 6. Campos de imagem já implementados
 
-As classes `Animal` e `Vacina` incluem `imagemDados` (`byte[]`, coluna `imagem_dados` com `columnDefinition = "bytea"`) e `imagemMime` (`String`, coluna `imagem_mime`, tamanho máximo 24). São campos **opcionais**. Os controladores `AnimalImagemController` e `VacinaImagemController` definem endpoints de mídia no backend. Esses campos não constituem entidades JPA adicionais, preservando a contagem de nove entidades JPA, incluindo `DocumentoUsuario`, e a organização do diagrama conceitual. A implementação deve ser validada conforme a configuração de banco, principalmente H2 e PostgreSQL; o site estático gratuito não serve imagens do banco.
+As classes `Animal` e `Vacina` incluem `imagemDados` (`byte[]`, coluna `imagem_dados` com `columnDefinition = "bytea"`) e `imagemMime` (`String`, coluna `imagem_mime`, tamanho máximo 24). São campos **opcionais**. Os controladores `AnimalImagemController` e `VacinaImagemController` definem endpoints de mídia no backend. Esses campos não constituem entidades JPA adicionais, preservando as nove entidades do diagrama central, incluindo `DocumentoUsuario`, e a organização conceitual. A implementação deve ser validada conforme a configuração de banco, principalmente H2 e PostgreSQL; o site estático gratuito não serve imagens do banco.
 
 ## 7. Documentos de usuários
 
 A entidade `DocumentoUsuario` registra `id`, `tipo`, `nomeArquivo`, `mime`, `conteudo` (`byte[]`) e `criadoEm` (`LocalDateTime`). Cada documento possui associação obrigatória `@ManyToOne` com `Usuario`, com chave estrangeira `usuario_id` na tabela `documento_usuario`. O armazenamento do conteúdo do documento é um atributo da entidade, não um novo relacionamento JPA.
+
+## 8. Conteúdo editável do site — entidade complementar
+
+A classe `ConteudoSite`, localizada em `src/main/java/br/edu/catolicasc/adotapet/conteudo/`, também é anotada com `@Entity` e representa a tabela `conteudo_site`. Possui `chave` (`String`, chave primária sem geração automática) e `valor` (`String`, obrigatório, `@Column(nullable=false, length=3000)`). Não possui associações JPA com as nove entidades centrais. Assim, **o backend contém dez entidades `@Entity` no total**, mas o diagrama principal representa as nove entidades do domínio de adoção.
