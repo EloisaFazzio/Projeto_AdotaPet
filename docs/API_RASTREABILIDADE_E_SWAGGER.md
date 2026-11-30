@@ -1,6 +1,6 @@
 # API AdotaPet — complemento da matriz de rastreabilidade
 
-Ampliamos a API do AdotaPet com os endpoints previstos na matriz de rastreabilidade RF x endpoint x entidade (seção 2.3 do trabalho acadêmico), seguindo o modelo UML de oito entidades e as regras de acesso.
+Ampliamos a API do AdotaPet com os endpoints previstos na matriz de rastreabilidade RF x endpoint x entidade (seção 2.3 do trabalho acadêmico), seguindo as regras de acesso e a evolução da modelagem: o [diagrama original](Diagrama%20de%20Classe.svg) mantém seis grupos conceituais, enquanto o [modelo detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) documenta nove entidades JPA, incluindo `DocumentoUsuario`.
 
 ## Endpoints adicionados
 
