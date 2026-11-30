@@ -51,7 +51,7 @@ Utilizamos **Render Static Site** para o frontend público, um serviço Render p
 
 ## Revisão de consistência do domínio — 22/11/2026
 
-- O diagrama apresenta **seis agrupamentos conceituais**, enquanto o código preserva **oito entidades JPA**. A diferença é intencional, não uma entidade omitida.
+- O [diagrama original](Diagrama%20de%20Classe.svg) apresenta **seis agrupamentos conceituais**, enquanto o [diagrama detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) documenta **nove entidades JPA**, incluindo `DocumentoUsuario`, conforme o código consultado em 30/11/2026.
 - O Dicionário de Dados e o Mapeamento JPA foram alinhados aos campos opcionais `imagem_dados` e `imagem_mime` das entidades `Animal` e `Vacina`.
 - Os endpoints de rastreabilidade especificados estão presentes nos controladores, e testes de API constam de `RastreabilidadeApiTest`; permanecem evoluções de testes/performance antes da produção.
 - Revisamos as Issues no [registro de triagem](TRIAGEM_ISSUES_ENTREGA.md). Encerramos a #16 e outras **9 Issues** relacionadas à entrega acadêmica (#2, #3, #4, #5, #6, #8, #11, #12 e #19). Mantivemos **3 abertas** (#7, #13 e #18) para evolução futura.
@@ -61,3 +61,9 @@ Utilizamos **Render Static Site** para o frontend público, um serviço Render p
 **Identificador documental:** `v1.0.0-academica`.
 
 **Tag Git e Release publicadas:** [v1.0.0-academica](https://github.com/EloisaFazzio/Projeto_AdotaPet/releases/tag/v1.0.0-academica), associadas ao commit `e6ee3ed6d1aad5dee3b9fa8e8211b56590962978`. Os testes Java e a sintaxe JavaScript foram aprovados no [workflow da Release](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/runs/44982576842). Esta é a versão identificada para a nossa entrega acadêmica.
+
+## Complemento documental — 30/11/2026
+
+A branch `main` recebeu mudanças após a publicação da tag acadêmica. O README, o guia de instalação e os documentos de modelagem foram revisados para refletir o catálogo demonstrativo de **16 animais e fotografias** carregado em uma instalação Docker nova e as **nove entidades JPA** do backend. O [diagrama conceitual original](Diagrama%20de%20Classe.svg) foi preservado, acompanhado de um [diagrama detalhado](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md). A tag `v1.0.0-academica` continua sendo uma **referência histórica** do código no commit indicado anteriormente, e não uma representação automática de todas as modificações posteriores da `main`.
+
+Esta revisão foi documental. Não representa uma nova homologação completa de segurança ou produção.
