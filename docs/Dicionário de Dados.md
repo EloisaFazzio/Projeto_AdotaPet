@@ -4,7 +4,7 @@
 **Escopo:** entidades persistentes do domínio e tabelas relacionadas  
 **Tipos:** tipos Java e tipos SQL abaixo são indicativos; o tipo SQL exato pode variar entre H2 e PostgreSQL e conforme o Hibernate.
 
-**Organização:** o dicionário acompanha as **nove entidades JPA** encontradas no código atual. Para preservar a evolução histórica, as seções seguem os seis grupos conceituais apresentados no [diagrama original](Diagrama%20de%20Classe.svg): Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Quando um grupo reúne mais de uma entidade no desenho, as entidades e suas tabelas continuam descritas separadamente para preservar todos os campos e relacionamentos do modelo JPA. Os atributos exibidos no diagrama são uma visão resumida, e aqui detalhamos os campos persistidos e os valores utilizados pela aplicação.
+**Organização:** o dicionário acompanha as **nove entidades JPA centrais do domínio de adoção**, além da entidade complementar `ConteudoSite` presente no código atual. Para preservar a evolução histórica, as seções seguem os seis grupos conceituais apresentados no [diagrama original](Diagrama%20de%20Classe.svg): Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Quando um grupo reúne mais de uma entidade no desenho, as entidades e suas tabelas continuam descritas separadamente para preservar todos os campos e relacionamentos do modelo JPA. Os atributos exibidos no diagrama são uma visão resumida, e aqui detalhamos os campos persistidos e os valores utilizados pela aplicação.
 
 ## 1. Abrigo — tabela `abrigo`
 
@@ -179,3 +179,12 @@ As entidades `Animal` e `Vacina` possuem atualmente os campos opcionais `imagemD
 - Dados pessoais devem ser acessados somente por perfis autorizados e tratados de acordo com a LGPD.
 - Restrições de negócio que envolvam múltiplos registros — como impedir solicitações ativas duplicadas ou rejeitar solicitações concorrentes — devem ser protegidas pela camada de serviço e, quando apropriado, por restrições transacionais no banco.
 - Este dicionário descreve o mapeamento encontrado no código e deve ser atualizado quando entidades, anotações ou regras forem modificadas.
+
+## 12. Conteúdo editável do site — tabela `conteudo_site`
+
+| Campo | Tipo lógico | Obrigatório | Restrições / descrição |
+| --- | --- | --- | --- |
+| `chave` | String / VARCHAR | Sim | Chave primária definida pela aplicação; não possui `@GeneratedValue` |
+| `valor` | String / VARCHAR(3000) | Sim | Texto editável do site, com `@Column(nullable=false, length=3000)` |
+
+A classe `ConteudoSite` está no pacote `conteudo/`, separada das nove entidades do domínio de adoção. Portanto, o backend possui **dez entidades JPA** no total, mas apenas as nove centrais são mostradas no diagrama de classes do processo de adoção.
