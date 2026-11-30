@@ -122,138 +122,56 @@ O diagrama agrupa visualmente as responsabilidades em seis blocos conceituais: *
 
 > A versão integrada está na `main`. Testes completos em navegador, migrações versionadas, políticas de privacidade e endurecimento de segurança são necessários antes de qualquer uso público com dados reais.
 
-## 🚀 Como executar localmente
+## 🚀 Como baixar e executar no Windows
 
-**Recomendado no Windows:** siga o [guia completo de instalação e verificação](docs/HOMOLOGACAO_LOCAL.md). Depois de baixar a branch `main`, crie o arquivo `.env` a partir de `.env.example`, configure os campos solicitados e inicie o projeto com `docker compose -p adotapet-entrega2026 up --build -d`, na pasta que contém `compose.yaml`.
+O AdotaPet pode ser acessado pelo [site público](https://adotapet-site.onrender.com/) sem instalação. Para executar **o sistema completo no próprio computador**, a opção recomendada é o **Docker Desktop**, que prepara a aplicação Java e o banco PostgreSQL. Não é necessário instalar Visual Studio Code, Java ou Maven separadamente nesse modo.
 
-### Pré-requisitos
+**Instalação resumida:**
 
-**Instalação recomendada com Docker:** Docker Desktop com Docker Compose e um navegador. **Não é necessário instalar Java, Maven ou VS Code separadamente.**
+1. Abra o [repositório](https://github.com/EloisaFazzio/Projeto_AdotaPet), selecione a branch `main` e clique em **Code → Download ZIP**.
+2. Na pasta **Downloads** do Windows, extraia o ZIP. Entre na pasta extraída até encontrar `compose.yaml`, `pom.xml` e `.env.example`.
+3. Na barra de endereço dessa pasta, digite `powershell` e pressione **Enter**. Confira a pasta com `dir compose.yaml`.
+4. Com o Docker Desktop instalado e aberto, crie e abra o arquivo de configuração:
 
-**Execução alternativa sem Docker:** exige JDK **17** e Maven **3.9 ou superior**. Para conferir essas ferramentas nessa modalidade:
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
 
-```bash
-java -version
-mvn -version
-```
+   Preencha os campos obrigatórios de banco, administrador e `JWT_SECRET` conforme o [passo a passo do guia](docs/HOMOLOGACAO_LOCAL.md#4-preparar-as-configurações-do-sistema). Mantenha `ADOTAPET_DEMO_SEED=true` para carregar o catálogo acadêmico de 16 animais com fotografias. Salve o arquivo.
+5. **Antes de iniciar**, confira se a porta 8080 está disponível:
 
-Na raiz do projeto, para executar **sem Docker**, use:
+   ```powershell
+   Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+   ```
 
-```powershell
-mvn spring-boot:run
-```
+   Se aparecer um processo na porta 8080, use o [guia de diagnóstico](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar) para identificá-lo e verificar se pode ser encerrado. Não interrompa programas desconhecidos.
+6. No mesmo PowerShell, execute os comandos abaixo, um de cada vez:
 
-Por padrão, a aplicação utiliza um banco **H2 em memória** no modo de compatibilidade com PostgreSQL. A configuração é definida em `src/main/resources/application.properties`. Nesse modo, os cadastros não são preservados após encerrar a aplicação. Para testar com dados persistentes e conta administradora, utilize o procedimento com Docker Compose e `.env` descrito no [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+   ```powershell
+   docker compose -p adotapet-entrega2026 config --quiet
+   docker compose -p adotapet-entrega2026 up --build -d
+   docker compose -p adotapet-entrega2026 ps
+   ```
 
-### Usar PostgreSQL ou Supabase
+   Se não houver erros, confirme a porta com `docker compose -p adotapet-entrega2026 port aplicacao 8080`. A aplicação deve estar publicada em `127.0.0.1:8080`. Estar em execução não garante, por si só, que o navegador já receba uma resposta.
+7. Abra **http://localhost:8080** para visualizar o site e **http://localhost:8080/painel.html** para acessar o painel usando a conta administradora configurada no `.env`.
 
-Configure as variáveis de ambiente antes de iniciar a aplicação:
-
-| Variável | Descrição |
-| --- | --- |
-| `DB_URL` | URL JDBC do banco PostgreSQL |
-| `DB_USER` | Usuário do banco |
-| `DB_PASSWORD` | Senha do banco |
-
-Exemplo de formato para `DB_URL`:
-
-```text
-jdbc:postgresql://<host>:5432/<database>
-```
-
-
-**Versão disponível para download:** o frontend e o backend estão integrados na branch `main`. Há testes automatizados de Java, frontend, integração HTTP/navegador e [instalação limpa com Docker Compose + PostgreSQL](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml). Para executar em seu computador, siga as instruções abaixo. A instalação utiliza banco próprio e **não** copia dados nem senhas do ambiente online. Verifique os resultados no próprio computador, pois portas e configurações locais variam.
-
-## ✅ Baixar e executar o AdotaPet do GitHub (Windows)
-
-Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para estudar e executar o projeto localmente. O download inclui frontend, backend Spring Boot, testes e documentação. **Não inclui os registros de um banco PostgreSQL já utilizado, credenciais ou arquivos privados**: cada pessoa inicia seu próprio ambiente.
-
-### Instalação recomendada — Docker Desktop (passo a passo)
-
-**Não é necessário abrir o VS Code nem instalar Java 17 separadamente.** Você precisa de **Docker Desktop aberto** e de um navegador (Chrome ou Edge). O Docker prepara o Java e o PostgreSQL dentro dos contêineres.
-
-**Passo 1 — Baixar o projeto.** Abra [o repositório no GitHub](https://github.com/EloisaFazzio/Projeto_AdotaPet), confira que a branch selecionada é **`main`**, clique em **Code → Download ZIP** e aguarde o arquivo chegar à pasta **Downloads**.
-
-**Passo 2 — Extrair o ZIP.** No Explorador de Arquivos do Windows, entre em **Downloads**, clique com o botão direito no ZIP e escolha **Extrair Tudo → Extrair**. Abra a pasta extraída até localizar os arquivos **`pom.xml`, `compose.yaml` e `.env.example`**. Se houver uma pasta com o mesmo nome dentro de outra, entre na mais interna até encontrar os três arquivos. **Não execute o projeto diretamente de dentro do ZIP.**
-
-**Passo 3 — Abrir o PowerShell na pasta correta.**
-
-1. Com a pasta contendo os três arquivos aberta no Explorador de Arquivos, clique na **barra de endereço no topo da janela**, onde aparece o caminho da pasta.
-2. Digite `powershell` e pressione **Enter**. O terminal será aberto na pasta correta.
-3. No PowerShell, digite `dir compose.yaml` e pressione **Enter**. O nome do arquivo deve aparecer na tela. Caso contrário, volte ao Explorador e encontre a pasta correta.
-4. Todos os comandos seguintes devem ser digitados nesse PowerShell. **Não precisa abrir o VS Code.**
-
-**Passo 4 — Criar o arquivo de configuração.** Digite os dois comandos abaixo, um por vez, pressionando **Enter** após cada um:
+**Para encerrar sem excluir o banco local**, execute na pasta do projeto:
 
 ```powershell
-Copy-Item .env.example .env
-notepad .env
+docker compose -p adotapet-entrega2026 down
 ```
 
-No Bloco de Notas aberto, preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` (mínimo de 12 caracteres) e `ADOTAPET_ADMIN_NAME`. Use credenciais particulares para essa instalação, **sem publicá-las**. O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md#4-preparar-as-configurações-do-sistema) ensina, comando por comando, como gerar o `JWT_SECRET` com segurança.
+### O que está disponível na instalação local?
 
-Para carregar automaticamente os animais e as fotos que aparecem no site publicado, mantenha a linha abaixo no `.env`:
+Uma instalação nova, com banco vazio e `ADOTAPET_DEMO_SEED=true`, carrega **16 animais acadêmicos com nomes, descrições, espécies, abrigos e fotografias do catálogo consultado em 29/11/2026**, além de registros fictícios para explorar o sistema. Não ocorre sincronização automática com o banco online, nem transferência de contas e dados pessoais. O catálogo publicado pode ser alterado após essa data.
 
-```dotenv
-ADOTAPET_DEMO_SEED=true
-```
+**[Leia o Guia público de instalação, execução e verificação](docs/HOMOLOGACAO_LOCAL.md)** para instruções explicadas em mínimos detalhes, geração do `JWT_SECRET`, verificação da porta 8080, solução de erros e conferência dos animais. O guia é indicado especialmente para quem nunca utilizou PowerShell ou Docker.
 
-Salve o arquivo no Bloco de Notas com **Ctrl+S** e feche a janela.
+### Opção para desenvolvedores: executar sem Docker
 
-**Passo 4.1 — Conferir a porta 8080 antes de iniciar (Windows).** No **mesmo PowerShell**, execute:
-
-```powershell
-Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
-docker ps --format "table {{.Names}}\t{{.Ports}}"
-```
-
-- Se o **primeiro comando não mostrar resultados**, nenhum processo TCP foi identificado escutando na porta 8080 naquele instante. Você pode prosseguir; o Docker ainda confirmará se conseguiu reservar a porta na inicialização.
-- Se mostrar uma linha, copie o número da coluna **`OwningProcess`** (PID) e execute `Get-Process -Id NUMERO_DO_PID` (trocando pelo PID exibido). Confira também a lista do **`docker ps`**: procure `8080->8080` ou `127.0.0.1:8080->8080` na coluna de portas.
-- **Se a porta estiver ocupada**, identifique o aplicativo ou contêiner responsável antes de fazer qualquer alteração. O computador não precisa ter outra instalação do AdotaPet. O [guia detalhado](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar) mostra como encerrar um aplicativo conhecido pelo Windows ou parar um contêiner próprio pelo Docker Desktop. **Não interrompa processos desconhecidos nem apague volumes ou bancos.**
-- Se você não identificar o ocupante, consulte [o diagnóstico detalhado no guia](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar).
-
-**A configuração da porta já está feita no arquivo `compose.yaml`:** a linha `127.0.0.1:8080:8080` informa que o site ficará acessível em `http://localhost:8080`, somente neste computador. Não é necessário criar uma configuração de porta no `.env`.
-
-**Passo 5 — Iniciar o Docker.** Abra o **Docker Desktop**, confira que está funcionando, volte ao PowerShell da pasta do projeto e execute:
-
-```powershell
-docker compose -p adotapet-entrega2026 up --build -d
-docker compose -p adotapet-entrega2026 ps
-```
-
-Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. **Confirme a porta usada pela aplicação** com:
-
-```powershell
-docker compose -p adotapet-entrega2026 port aplicacao 8080
-```
-
-**Resultado esperado:** `127.0.0.1:8080` (ou formato equivalente com a porta `8080`). Esse comando só confirma o mapeamento; para verificar que o site responde, abra `http://localhost:8080` no navegador. Caso o Docker apresente `port is already allocated` ou `bind: address already in use`, a 8080 ainda está ocupada: volte ao passo 4.1. Para investigar outros erros, execute `docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao`.
-
-**Passo 6 — Abrir no navegador.** Acesse **http://localhost:8080** para visualizar os animais e **http://localhost:8080/painel.html** para entrar no painel. Faça login com o administrador criado no arquivo `.env`.
-
-### O que aparece pronto em uma instalação nova
-
-Na primeira execução **com um banco local vazio**, a instalação prepara **os 16 animais que aparecem no site acadêmico online**, preservando os nomes, histórias, espécies, abrigos e arquivos de foto que estão versionados no repositório:
-
-- **Animais:** Butterfly Paraguaia, Zé do Caixão, Nazaré, Botox, Credosvaldo, Zeca Padoguinho, Fiapo, Pinga, Vendida, Batmiau, Ximico e Ximiquinho, Sol, Chiquinha, Viagra, Banguela e Piolho Negão.
-- **Abrigos:** os quatro abrigos acadêmicos Lar Amigo Jaraguá, Patas de Schroeder, Rede Animal Guaramirim e Cuidado em Corupá.
-- **Vacinação:** as três vacinas do catálogo acadêmico e o registro de vacinação demonstrativo da Pinga.
-- **Solicitações:** dois registros de exemplo, uma solicitação rejeitada e outra em análise, sem expor dados pessoais dos adotantes online.
-
-**É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar outras etapas de adoção, qualquer pessoa pode utilizar a interface com dados fictícios.
-
-**Se o catálogo não aparecer como esperado:** confirme que `ADOTAPET_DEMO_SEED=true` está definido no `.env` e que a instalação foi iniciada com o nome `adotapet-entrega2026`. A carga demonstrativa é feita em um **banco local novo**; ela não substitui cadastros já existentes. Para diagnosticar o problema sem apagar informações, consulte a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos). **Não use `docker compose down -v` sem backup**, porque isso pode apagar dados salvos.
-
-**Encerramento seguro:** na mesma pasta do projeto, execute `docker compose -p adotapet-entrega2026 down` para parar esta instalação mantendo os dados do banco. Use o mesmo nome de projeto com que iniciou os contêineres; não misture comandos com e sem `-p`.
-
-**Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
-
-**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre em seu computador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se estiver ocupada, identifique o programa responsável antes de decidir se ele pode ser encerrado, sem apagar dados.
-
-**Testes automatizados:** com Java 17 e Maven instalados no computador, execute `mvn test` na raiz do projeto. Os testes também são verificados pelo GitHub Actions.
-
-
-> **Distinção importante:** o endereço público https://adotapet-site.onrender.com/ é um frontend estático separado da API Java/Spring Boot hospedada no Render e do PostgreSQL no Neon. O antigo GitHub Pages encaminha para o site público. É um **protótipo acadêmico com dados fictícios**, não homologado para adoções reais nem para tratamento de dados pessoais de produção.
+Com **JDK 17 e Maven 3.9+** instalados, é possível executar `mvn spring-boot:run` na raiz do projeto. Nesse modo, a aplicação utiliza por padrão um banco H2 em memória, e os registros não permanecem após encerrá-la. Para banco PostgreSQL persistente e catálogo demonstrativo, use o método recomendado com Docker.
 
 ## 🖥️ Interface web e integração
 
