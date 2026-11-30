@@ -1,4 +1,4 @@
-# AdotaPet — Marco da entrega acadêmica v1.0.0-academica
+# AdotaPet — Visão Geral do Projeto
 
 **Situação:** organizamos a versão acadêmica integrada, com demonstração pública gratuita. Publicamos a [Release v1.0.0-academica](https://github.com/EloisaFazzio/Projeto_AdotaPet/releases/tag/v1.0.0-academica) no GitHub após os testes Java e de sintaxe JavaScript aprovados.
 
@@ -15,7 +15,7 @@
 - [Pull Request #28 — integração final de frontend e backend](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28) (mesclado)
 - [Verificação de instalação limpa com Docker](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml)
 
-## Conteúdo entregue
+## Componentes e Funcionalidades
 
 1. Backend Java 17/Spring Boot 3.3.5 com API REST, JPA, H2 para desenvolvimento e PostgreSQL configurável.
 2. Frontend original responsivo, com páginas do catálogo e painel, arquivos CSS/JS e fotografias estáticas.
@@ -34,14 +34,14 @@ Para testar os perfis **ADMIN** e **VOLUNTARIO**, consulte a seção de credenci
 
 - Revisão de segurança, privacidade, migrações e testes para produção: [Issue #13](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/13).
 - Campos de imagem e rotas de upload/consulta já existem em código, porém o tratamento definitivo e a validação das mídias para uso real permanecem na [Issue #18](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/18).
-- Encerramos a [Issue #19](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/19) após confirmarmos o funcionamento do sistema local para a entrega acadêmica.
+- Encerramos a [Issue #19](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/19) após confirmarmos o funcionamento do sistema local na versão de referência do projeto.
 - A [triagem de Issues](TRIAGEM_ISSUES_ENTREGA.md) identifica critérios implementados, pendentes ou não completamente homologados, sem encerrar tarefas não comprovadas.
 
 ## Política de custos
 
 Utilizamos **Render Static Site** para o frontend público, um serviço Render para o backend e **Neon** para PostgreSQL, com execução local adicional via Docker Compose. O GitHub Pages permanece apenas como redirecionamento.
 
-## Revisão final para apresentação
+## Verificações do Projeto
 
 - Site principal: **https://adotapet-site.onrender.com/**. Endereço antigo do GitHub Pages apenas redireciona.
 - Código-fonte completo, documentação e testes automatizados mantidos no GitHub.
@@ -54,13 +54,13 @@ Utilizamos **Render Static Site** para o frontend público, um serviço Render p
 - O [diagrama original](Diagrama%20de%20Classe.svg) apresenta **seis agrupamentos conceituais**, enquanto o [diagrama detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) documenta **nove entidades JPA**, incluindo `DocumentoUsuario`, conforme o código consultado em 30/11/2026.
 - O Dicionário de Dados e o Mapeamento JPA foram alinhados aos campos opcionais `imagem_dados` e `imagem_mime` das entidades `Animal` e `Vacina`.
 - Os endpoints de rastreabilidade especificados estão presentes nos controladores, e testes de API constam de `RastreabilidadeApiTest`; permanecem evoluções de testes/performance antes da produção.
-- Revisamos as Issues no [registro de triagem](TRIAGEM_ISSUES_ENTREGA.md). Encerramos a #16 e outras **9 Issues** relacionadas à entrega acadêmica (#2, #3, #4, #5, #6, #8, #11, #12 e #19). Mantivemos **3 abertas** (#7, #13 e #18) para evolução futura.
+- Revisamos as Issues no [registro de triagem](TRIAGEM_ISSUES_ENTREGA.md). Encerramos a #16 e outras **9 Issues** relacionadas à versão de referência do projeto (#2, #3, #4, #5, #6, #8, #11, #12 e #19). Mantivemos **3 abertas** (#7, #13 e #18) para evolução futura.
 
 ## Identificação de versão
 
 **Identificador documental:** `v1.0.0-academica`.
 
-**Tag Git e Release publicadas:** [v1.0.0-academica](https://github.com/EloisaFazzio/Projeto_AdotaPet/releases/tag/v1.0.0-academica), associadas ao commit `e6ee3ed6d1aad5dee3b9fa8e8211b56590962978`. Os testes Java e a sintaxe JavaScript foram aprovados no [workflow da Release](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/runs/44982576842). Esta é a versão identificada para a nossa entrega acadêmica.
+**Tag Git e Release publicadas:** [v1.0.0-academica](https://github.com/EloisaFazzio/Projeto_AdotaPet/releases/tag/v1.0.0-academica), associadas ao commit `e6ee3ed6d1aad5dee3b9fa8e8211b56590962978`. Os testes Java e a sintaxe JavaScript foram aprovados no [workflow da Release](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/runs/44982576842). Esta é a versão identificada como marco histórico do projeto.
 
 ## Complemento documental — 30/11/2026
 
