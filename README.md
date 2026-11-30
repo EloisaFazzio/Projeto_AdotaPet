@@ -12,7 +12,7 @@ O **AdotaPet** é um projeto acadêmico de Engenharia de Software desenvolvido p
 
 **[Acessar o AdotaPet — site público oficial](https://adotapet-site.onrender.com/)**
 
-O site público utiliza **Render Static Site** (gratuito, não hiberna), preservando a identidade visual AdotaPet. A API Java/Spring Boot permanece em outro serviço Render, com banco PostgreSQL no **Neon**. A página abre imediatamente; o catálogo e as ações que exigem API podem aguardar a inicialização do servidor gratuito. Os testes automatizados locais de login, solicitações, backend, frontend e instalação Docker foram aprovados. A autenticação das contas indicadas para avaliação deve ser confirmada no ambiente online. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
+O site público utiliza **Render Static Site** (gratuito, não hiberna), preservando a identidade visual AdotaPet. A API Java/Spring Boot permanece em outro serviço Render, com banco PostgreSQL no **Neon**. A página abre imediatamente; o catálogo e as ações que exigem API podem aguardar a inicialização do servidor gratuito. Os testes automatizados locais de login, solicitações, backend, frontend e instalação Docker foram aprovados. A autenticação das contas públicas de demonstração deve ser confirmada no ambiente online. Para testar localmente, consulte o [guia de homologação](docs/HOMOLOGACAO_LOCAL.md).
 
 ### 🖥️ Sistema completo local
 
@@ -36,20 +36,20 @@ O **Spring Boot 3.3.5 + Java 17 + PostgreSQL/H2** está disponível na `main`: s
 | **Voluntário (VOLUNTARIO)** | Consultar os animais da rede, atuar nas solicitações da ONG vinculada, registrar vacinação, visitas e etapas de avaliação conforme as permissões. |
 | **Adotante (ADOTANTE)** | Consultar animais disponíveis, solicitar adoção e acompanhar seus pedidos. |
 
-## Acessos para avaliação acadêmica — administrador e voluntário
+## Acesso de demonstração — administrador e voluntário
 
-O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A equipe forneceu as credenciais abaixo para constarem visivelmente no README**; elas são informações públicas neste repositório. Utilize **somente contas demonstrativas**, sem dados pessoais reais, e troque as senhas antes de utilizar o sistema fora da avaliação.
+O painel possui diferentes perfis para explorar as funcionalidades de gestão. As credenciais abaixo foram disponibilizadas pela equipe **exclusivamente para demonstração pública do protótipo**. Como estão visíveis neste repositório, não devem proteger informações pessoais ou ambientes de produção. Utilize somente dados fictícios.
 
-| Perfil | E-mail de acesso | Senha informada | O que avaliar |
+| Perfil | E-mail de acesso | Senha demonstrativa | Funcionalidades |
 | --- | --- | --- | --- |
 | **Administrador (ADMIN)** | `administrador@gmail.com` | `973636363636` | Usuários, ONGs/abrigos, animais, vacinas, solicitações, adoções e relatórios. |
 | **Voluntário (VOLUNTARIO)** | `zedapinga@gmail.com` | `12345678` | Animais da rede, dados da ONG vinculada, solicitações e checklist, vacinação e acompanhamento, conforme permissões. |
 
 - **Site:** https://adotapet-site.onrender.com/
 - **Painel:** https://adotapet-site.onrender.com/painel.html
-- **Atenção:** esses e-mails e senhas foram **informados pela equipe**, mas seu funcionamento efetivo no ambiente online ainda precisa ser confirmado por login. A senha demonstrativa do voluntário atende ao mínimo atual de oito caracteres para novos cadastros.
-- **Para executar no computador do professor:** a conta ADMIN local é criada com os valores escolhidos no `.env`. O Docker Compose carrega o catálogo acadêmico com os nomes e as fotografias originais dos 16 animais. Um voluntário fictício é incluído sem senha pública; para testar o acesso VOLUNTARIO, crie um usuário local de teste com senha própria. As credenciais do site online não são transferidas para a instalação.
-- **Segurança:** estas credenciais estão publicadas por escolha da equipe para demonstração. Qualquer pessoa que leia o README poderá tentar utilizá-las. Não reutilize essas senhas em outras contas e altere-as após a avaliação.
+- **Atenção:** os acessos demonstrativos foram informados pela equipe; sua disponibilidade pode variar conforme a configuração atual do site online. Não utilize contas pessoais para realizar os testes.
+- **Para executar no seu computador:** a conta ADMIN local é criada com os valores que você escolher no `.env`. O Docker Compose carrega o catálogo acadêmico com os nomes e as fotografias originais dos 16 animais. Um voluntário fictício é incluído sem senha pública; para testar o acesso VOLUNTARIO, crie um usuário local com senha própria. As credenciais do site online não são transferidas para a instalação.
+- **Segurança:** como estas credenciais são públicas, não as reutilize em outros sistemas. Nenhuma pessoa deve colocar informações pessoais reais no ambiente de demonstração.
 
 ## 🧰 Tecnologias
 
@@ -60,7 +60,7 @@ O painel possui perfis distintos para a avaliação dos fluxos de gestão. **A e
 - **Spring Boot 3.3.5**
 - **Spring Data JPA / Hibernate**
 - **Maven**
-- **Docker Desktop / Docker Compose** para homologação com PostgreSQL
+- **Docker Desktop / Docker Compose** para execução local com PostgreSQL
 - **HTML, CSS e JavaScript** no site público e no painel da ONG
 - **H2** para execução local por padrão
 - **PostgreSQL** para ambiente configurado, incluindo Supabase
@@ -164,7 +164,7 @@ jdbc:postgresql://<host>:5432/<database>
 ```
 
 
-**Versão integrada para avaliação:** o frontend e o backend atualizados estão na branch `main` após a integração do [PR #28](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/28). Foram aprovados testes Java, frontend, homologação HTTP/navegador e uma [instalação limpa com Docker Compose + PostgreSQL](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml). Para reproduzir localmente, siga as instruções abaixo. A instalação local utiliza banco próprio e **não** copia dados nem senhas do ambiente online. Recomenda-se repetir a verificação no computador do avaliador.
+**Versão disponível para download:** o frontend e o backend estão integrados na branch `main`. Há testes automatizados de Java, frontend, integração HTTP/navegador e [instalação limpa com Docker Compose + PostgreSQL](https://github.com/EloisaFazzio/Projeto_AdotaPet/actions/workflows/instalacao-docker.yml). Para executar em seu computador, siga as instruções abaixo. A instalação utiliza banco próprio e **não** copia dados nem senhas do ambiente online. Verifique os resultados no próprio computador, pois portas e configurações locais variam.
 
 ## ✅ Baixar e executar o AdotaPet do GitHub (Windows)
 
@@ -233,7 +233,7 @@ docker compose -p adotapet-entrega2026 port aplicacao 8080
 
 **Passo 6 — Abrir no navegador.** Acesse **http://localhost:8080** para visualizar os animais e **http://localhost:8080/painel.html** para entrar no painel. Faça login com o administrador criado no arquivo `.env`.
 
-### O que aparece pronto para o professor
+### O que aparece pronto em uma instalação nova
 
 Na primeira execução **com um banco local vazio**, a instalação prepara **os 16 animais que aparecem no site acadêmico online**, preservando os nomes, histórias, espécies, abrigos e arquivos de foto que estão versionados no repositório:
 
@@ -242,7 +242,7 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 - **Vacinação:** as três vacinas do catálogo acadêmico e o registro de vacinação demonstrativo da Pinga.
 - **Solicitações:** dois registros de exemplo, uma solicitação rejeitada e outra em análise, sem expor dados pessoais dos adotantes online.
 
-**É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar mais etapas de adoção, o professor poderá usar a interface com dados fictícios.
+**É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar outras etapas de adoção, qualquer pessoa pode utilizar a interface com dados fictícios.
 
 **Se ainda aparecerem os nomes antigos:** o Docker pode estar preservando um volume de banco de outra instalação, mesmo depois de descartar o ZIP. Por isso, o comando acima usa o projeto isolado `adotapet-entrega2026`, criando um volume próprio na primeira execução, sem apagar o anterior. A carga automática **não modifica bancos que já possuam animais, abrigos ou solicitações**. Se a porta 8080 já estiver ocupada por outra cópia do AdotaPet, encerre somente os contêineres da cópia antiga, com `docker compose down` executado na pasta antiga (sem `-v`), ou identifique-os com `docker ps`. Para testar sem perder dados anteriores, siga a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos), que mostra como iniciar o projeto com um banco isolado. **Não use `docker compose down -v` sem backup**, pois isso pode apagar dados salvos.
 
@@ -250,7 +250,7 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 
 **Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
 
-**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre no computador do avaliador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se ocupada, identifique e pare somente a instalação anterior, sem apagar os dados.
+**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre em seu computador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se ocupada, identifique e pare somente a instalação anterior, sem apagar os dados.
 
 **Testes automatizados:** com Java 17 e Maven instalados no computador, execute `mvn test` na raiz do projeto. Os testes também são verificados pelo GitHub Actions.
 
@@ -267,7 +267,7 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 
 ## 📚 Documentação
 
-**Para avaliação:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
+**Para conhecer o projeto:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [entrega acadêmica](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
 
 
 A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
@@ -279,7 +279,7 @@ A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/
 - **[Implementação full stack](docs/IMPLEMENTACAO_FULLSTACK.md)** — endpoints e etapas da API.
 - **[Painel da ONG](docs/PAINEL_ONG.md)** — operações administrativas e limitações.
 - **[Rastreabilidade e Swagger](docs/API_RASTREABILIDADE_E_SWAGGER.md)** — endpoints adicionais da matriz.
-- **[Homologação local](docs/HOMOLOGACAO_LOCAL.md)** — como iniciar o site completo com Docker Compose no Windows.
+- **[Guia de instalação e verificação local](docs/HOMOLOGACAO_LOCAL.md)** — instruções detalhadas para qualquer pessoa iniciar o site completo com Docker Compose no Windows.
 - **[Auditoria de arquivos e entrega](docs/AUDITORIA_FINAL.md)** — classificação de arquivos ativos, redundantes e possíveis resíduos.
 - **[Triagem das Issues da entrega](docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
 - **[Marco da entrega acadêmica v1.0.0](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — resumo da versão, critérios atendidos e limitações. O PDF acadêmico da Etapa 1 foi entregue separadamente e ainda não está versionado neste repositório.
