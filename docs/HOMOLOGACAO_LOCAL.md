@@ -124,10 +124,12 @@ ADOTAPET_DEMO_SEED=true
 
 **5.2.** Volte para a janela do PowerShell, ainda na pasta que contém `compose.yaml`.
 
+**Por que usar `-p adotapet-entrega2026`?** Essa opção dá um nome próprio à instalação da entrega e cria um banco PostgreSQL separado do Docker anterior. Assim, a instalação nova começa vazia e carrega os animais originais com as fotos. **Não apaga o banco antigo.**
+
 **5.3.** Execute o comando abaixo:
 
 ~~~powershell
-docker compose up --build -d
+docker compose -p adotapet-entrega2026 up --build -d
 ~~~
 
 O Docker preparará o programa e o banco de dados. Na primeira execução, poderá baixar imagens e compilar o Java. Aguarde o comando terminar e retornar ao prompt do PowerShell; não feche o computador durante a preparação.
@@ -135,7 +137,7 @@ O Docker preparará o programa e o banco de dados. Na primeira execução, poder
 **5.4.** Confira se os serviços iniciaram:
 
 ~~~powershell
-docker compose ps
+docker compose -p adotapet-entrega2026 ps
 ~~~
 
 **Resultado esperado:** os serviços `banco` e `aplicacao` aparecem em execução. O banco deve ficar saudável (`healthy`).
@@ -143,7 +145,7 @@ docker compose ps
 **5.5.** Se a aplicação não aparecer em execução ou se não abrir no navegador, consulte as últimas mensagens:
 
 ~~~powershell
-docker compose logs --tail=120 aplicacao
+docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao
 ~~~
 
 Se houver erro, leia a seção 8 antes de tentar apagar qualquer coisa.
@@ -213,7 +215,7 @@ Identifique o processo ou contêiner antes de interrompê-lo. Para parar uma **i
 docker compose -p adotapet-avaliacao up --build -d
 ~~~
 
-**Atenção:** se uma instalação antiga continuar usando a porta 8080, pare **somente os contêineres daquela instalação** antes de iniciar a nova. O novo nome de projeto cria um volume de banco separado, preservando os registros da instalação anterior.
+**Atenção:** o comando padrão deste guia já usa `-p adotapet-entrega2026` para isolar o banco novo. Se uma instalação antiga continuar usando a porta 8080, a instalação nova não conseguirá ocupar a mesma porta. Execute `docker ps` para identificar o contêiner antigo e pare **somente** aquele contêiner com `docker stop NOME_DO_CONTAINER` (substitua pelo nome real). Se preferir parar toda a instalação antiga, execute `docker compose down` na pasta antiga, **sem `-v`**. Depois, execute novamente `docker compose -p adotapet-entrega2026 up --build -d` na pasta nova. O banco antigo será preservado.
 
 **Nunca utilize `docker compose down -v` apenas para tentar corrigir o problema.** A opção `-v` remove volumes, podendo apagar cadastros locais.
 
@@ -226,10 +228,10 @@ Verifique o e-mail e a senha informados no `.env`. Em bancos persistidos de exec
 Na pasta do projeto, abra o PowerShell como explicado na seção 3 e execute:
 
 ~~~powershell
-docker compose down
+docker compose -p adotapet-entrega2026 down
 ~~~
 
-Esse comando interrompe os contêineres. O volume PostgreSQL permanece preservado. Se iniciou com o nome de projeto isolado `adotapet-avaliacao`, use `docker compose -p adotapet-avaliacao down` para encerrar a mesma instalação.
+Esse comando interrompe os contêineres. O volume PostgreSQL permanece preservado. Este guia utiliza `adotapet-entrega2026`, por isso os comandos de iniciar, consultar e encerrar precisam manter esse mesmo nome. Se você usou `adotapet-avaliacao` antes, aquela é outra instalação independente.
 
 **Não acrescente `-v`** se quiser manter os dados.
 
