@@ -124,15 +124,13 @@ O diagrama agrupa visualmente as responsabilidades em seis blocos conceituais: *
 
 ## 🚀 Como executar localmente
 
-**Recomendado no Windows:** [Guia com Docker Compose, PostgreSQL e conta administradora](docs/HOMOLOGACAO_LOCAL.md). Para começar, crie seu arquivo `.env` a partir de `.env.example`, configure credenciais privadas e execute `docker compose up --build -d` na branch `main`.
+**Recomendado no Windows:** siga o [guia completo de instalação e verificação](docs/HOMOLOGACAO_LOCAL.md). Depois de baixar a branch `main`, crie o arquivo `.env` a partir de `.env.example`, configure os campos solicitados e inicie o projeto com `docker compose -p adotapet-entrega2026 up --build -d`, na pasta que contém `compose.yaml`.
 
 ### Pré-requisitos
 
-- JDK **17**
-- Maven **3.9 ou superior** (para execução fora dos contêineres)
-- Docker Desktop com Docker Compose (para a instalação recomendada com PostgreSQL)
+**Instalação recomendada com Docker:** Docker Desktop com Docker Compose e um navegador. **Não é necessário instalar Java, Maven ou VS Code separadamente.**
 
-Confira as instalações:
+**Execução alternativa sem Docker:** exige JDK **17** e Maven **3.9 ou superior**. Para conferir essas ferramentas nessa modalidade:
 
 ```bash
 java -version
@@ -211,7 +209,7 @@ docker ps --format "table {{.Names}}\t{{.Ports}}"
 
 - Se o **primeiro comando não mostrar resultados**, nenhum processo TCP foi identificado escutando na porta 8080 naquele instante. Você pode prosseguir; o Docker ainda confirmará se conseguiu reservar a porta na inicialização.
 - Se mostrar uma linha, copie o número da coluna **`OwningProcess`** (PID) e execute `Get-Process -Id NUMERO_DO_PID` (trocando pelo PID exibido). Confira também a lista do **`docker ps`**: procure `8080->8080` ou `127.0.0.1:8080->8080` na coluna de portas.
-- **Se for um contêiner antigo do AdotaPet**, abra a pasta daquela instalação e use `docker compose down` (sem `-v`), **ou** pare exclusivamente o contêiner identificado com `docker stop NOME_DO_CONTAINER`. Se for outro programa, feche-o pelo próprio aplicativo depois de confirmar sua identidade. **Não encerre processos desconhecidos**, nem apague volumes ou bancos.
+- **Se a porta estiver ocupada**, identifique o aplicativo ou contêiner responsável antes de fazer qualquer alteração. O computador não precisa ter outra instalação do AdotaPet. O [guia detalhado](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar) mostra como encerrar um aplicativo conhecido pelo Windows ou parar um contêiner próprio pelo Docker Desktop. **Não interrompa processos desconhecidos nem apague volumes ou bancos.**
 - Se você não identificar o ocupante, consulte [o diagnóstico detalhado no guia](docs/HOMOLOGACAO_LOCAL.md#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar).
 
 **A configuração da porta já está feita no arquivo `compose.yaml`:** a linha `127.0.0.1:8080:8080` informa que o site ficará acessível em `http://localhost:8080`, somente neste computador. Não é necessário criar uma configuração de porta no `.env`.
@@ -244,13 +242,13 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 
 **É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar outras etapas de adoção, qualquer pessoa pode utilizar a interface com dados fictícios.
 
-**Se ainda aparecerem os nomes antigos:** o Docker pode estar preservando um volume de banco de outra instalação, mesmo depois de descartar o ZIP. Por isso, o comando acima usa o projeto isolado `adotapet-entrega2026`, criando um volume próprio na primeira execução, sem apagar o anterior. A carga automática **não modifica bancos que já possuam animais, abrigos ou solicitações**. Se a porta 8080 já estiver ocupada por outra cópia do AdotaPet, encerre somente os contêineres da cópia antiga, com `docker compose down` executado na pasta antiga (sem `-v`), ou identifique-os com `docker ps`. Para testar sem perder dados anteriores, siga a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos), que mostra como iniciar o projeto com um banco isolado. **Não use `docker compose down -v` sem backup**, pois isso pode apagar dados salvos.
+**Se o catálogo não aparecer como esperado:** confirme que `ADOTAPET_DEMO_SEED=true` está definido no `.env` e que a instalação foi iniciada com o nome `adotapet-entrega2026`. A carga demonstrativa é feita em um **banco local novo**; ela não substitui cadastros já existentes. Para diagnosticar o problema sem apagar informações, consulte a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos). **Não use `docker compose down -v` sem backup**, porque isso pode apagar dados salvos.
 
-**Encerramento seguro:** na pasta do projeto, execute `docker compose down` para parar os serviços, mantendo os dados locais. Para encerrar esta instalação, execute `docker compose -p adotapet-entrega2026 down`. Se usou outro nome isolado, informe exatamente o nome utilizado.
+**Encerramento seguro:** na mesma pasta do projeto, execute `docker compose -p adotapet-entrega2026 down` para parar esta instalação mantendo os dados do banco. Use o mesmo nome de projeto com que iniciou os contêineres; não misture comandos com e sem `-p`.
 
 **Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
 
-**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre em seu computador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se ocupada, identifique e pare somente a instalação anterior, sem apagar os dados.
+**Porta utilizada:** a configuração `127.0.0.1:8080:8080` do `compose.yaml` fixa o acesso local na porta **8080**. Siga a verificação **antes de iniciar** (passo 4.1) e confira o mapeamento **depois de iniciar** (passo 5). O GitHub não consegue garantir antecipadamente que essa porta está livre em seu computador; a verificação deve ser feita em **cada computador**, porque a disponibilidade depende dos programas locais. Se estiver ocupada, identifique o programa responsável antes de decidir se ele pode ser encerrado, sem apagar dados.
 
 **Testes automatizados:** com Java 17 e Maven instalados no computador, execute `mvn test` na raiz do projeto. Os testes também são verificados pelo GitHub Actions.
 
