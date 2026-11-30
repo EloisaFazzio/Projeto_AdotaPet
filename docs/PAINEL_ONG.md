@@ -6,7 +6,7 @@ Integramos o painel operacional à branch `main`, junto com o backend, a API e o
 
 ## Executar o projeto
 
-Pré-requisitos: Java 17 e Maven. Configure uma conta inicial em variáveis de ambiente **sem publicar senhas**, por exemplo no terminal PowerShell (substitua pelos seus valores privados):
+**Para visitantes, a opção recomendada é Docker Desktop**, seguindo o [guia público de instalação](HOMOLOGACAO_LOCAL.md). O exemplo abaixo é apenas para desenvolvedores que preferem executar diretamente com Java 17 e Maven, configurando uma conta local no PowerShell:
 
 ```powershell
 $env:ADOTAPET_ADMIN_EMAIL = "admin@exemplo.com"
@@ -35,10 +35,14 @@ Acesse `http://localhost:8080`, faça login como ADMIN e clique em **Área da ON
 
 - Apenas o **backend** efetivamente autoriza os acessos; ocultar uma aba no frontend não substitui o controle de permissões.
 - O frontend usa `sessionStorage` para a sessão da aba; uma estratégia mais segura de armazenamento/renovação de tokens deve ser avaliada antes da produção (Issue #13).
-- A vitrine pública utiliza imagens ilustrativas. As entidades `Animal` e `Vacina` já possuem campos opcionais de mídia no backend, descritos no Dicionário de Dados.
+- A vitrine pública exibe o catálogo acadêmico de animais com fotografias versionadas. As entidades `Animal` e `Vacina` também possuem campos opcionais de mídia no backend, descritos no [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md).
 - O painel exibe até **36 animais por status**; criar consulta paginada própria para grandes volumes.
 - A listagem de solicitações e adoções ainda não é paginada.
 
 ## Endpoints de apoio
 
 Em desenvolvimento, consultamos a documentação OpenAPI em `/swagger-ui.html`. Use o token obtido em `POST /api/auth/login` para testar rotas protegidas.
+
+## Recursos incorporados ao modelo atual
+
+A solicitação de adoção permite registrar motivo, dados de contato e de moradia, experiência com animais, agendamento de visita e checklist de triagem. Os documentos pertencem à entidade `DocumentoUsuario` e devem ser tratados como anexos privados. O [Diagrama de Classe atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) e o [Mapeamento JPA](Mapeamento%20de%20Entidades%20JPA.md) detalham as nove entidades persistentes. Estas descrições não significam que dados reais estejam autorizados no protótipo.
