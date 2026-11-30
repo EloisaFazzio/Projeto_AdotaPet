@@ -185,12 +185,12 @@ Com **JDK 17 e Maven 3.9+** instalados, é possível executar `mvn spring-boot:r
 - **Execução local:** http://localhost:8080 (site), http://localhost:8080/painel.html (painel) e http://localhost:8080/swagger-ui.html (Swagger).
 - A integração dos PRs #9, #14, #17, #10 e #15 foi incorporada à `main` pelo [PR #20](https://github.com/EloisaFazzio/Projeto_AdotaPet/pull/20).
 
-## 📚 Documentação
+## 📚 Documentação e Guia de Instalação
 
 **Para conhecer o projeto:** acesse [o AdotaPet online no Render](https://adotapet-site.onrender.com/), consulte a [visão geral do projeto](docs/ENTREGA_ACADEMICA_v1.0.0.md) e o [acompanhamento da hospedagem](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/24). O frontend online acessa uma API Spring Boot separada e um banco PostgreSQL com dados fictícios; não é um serviço de adoção real homologado.
 
 
-A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/).
+A documentação técnica, os diagramas, os registros de evolução e as instruções de instalação estão organizados na pasta [`docs/`](docs/).
 
 - **[Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — versão detalhada com as nove entidades JPA e suas relações.
 - **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** — visão conceitual histórica em seis blocos, preservada sem alterações.
@@ -203,7 +203,7 @@ A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/
 - **[Guia de instalação e verificação local](docs/HOMOLOGACAO_LOCAL.md)** — instruções detalhadas para qualquer pessoa iniciar o site completo com Docker Compose no Windows.
 - **[Auditoria de arquivos e entrega](docs/AUDITORIA_FINAL.md)** — classificação de arquivos ativos, redundantes e possíveis resíduos.
 - **[Acompanhamento das Issues(docs/TRIAGEM_ISSUES_ENTREGA.md)** — o que foi verificado, o que permanece aberto e os limites do protótipo acadêmico.
-- **[Visão Geral do Projeto AdotaPet](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — resumo da versão, critérios atendidos e limitações. O PDF acadêmico da Etapa 1 foi entregue separadamente e ainda não está versionado neste repositório.
+- **[Visão Geral do Projeto](docs/ENTREGA_ACADEMICA_v1.0.0.md)** — visão do sistema, histórico da versão e limitações conhecidas.
 
 ## 👩‍💻 Equipe
 
