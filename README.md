@@ -205,11 +205,11 @@ Salve o arquivo no Bloco de Notas com **Ctrl+S** e feche a janela.
 **Passo 5 — Iniciar o Docker.** Abra o **Docker Desktop**, confira que está funcionando, volte ao PowerShell da pasta do projeto e execute:
 
 ```powershell
-docker compose up --build -d
-docker compose ps
+docker compose -p adotapet-entrega2026 up --build -d
+docker compose -p adotapet-entrega2026 ps
 ```
 
-Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. Para investigar erros, execute `docker compose logs --tail=120 aplicacao`.
+Na primeira vez, o Docker precisa preparar os contêineres. Ao terminar, o segundo comando deve mostrar os serviços `banco` e `aplicacao` em execução. Para investigar erros, execute `docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao`.
 
 **Passo 6 — Abrir no navegador.** Acesse **http://localhost:8080** para visualizar os animais e **http://localhost:8080/painel.html** para entrar no painel. Faça login com o administrador criado no arquivo `.env`.
 
@@ -224,9 +224,9 @@ Na primeira execução **com um banco local vazio**, a instalação prepara **os
 
 **É a reprodução do catálogo acadêmico consultado em 29/11/2026, não uma sincronização ao vivo.** O site pode mudar depois dessa data. O banco local não traz as credenciais privadas, informações pessoais ou atividades futuras do ambiente online. Para visualizar mais etapas de adoção, o professor poderá usar a interface com dados fictícios.
 
-**Se ainda aparecerem os nomes antigos:** o Docker pode estar preservando um volume de banco de outra instalação, mesmo depois de descartar o ZIP. A carga automática **não modifica bancos que já possuam animais, abrigos ou solicitações**. Para testar sem perder dados anteriores, siga a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos), que mostra como iniciar o projeto com um banco isolado. **Não use `docker compose down -v` sem backup**, pois isso pode apagar dados salvos.
+**Se ainda aparecerem os nomes antigos:** o Docker pode estar preservando um volume de banco de outra instalação, mesmo depois de descartar o ZIP. Por isso, o comando acima usa o projeto isolado `adotapet-entrega2026`, criando um volume próprio na primeira execução, sem apagar o anterior. A carga automática **não modifica bancos que já possuam animais, abrigos ou solicitações**. Se a porta 8080 já estiver ocupada por outra cópia do AdotaPet, encerre somente os contêineres da cópia antiga, com `docker compose down` executado na pasta antiga (sem `-v`), ou identifique-os com `docker ps`. Para testar sem perder dados anteriores, siga a seção [“O site abre, mas o catálogo está vazio ou mostra nomes antigos”](docs/HOMOLOGACAO_LOCAL.md#d-o-site-abre-mas-o-catálogo-está-vazio-ou-mostra-nomes-antigos), que mostra como iniciar o projeto com um banco isolado. **Não use `docker compose down -v` sem backup**, pois isso pode apagar dados salvos.
 
-**Encerramento seguro:** na pasta do projeto, execute `docker compose down` para parar os serviços, mantendo os dados locais. Se usou o nome isolado `adotapet-avaliacao`, execute `docker compose -p adotapet-avaliacao down`.
+**Encerramento seguro:** na pasta do projeto, execute `docker compose down` para parar os serviços, mantendo os dados locais. Para encerrar esta instalação, execute `docker compose -p adotapet-entrega2026 down`. Se usou outro nome isolado, informe exatamente o nome utilizado.
 
 **Guia completo:** para todas as etapas, imagens originais, conferência, diagnóstico de erros e uso do PowerShell, consulte o [Guia de homologação local do AdotaPet](docs/HOMOLOGACAO_LOCAL.md).
 
