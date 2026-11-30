@@ -1,6 +1,6 @@
 # AdotaPet — Diagrama de Classe (modelo atual)
 
-Este diagrama apresenta a **modelagem detalhada das entidades persistentes presentes no backend**, a partir das classes Java da branch `main` consultadas em 30/11/2026. Ele **complementa, sem substituir**, o [Diagrama de Classe original](Diagrama%20de%20Classe.svg), que conserva a visão conceitual resumida em seis blocos.
+Este diagrama apresenta a **modelagem detalhada das nove entidades persistentes centrais do domínio de adoção**, a partir das classes Java da branch `main` consultadas em 30/11/2026. Ele **complementa, sem substituir**, o [Diagrama de Classe original](Diagrama%20de%20Classe.svg), que conserva a visão conceitual resumida em seis blocos.
 
 No GitHub, o diagrama abaixo é exibido visualmente. As multiplicidades indicam associações; não representam regras de autorização, restrições completas ou todas as operações de negócio.
 
@@ -130,6 +130,8 @@ Usuario "1" --> "0..*" DocumentoUsuario : documentos
 
 ## Escopo e rastreabilidade
 
-O modelo inclui **nove entidades JPA** identificadas no pacote `src/main/java/br/edu/catolicasc/adotapet/model`: `Abrigo`, `Usuario`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao`, `VisitaAcompanhamento` e `DocumentoUsuario`.
+O modelo representa **nove entidades JPA** identificadas no pacote `src/main/java/br/edu/catolicasc/adotapet/model`: `Abrigo`, `Usuario`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao`, `VisitaAcompanhamento` e `DocumentoUsuario`.
 
 O diagrama original, resumido em seis blocos, permanece disponível para comparação com a apresentação inicial do projeto. Este modelo detalhado prioriza atributos e associações implementados e não significa que classes de controladores, serviços, repositórios ou DTOs tenham sido todas representadas. Para detalhes de tabelas e colunas, consulte o [Mapeamento de Entidades JPA](Mapeamento%20de%20Entidades%20JPA.md) e o [Dicionário de Dados](Dicion%C3%A1rio%20de%20Dados.md).
+
+**Delimitação do escopo:** a classe complementar `ConteudoSite`, do pacote `conteudo/`, também possui `@Entity` e é persistida na tabela `conteudo_site`. Ela não aparece no desenho por pertencer ao módulo de conteúdo editável; ao considerar todo o backend, há **dez entidades JPA**. Consulte o Mapeamento JPA e o Dicionário de Dados para esse módulo complementar.
