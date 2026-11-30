@@ -174,12 +174,21 @@ Qualquer pessoa pode baixar o **código-fonte completo** da branch `main` para e
 
 1. Acesse [o repositório no GitHub](https://github.com/EloisaFazzio/Projeto_AdotaPet), selecione a branch `main` e clique em **Code → Download ZIP**.
 2. Extraia o ZIP e **abra a pasta que contém `pom.xml`, `compose.yaml` e `.env.example`**. Algumas extrações criam uma pasta `Projeto_AdotaPet-main` dentro de outra.
-3. Abra o PowerShell nessa pasta e crie seu arquivo local de configuração:
+3. Abra o PowerShell nessa pasta seguindo o passo a passo logo abaixo e crie seu arquivo local de configuração:
 
    ```powershell
    Copy-Item .env.example .env
    notepad .env
    ```
+
+**Como abrir essa pasta no PowerShell (Windows 11), sem precisar do VS Code:**
+
+1. Após **Code → Download ZIP**, abra a pasta **Downloads** no Explorador de Arquivos do Windows.
+2. Clique com o botão direito no arquivo `Projeto_AdotaPet-main.zip` e escolha **Extrair Tudo**. Entre na pasta extraída.
+3. **Abra a pasta interna que contém os arquivos `pom.xml`, `compose.yaml` e `.env.example`.** Se houver duas pastas com o nome `Projeto_AdotaPet-main`, entre na segunda até encontrar esses arquivos.
+4. Clique **uma vez na barra de endereço**, no topo do Explorador de Arquivos (onde aparece o caminho da pasta). Apague ou substitua o caminho digitando `powershell` e pressione **Enter**.
+5. Uma janela do **Windows PowerShell** será aberta **já dentro da pasta correta**. Confirme executando `dir compose.yaml`: se o arquivo aparecer, pode continuar com os comandos abaixo. Se aparecer um erro de arquivo não encontrado, abra a pasta correta e repita.
+6. **Não precisa abrir o projeto no Visual Studio Code** para executar com Docker.
 
 4. Preencha `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADOTAPET_ADMIN_EMAIL`, `ADOTAPET_ADMIN_PASSWORD` e, se desejar, `ADOTAPET_ADMIN_NAME` com **valores próprios e privados**. Para visualizar o projeto com cadastros fictícios prontos, **mantenha `ADOTAPET_DEMO_SEED=true` no `.env`** (valor sugerido no `.env.example`). O [guia de homologação](docs/HOMOLOGACAO_LOCAL.md) explica como gerar o segredo JWT e as exigências das credenciais.
 5. Abra o Docker Desktop e, no PowerShell, execute:
