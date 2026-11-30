@@ -120,35 +120,114 @@ ADOTAPET_DEMO_SEED=true
 
 ## 5. Iniciar o AdotaPet com Docker
 
-**5.1.** Confirme que o Docker Desktop está aberto e funcionando.
+### 5.1. Verificar se a porta 8080 está livre antes de iniciar
 
-**5.2.** Volte para a janela do PowerShell, ainda na pasta que contém `compose.yaml`.
+**O que é a porta 8080?** Ela é o número usado para acessar o AdotaPet no navegador. O endereço `http://localhost:8080` significa: abrir o programa **neste computador**, na porta **8080**. O professor pode usar a mesma porta no computador dele, sem conflitar com o seu: as portas são locais a cada computador.
 
-**Por que usar `-p adotapet-entrega2026`?** Essa opção dá um nome próprio à instalação da entrega e cria um banco PostgreSQL separado do Docker anterior. Assim, a instalação nova começa vazia e carrega os animais originais com as fotos. **Não apaga o banco antigo.**
+**Passo 1.** Abra o **Docker Desktop** e mantenha-o em funcionamento. Volte ao PowerShell aberto na pasta do projeto.
 
-**5.3.** Execute o comando abaixo:
+**Passo 2.** Copie o comando abaixo para o PowerShell e pressione **Enter**:
+
+~~~powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+~~~
+
+**Como interpretar:**
+
+- **Nenhuma linha aparece:** não foi identificado um programa usando a porta 8080 como servidor TCP nesse momento. Isso é um bom sinal, mas não é garantia absoluta; o Docker confirmará quando tentar reservar a porta.
+- **Aparece uma linha com `LocalPort` igual a `8080`:** a porta está ocupada. Localize o número exibido na coluna **`OwningProcess`**; esse número é o **PID** (identificador do programa).
+- Para descobrir o nome do programa, copie o PID e execute, substituindo `12345` pelo número encontrado:
+
+~~~powershell
+Get-Process -Id 12345
+~~~
+
+**Passo 3.** Verifique também se o Docker já está ocupando a porta:
+
+~~~powershell
+docker ps --format "table {{.Names}}\t{{.Ports}}"
+~~~
+
+Procure pela indicação `8080->8080` ou `127.0.0.1:8080->8080`. Se ela aparecer, leia o **nome do contêiner na primeira coluna**.
+
+**Passo 4.** Se o ocupante for **um contêiner antigo do AdotaPet que você reconhece**, pare exclusivamente esse contêiner:
+
+~~~powershell
+docker stop NOME_DO_CONTAINER
+~~~
+
+Substitua `NOME_DO_CONTAINER` pelo nome que você encontrou no passo anterior. **Não digite literalmente `NOME_DO_CONTAINER`.**
+
+**Outra maneira, para uma instalação anterior que você conhece:** abra o PowerShell na **pasta do projeto antigo** e execute `docker compose down` (sem `-v`). Se a instalação antiga tiver sido iniciada com `-p NOME`, use `docker compose -p NOME down`, substituindo `NOME` pelo identificador usado nela. Isso encerra os contêineres daquela instalação **sem apagar o volume do banco**.
+
+**Se o ocupante não for o AdotaPet:** identifique o programa antes de fechá-lo. Feche-o pelo método normal do próprio aplicativo, se isso for seguro. **Não use `Stop-Process -Force` nem `docker system prune` indiscriminadamente.**
+
+**Passo 5.** Repita a verificação:
+
+~~~powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+~~~
+
+Se não houver linhas, tente iniciar o AdotaPet na próxima etapa. Se continuar ocupada, volte aos passos anteriores e identifique o processo. Não é seguro prometer que a porta estará sempre livre, já que isso depende dos aplicativos de cada computador.
+
+### 5.2. Confirmar a configuração da porta no projeto
+
+Dentro da pasta baixada do GitHub, abra o arquivo `compose.yaml`. Na seção `aplicacao`, a configuração já está escrita assim:
+
+~~~yaml
+ports:
+  - "127.0.0.1:8080:8080"
+~~~
+
+Isso significa:
+
+- `127.0.0.1`: somente o próprio computador pode acessar a porta publicada pelo Docker.
+- Primeiro `8080`: porta do **Windows**, usada em `http://localhost:8080`.
+- Segundo `8080`: porta interna onde a aplicação Java responde no contêiner.
+
+**Não é preciso editar esse trecho** nem cadastrar portas no arquivo `.env` para a instalação normal. A aplicação continua usando a porta padrão do projeto.
+
+### 5.3. Iniciar a instalação isolada
+
+**Passo 1.** Confirme que o Docker Desktop está aberto e funcionando e que o PowerShell está na pasta que contém `compose.yaml`.
+
+**Passo 2.** Execute:
 
 ~~~powershell
 docker compose -p adotapet-entrega2026 up --build -d
 ~~~
 
-O Docker preparará o programa e o banco de dados. Na primeira execução, poderá baixar imagens e compilar o Java. Aguarde o comando terminar e retornar ao prompt do PowerShell; não feche o computador durante a preparação.
+O parâmetro `-p adotapet-entrega2026` cria uma instalação com nome e banco próprios. Ele evita reutilizar o banco de versões anteriores, **mas não libera a porta 8080**: para isso, siga a seção 5.1.
 
-**5.4.** Confira se os serviços iniciaram:
+O Docker poderá baixar imagens e compilar o Java. Aguarde o comando terminar e retornar à linha de comando do PowerShell.
+
+### 5.4. Confirmar que a porta correta foi usada
+
+**Passo 1.** Consulte os serviços:
 
 ~~~powershell
 docker compose -p adotapet-entrega2026 ps
 ~~~
 
-**Resultado esperado:** os serviços `banco` e `aplicacao` aparecem em execução. O banco deve ficar saudável (`healthy`).
+**Resultado esperado:** `banco` e `aplicacao` aparecem em execução; o banco deve indicar `healthy`.
 
-**5.5.** Se a aplicação não aparecer em execução ou se não abrir no navegador, consulte as últimas mensagens:
+**Passo 2.** Confira a porta publicada pelo contêiner:
+
+~~~powershell
+docker compose -p adotapet-entrega2026 port aplicacao 8080
+~~~
+
+**Resultado esperado:** `127.0.0.1:8080` (ou resultado equivalente com a porta `8080`). Isso confirma o mapeamento do Docker, mas **não substitui a conferência no navegador**.
+
+**Passo 3.** Abra no Chrome ou Edge: `http://localhost:8080`. A página inicial do AdotaPet deve aparecer. Para o painel, use `http://localhost:8080/painel.html`.
+
+**Passo 4.** Caso a aplicação não responda, consulte as mensagens recentes no PowerShell:
 
 ~~~powershell
 docker compose -p adotapet-entrega2026 logs --tail=120 aplicacao
 ~~~
 
-Se houver erro, leia a seção 8 antes de tentar apagar qualquer coisa.
+Se aparecer `port is already allocated` ou `bind: address already in use`, volte à seção 5.1. **Não apague o banco ou os volumes para resolver conflito de porta.**
 
 ## 6. Abrir o site e entrar no painel
 
@@ -194,14 +273,9 @@ Confira se o Docker Desktop está instalado, aberto e funcionando. Feche e reabr
 
 ### C. A porta 8080 está ocupada
 
-Isso significa que outro programa ou contêiner já está utilizando essa porta **nesse computador**. Para descobrir qual processo a utiliza:
+Siga a **[seção 5.1 — verificar e liberar a porta 8080](#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar)**. Ela mostra como verificar o PID, identificar o contêiner do Docker e parar apenas o programa antigo com segurança. A seguir, confirme o mapeamento conforme a **[seção 5.4](#54-confirmar-que-a-porta-correta-foi-usada)**.
 
-~~~powershell
-netstat -ano | findstr :8080
-docker ps
-~~~
-
-Identifique o processo ou contêiner antes de interrompê-lo. Para parar uma **instalação anterior do AdotaPet**, abra a pasta daquela instalação e execute `docker compose down`. Não interrompa processos desconhecidos.
+**Lembrete:** a porta 8080 é **local**. Ela pode estar disponível no computador do professor mesmo que esteja ocupada no seu, ou vice-versa. Não existe uma garantia de disponibilidade feita pelo GitHub; a verificação depende do computador usado.
 
 ### D. O site abre, mas o catálogo está vazio ou mostra nomes antigos
 
