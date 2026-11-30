@@ -6,7 +6,7 @@
 
 Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do repositório. O esquema físico final pode variar conforme o banco utilizado e a estratégia de geração de DDL do Hibernate.
 
-**Compatibilidade com o diagrama:** utilizamos uma visão conceitual agrupada no diagrama, que apresenta uma visão conceitual agrupada para facilitar a leitura. Isso não significa que as classes persistentes foram fundidas no código. O mapeamento JPA continua contendo oito entidades independentes: `Usuario`, `Abrigo`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao` e `VisitaAcompanhamento`. Em especial, `Vacina` e `VacinacaoAnimal` permanecem separadas porque uma vacina pode ter várias aplicações; da mesma forma, a solicitação e a adoção formalizada são etapas distintas.
+**Compatibilidade com os diagramas:** o [diagrama conceitual original](Diagrama%20de%20Classe.svg) agrupa responsabilidades em seis blocos para facilitar a leitura, enquanto o [diagrama detalhado atual](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) apresenta as **nove entidades JPA** verificadas na branch `main` em 30/11/2026: `Usuario`, `Abrigo`, `Animal`, `Vacina`, `VacinacaoAnimal`, `SolicitacaoAdocao`, `Adocao`, `VisitaAcompanhamento` e `DocumentoUsuario`. Os agrupamentos do SVG não fundem classes no código. O modelo distingue vacina de aplicação, solicitação de adoção formalizada e inclui documentos associados aos usuários.
 
 ## 1. Convenções gerais
 
@@ -29,6 +29,7 @@ Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do
 | `SolicitacaoAdocao` | `solicitacao_adocao` | `id` |
 | `Adocao` | `adocao` | `id` |
 | `VisitaAcompanhamento` | `visita_acompanhamento` | `id` |
+| `DocumentoUsuario` | `documento_usuario` | `id` |
 
 ## 3. Mapeamento de relacionamentos
 
@@ -44,6 +45,7 @@ Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do
 | Solicitação — Adoção | `Adocao.solicitacao` com `@OneToOne` e `unique = true`; lado inverso em `SolicitacaoAdocao.adocao` | FK única `adocao.solicitacao_id` |
 | Adoção — Visitas | `Adocao.visitas` com `@OneToMany`, `cascade = ALL` e `orphanRemoval = true`; `VisitaAcompanhamento.adocao` com `@ManyToOne` | FK `visita_acompanhamento.adocao_id` |
 | Usuário voluntário — Visitas | `VisitaAcompanhamento.voluntario` com `@ManyToOne` | FK `visita_acompanhamento.voluntario_id` |
+| Usuário — Documento | `DocumentoUsuario.usuario` com `@ManyToOne(fetch=LAZY, optional=false)` | FK `documento_usuario.usuario_id` |
 
 ## 4. Regras de persistência relevantes
 
@@ -62,4 +64,8 @@ Elaboramos este mapeamento a partir das anotações JPA presentes nas classes do
 
 ## 6. Campos de imagem já implementados
 
-As classes `Animal` e `Vacina` incluem `imagemDados` (`byte[]`, coluna `imagem_dados` com `columnDefinition = "bytea"`) e `imagemMime` (`String`, coluna `imagem_mime`, tamanho máximo 24). São campos **opcionais**. Os controladores `AnimalImagemController` e `VacinaImagemController` definem endpoints de mídia no backend. Esses campos não constituem entidades JPA adicionais, preservando a contagem de oito entidades e a organização do diagrama conceitual. A implementação deve ser validada conforme a configuração de banco, principalmente H2 e PostgreSQL; o site estático gratuito não serve imagens do banco.
+As classes `Animal` e `Vacina` incluem `imagemDados` (`byte[]`, coluna `imagem_dados` com `columnDefinition = "bytea"`) e `imagemMime` (`String`, coluna `imagem_mime`, tamanho máximo 24). São campos **opcionais**. Os controladores `AnimalImagemController` e `VacinaImagemController` definem endpoints de mídia no backend. Esses campos não constituem entidades JPA adicionais, preservando a contagem de nove entidades JPA, incluindo `DocumentoUsuario`, e a organização do diagrama conceitual. A implementação deve ser validada conforme a configuração de banco, principalmente H2 e PostgreSQL; o site estático gratuito não serve imagens do banco.
+
+## 7. Documentos de usuários
+
+A entidade `DocumentoUsuario` registra `id`, `tipo`, `nomeArquivo`, `mime`, `conteudo` (`byte[]`) e `criadoEm` (`LocalDateTime`). Cada documento possui associação obrigatória `@ManyToOne` com `Usuario`, com chave estrangeira `usuario_id` na tabela `documento_usuario`. O armazenamento do conteúdo do documento é um atributo da entidade, não um novo relacionamento JPA.
