@@ -93,21 +93,25 @@ pom.xml
 README.md
 ```
 
-### Modelo de domínio
+### Modelo de domínio e diagramas de classes
 
-O resumo abaixo apresenta **sete entidades centrais** do cadastro e do processo de adoção. A modelagem persistente completa contém outras entidades de apoio e está representada no diagrama detalhado:
+O **Diagrama de Classe — modelo atual** representa as **nove entidades JPA** identificadas no backend e seus principais relacionamentos, incluindo os recursos acrescentados durante a evolução do AdotaPet:
 
-- `Usuario`
-- `Abrigo`
-- `Animal`
-- `Vacina`
-- `VacinacaoAnimal`
-- `SolicitacaoAdocao`
-- `Adocao`
+- `Abrigo` — organizações responsáveis pelos animais.
+- `Animal` — cadastro, características e situação de adoção.
+- `Usuario` — administradores, voluntários e adotantes.
+- `Vacina` — catálogo de vacinas.
+- `VacinacaoAnimal` — histórico de aplicações de vacinas.
+- `SolicitacaoAdocao` — pedidos, triagem e análise.
+- `Adocao` — formalização de uma solicitação aprovada.
+- `VisitaAcompanhamento` — acompanhamento após a adoção.
+- `DocumentoUsuario` — documentos associados aos usuários.
 
-O acompanhamento pós-adoção e os documentos dos usuários também estão implementados, mas não aparecem nesta **lista resumida**. Consulte o [Diagrama de Classe detalhado](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) para as nove entidades JPA e suas associações, e o [Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md) para detalhes de persistência.
+**[Visualizar o Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — representação detalhada das classes, atributos e associações que constam no código.
 
-O [diagrama original](docs/Diagrama%20de%20Classe.svg) agrupa visualmente as responsabilidades em seis blocos conceituais: **Abrigo**, **Animal**, **Vacinação do Animal**, **Usuário**, **Processo de Adoção** e **Acompanhamento Pós-Adoção**.
+O **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** também foi preservado. Ele apresenta a proposta inicial em seis blocos conceituais: Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Os blocos resumem responsabilidades e **não equivalem a seis entidades JPA**.
+
+Para compreender a evolução entre os modelos e verificar detalhes técnicos, consulte a [Atualização da Modelagem Conceitual](docs/Atualizacao-da-Modelagem.md), o [Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md) e o [Dicionário de Dados](docs/Dicion%C3%A1rio%20de%20Dados.md).
 
 ## 📋 Regras de negócio consideradas
 
@@ -190,7 +194,7 @@ A documentação acadêmica da Etapa 1 está organizada na pasta [`docs/`](docs/
 
 - **[Diagrama de Classe — modelo atual](docs/Diagrama%20de%20Classe%20-%20Modelo%20Atual.md)** — versão detalhada com as nove entidades JPA e suas relações.
 - **[Diagrama de Classe original](docs/Diagrama%20de%20Classe.svg)** — visão conceitual histórica em seis blocos, preservada sem alterações.
-- **[Atualização da Modelagem](docs/Atualizacao-da-Modelagem.md)** — explica os agrupamentos do diagrama e sua compatibilidade com o modelo persistente.
+- **[Atualização da Modelagem](docs/Atualizacao-da-Modelagem.md)** — explica a evolução do diagrama original para as nove entidades da implementação atual.
 - **[Mapeamento de Entidades JPA](docs/Mapeamento%20de%20Entidades%20JPA.md)** — entidades, tabelas, chaves e relacionamentos.
 - **[Dicionário de Dados](docs/Dicion%C3%A1rio%20de%20Dados.md)** — campos, tipos, obrigatoriedade e restrições.
 - **[Implementação full stack](docs/IMPLEMENTACAO_FULLSTACK.md)** — endpoints e etapas da API.
