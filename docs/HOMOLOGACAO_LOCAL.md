@@ -1,6 +1,6 @@
-# AdotaPet — Guia completo de instalação e apresentação (Windows)
+# AdotaPet — Guia público de instalação, execução e verificação (Windows)
 
-Este guia ensina a executar, do começo ao fim, a versão acadêmica do **AdotaPet** em um computador Windows 11. Não é necessário saber programar: siga os passos na ordem e confira o resultado de cada um. O objetivo é que o avaliador encontre o catálogo demonstrativo **com os mesmos nomes, descrições, espécies, abrigos e fotografias dos 16 animais presentes no site online na data da preparação da entrega**, em vez de um catálogo de animais inventados.
+Este guia foi preparado para **qualquer pessoa que encontre o projeto no GitHub** — visitantes, estudantes, desenvolvedores e pessoas interessadas no AdotaPet. Ele ensina a baixar, instalar e executar a aplicação em um computador Windows 11, sem exigir conhecimentos prévios de programação. Siga cada passo na ordem e confira o resultado esperado. Uma instalação nova apresenta o catálogo demonstrativo com **os mesmos nomes, descrições, espécies, abrigos e fotografias dos 16 animais publicados no site na data de referência**, sem precisar cadastrar tudo manualmente.
 
 > **Ambientes separados:** a instalação local utiliza seu próprio banco de dados. Os dados acadêmicos do site online são reproduzidos pela carga demonstrativa versionada, não por uma conexão ao banco online. Contas, senhas, solicitações pessoais e outras alterações feitas no site online não são sincronizadas automaticamente.
 
@@ -70,7 +70,7 @@ dir compose.yaml
 
 ## 4. Preparar as configurações do sistema
 
-O projeto precisa de um arquivo local chamado **`.env`**, que contém as configurações e as senhas escolhidas pelo avaliador.
+O projeto precisa de um arquivo local chamado **`.env`**, que contém as configurações e as senhas escolhidas por quem estiver instalando o sistema.
 
 **4.1.** No PowerShell aberto na pasta correta, digite:
 
@@ -122,7 +122,7 @@ ADOTAPET_DEMO_SEED=true
 
 ### 5.1. Verificar se a porta 8080 está livre antes de iniciar
 
-**O que é a porta 8080?** Ela é o número usado para acessar o AdotaPet no navegador. O endereço `http://localhost:8080` significa: abrir o programa **neste computador**, na porta **8080**. O professor pode usar a mesma porta no computador dele, sem conflitar com o seu: as portas são locais a cada computador.
+**O que é a porta 8080?** Ela é o número usado para acessar o AdotaPet no navegador. O endereço `http://localhost:8080` significa: abrir o programa **neste computador**, na porta **8080**. Cada pessoa pode usar a mesma porta no seu próprio computador, porque as portas são locais e independentes entre máquinas.
 
 **Passo 1.** Abra o **Docker Desktop** e mantenha-o em funcionamento. Volte ao PowerShell aberto na pasta do projeto.
 
@@ -243,7 +243,7 @@ Se aparecer `port is already allocated` ou `bind: address already in use`, volte
 
 **6.3.** Depois de entrar, navegue pelo menu lateral para conhecer as seções.
 
-## 7. O que o avaliador encontrará pronto
+## 7. O que você encontrará pronto na primeira instalação
 
 Em uma **instalação nova com banco vazio**, a carga do projeto deverá disponibilizar:
 
@@ -275,7 +275,7 @@ Confira se o Docker Desktop está instalado, aberto e funcionando. Feche e reabr
 
 Siga a **[seção 5.1 — verificar e liberar a porta 8080](#51-verificar-se-a-porta-8080-está-livre-antes-de-iniciar)**. Ela mostra como verificar o PID, identificar o contêiner do Docker e parar apenas o programa antigo com segurança. A seguir, confirme o mapeamento conforme a **[seção 5.4](#54-confirmar-que-a-porta-correta-foi-usada)**.
 
-**Lembrete:** a porta 8080 é **local**. Ela pode estar disponível no computador do professor mesmo que esteja ocupada no seu, ou vice-versa. Não existe uma garantia de disponibilidade feita pelo GitHub; a verificação depende do computador usado.
+**Lembrete:** a porta 8080 é **local**. Ela pode estar disponível em um computador e ocupada em outro. Não existe uma garantia de disponibilidade feita pelo GitHub; a verificação depende do computador usado.
 
 ### D. O site abre, mas o catálogo está vazio ou mostra nomes antigos
 
@@ -311,7 +311,7 @@ Esse comando interrompe os contêineres. O volume PostgreSQL permanece preservad
 
 ## 10. Testes técnicos opcionais
 
-Esta seção não é necessária para o professor apenas visualizar o site. Ela existe para quem deseja verificar a implementação com testes automatizados.
+Esta seção é opcional para quem deseja apenas navegar pelo site. Ela é destinada a pessoas que também queiram verificar a implementação por meio de testes automatizados.
 
 **Java 17 e Maven**, quando instalados fora do Docker:
 
