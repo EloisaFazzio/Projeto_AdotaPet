@@ -68,6 +68,7 @@ public class DemoDataBootstrap {
                 a.setAbrigo(rede[Integer.parseInt(p[4])]); a.setRaca(p[5].isBlank() ? null : p[5]);
                 a.setDescricao(p[6]);
                 a.setDataNascimento(LocalDate.of(2024, 3, 1));
+                a.setDataResgate(LocalDate.of(2026, 11, 29));
                 a.setCastrado(Boolean.parseBoolean(p[8]));
                 a.setStatus(StatusAnimal.DISPONIVEL);
                 // Foto original já está versionada no repositório e empacotada no JAR.
