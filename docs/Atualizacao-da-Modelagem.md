@@ -24,7 +24,7 @@ A escolha original favorecia a leitura da proposta por pessoas que ainda não co
 
 ## 2. Evolução observada na implementação
 
-No código consultado em 30/11/2026, existem **nove entidades JPA** no pacote `src/main/java/br/edu/catolicasc/adotapet/model`:
+No código consultado em 30/11/2026, existem **nove entidades JPA centrais do domínio de adoção** no pacote `src/main/java/br/edu/catolicasc/adotapet/model`:
 
 | Entidade | Papel no sistema |
 | --- | --- |
@@ -37,6 +37,8 @@ No código consultado em 30/11/2026, existem **nove entidades JPA** no pacote `s
 | `Adocao` | Formalização vinculada a uma solicitação |
 | `VisitaAcompanhamento` | Registro de visita associada à adoção e ao voluntário |
 | `DocumentoUsuario` | Arquivo/documento associado a um usuário |
+
+Além dessas nove entidades, a classe `ConteudoSite` (pacote `conteudo/`) também está anotada com `@Entity` e representa conteúdo editável do site. O backend contém, assim, **dez entidades JPA ao todo**; o diagrama detalhado restringe-se às nove entidades centrais por delimitação de escopo.
 
 Em relação ao desenho inicial, os principais detalhamentos são:
 
