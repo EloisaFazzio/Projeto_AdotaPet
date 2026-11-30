@@ -150,15 +150,18 @@ Procure pela indicação `8080->8080` ou `127.0.0.1:8080->8080`. Se ela aparecer
 
 **Passo 4.** Se a porta 8080 estiver ocupada, identifique **qual aplicativo está usando a porta** antes de continuar. Isso não significa que exista uma instalação anterior do AdotaPet; pode ser qualquer programa do computador.
 
-- **Se a porta estiver livre:** não é necessário parar nenhum aplicativo. Vá diretamente ao passo 5.
-- **Se outro aplicativo estiver usando a porta:** encerre-o pela interface normal do próprio programa, **somente se você souber o que é e puder fechá-lo com segurança**.
-- **Se o Docker mostrar um contêiner usando a porta 8080:** verifique o nome na saída de `docker ps`. Somente se tiver certeza de que é um contêiner seu, que pode ser interrompido, execute:
+- **Se a porta estiver livre:** não é necessário fechar nenhum programa; prossiga para o passo 5.
+- **Se for um aplicativo conhecido do Windows:** salve o trabalho que estiver aberto e feche o aplicativo pelo botão **X** no canto superior direito ou pela opção **Arquivo > Sair**, se disponível. Em seguida, repita a verificação da porta no passo 5.
+- **Se você identificou o PID, mas não encontrou a janela do aplicativo:** pressione **Ctrl + Shift + Esc** para abrir o **Gerenciador de Tarefas** do Windows. Se necessário, clique em **Mais detalhes**. Abra a aba **Detalhes** e procure na coluna **PID** o mesmo número mostrado pelo PowerShell. Confira o **Nome** do processo. **Somente se reconhecer o programa e tiver certeza de que pode interrompê-lo**, clique com o botão direito sobre ele e escolha **Finalizar tarefa**. Essa ação pode encerrar o programa sem salvar dados; prefira sempre fechá-lo normalmente.
+- **Se o Docker estiver usando a porta:** abra o **Docker Desktop** e entre em **Containers**. Compare o nome do contêiner com o resultado do comando `docker ps` do passo 3. **Somente se o contêiner for seu e puder ser interrompido**, clique no controle **Stop (Parar)** daquele contêiner. Como alternativa, no PowerShell, execute:
 
 ~~~powershell
 docker stop NOME_DO_CONTAINER
 ~~~
 
-Substitua `NOME_DO_CONTAINER` pelo nome exibido pelo Docker; não digite esse texto literalmente. **Se não reconhecer o aplicativo ou contêiner, não o interrompa.** Nesse caso, solicite ajuda a alguém responsável pelo computador antes de prosseguir. Não use comandos para apagar contêineres, volumes ou bancos de dados.
+Troque `NOME_DO_CONTAINER` pelo nome exato exibido na primeira coluna de `docker ps`. Não digite essas palavras literalmente. Esse comando **para o contêiner identificado, sem apagá-lo**.
+
+**Se não reconhecer o programa, PID ou contêiner, não o encerre.** Peça orientação à pessoa responsável pelo computador. Não use comandos para apagar contêineres, volumes ou bancos de dados.
 
 **Passo 5.** Repita a verificação:
 
