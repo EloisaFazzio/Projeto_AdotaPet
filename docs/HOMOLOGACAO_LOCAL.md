@@ -14,6 +14,15 @@ A configuração local usa **Java 17**, Spring Boot e **PostgreSQL 16** em cont�
 
 **Opção mais simples — baixar ZIP:** acesse https://github.com/EloisaFazzio/Projeto_AdotaPet, confira a branch **`main`**, clique em **Code → Download ZIP**, extraia o arquivo e abra a pasta extraída `Projeto_AdotaPet-main` (a pasta que contém `pom.xml` e `compose.yaml`).
 
+**Como abrir essa pasta no PowerShell (Windows 11), sem precisar do VS Code:**
+
+1. Após **Code → Download ZIP**, abra a pasta **Downloads** no Explorador de Arquivos do Windows.
+2. Clique com o botão direito no arquivo `Projeto_AdotaPet-main.zip` e escolha **Extrair Tudo**. Entre na pasta extraída.
+3. **Abra a pasta interna que contém os arquivos `pom.xml`, `compose.yaml` e `.env.example`.** Se houver duas pastas com o nome `Projeto_AdotaPet-main`, entre na segunda até encontrar esses arquivos.
+4. Clique **uma vez na barra de endereço**, no topo do Explorador de Arquivos (onde aparece o caminho da pasta). Apague ou substitua o caminho digitando `powershell` e pressione **Enter**.
+5. Uma janela do **Windows PowerShell** será aberta **já dentro da pasta correta**. Confirme executando `dir compose.yaml`: se o arquivo aparecer, pode continuar com os comandos abaixo. Se aparecer um erro de arquivo não encontrado, abra a pasta correta e repita.
+6. **Não precisa abrir o projeto no Visual Studio Code** para executar com Docker.
+
 Abra o PowerShell **dentro dessa pasta** e execute:
 
 ~~~powershell
