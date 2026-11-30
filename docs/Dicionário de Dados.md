@@ -4,7 +4,7 @@
 **Escopo:** entidades persistentes do domínio e tabelas relacionadas  
 **Tipos:** tipos Java e tipos SQL abaixo são indicativos; o tipo SQL exato pode variar entre H2 e PostgreSQL e conforme o Hibernate.
 
-**Organização:** organizamos o dicionário segundo os seis grupos conceituais apresentados no diagrama: Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Quando um grupo reúne mais de uma entidade no desenho, as entidades e suas tabelas continuam descritas separadamente para preservar todos os campos e relacionamentos do modelo JPA. Os atributos exibidos no diagrama são uma visão resumida, e aqui detalhamos os campos persistidos e os valores utilizados pela aplicação.
+**Organização:** o dicionário acompanha as **nove entidades JPA** encontradas no código atual. Para preservar a evolução histórica, as seções seguem os seis grupos conceituais apresentados no [diagrama original](Diagrama%20de%20Classe.svg): Abrigo, Animal, Vacinação do Animal, Usuário, Processo de Adoção e Acompanhamento Pós-Adoção. Quando um grupo reúne mais de uma entidade no desenho, as entidades e suas tabelas continuam descritas separadamente para preservar todos os campos e relacionamentos do modelo JPA. Os atributos exibidos no diagrama são uma visão resumida, e aqui detalhamos os campos persistidos e os valores utilizados pela aplicação.
 
 ## 1. Abrigo — tabela `abrigo`
 
@@ -91,6 +91,18 @@
 | `animal_id` | Long / BIGINT | Sim | FK para `animal.id` |
 | `analisado_por_id` | Long / BIGINT | Não | FK para `usuario.id`; nulo enquanto não analisada |
 | `justificativa` | String / VARCHAR(1000) | Sim | Justificativa apresentada pelo adotante |
+| `telefone_contato` | String / VARCHAR(24) | Não | Telefone de contato para análise |
+| `tipo_moradia` | String / VARCHAR(45) | Não | Tipo de moradia do adotante |
+| `experiencia_animais` | String / VARCHAR(600) | Não | Experiência com animais |
+| `disponibilidade` | String / VARCHAR(600) | Não | Disponibilidade informada |
+| `aceita_documentacao` | boolean / BOOLEAN | Sim | Aceite da documentação; padrão `false` |
+| `visita_agendada_em` | LocalDateTime / TIMESTAMP | Não | Data e hora de visita agendada |
+| `triagem_contato` | boolean / BOOLEAN | Sim | Contato concluído |
+| `triagem_documentos` | boolean / BOOLEAN | Sim | Verificação de documentos concluída |
+| `triagem_entrevista` | boolean / BOOLEAN | Sim | Entrevista concluída |
+| `triagem_ambiente` | boolean / BOOLEAN | Sim | Avaliação do ambiente concluída |
+| `triagem_orientacoes` | boolean / BOOLEAN | Sim | Orientações concluídas |
+| `observacoes_triagem` | String / VARCHAR(1000) | Não | Observações das etapas de triagem |
 | `parecer` | String / VARCHAR(1000) | Não | Parecer registrado na análise |
 | `status` | Enum / VARCHAR(20) | Sim | `PENDENTE`, `EM_ANALISE`, `APROVADA`, `REJEITADA` ou `CANCELADA`; padrão inicial `PENDENTE` |
 | `solicitada_em` | LocalDateTime / TIMESTAMP | Sim | Data e hora do registro; padrão inicial é o momento de criação |
@@ -121,7 +133,21 @@
 | `observacoes` | String / VARCHAR(1000) | Sim | Registro do acompanhamento |
 | `animal_bem_cuidado` | boolean / BOOLEAN | Sim | Avaliação dos cuidados; padrão inicial `true` |
 
-## 7. Tabela de associação `voluntario_abrigo`
+## 7. Documento do Usuário — tabela `documento_usuario`
+
+| Campo | Tipo lógico | Obrigatório | Restrições / descrição |
+| --- | --- | --- | --- |
+| `id` | Long / BIGINT | Sim | Chave primária, gerada automaticamente |
+| `usuario_id` | Long / BIGINT | Sim | FK para `usuario.id` |
+| `tipo` | String / VARCHAR(30) | Sim | Tipo de documento |
+| `nome_arquivo` | String / VARCHAR(120) | Sim | Nome original do arquivo |
+| `mime` | String / VARCHAR(30) | Sim | Tipo de mídia do documento |
+| `conteudo` | byte[] / BYTEA (PostgreSQL) | Sim | Conteúdo binário armazenado no backend |
+| `criado_em` | LocalDateTime / TIMESTAMP | Sim | Data e hora do envio |
+
+**Relacionamento:** cada documento pertence a um usuário. O conteúdo do documento não deve ser exposto na vitrine pública.
+
+## 8. Tabela de associação `voluntario_abrigo`
 
 | Campo | Tipo lógico | Obrigatório | Descrição |
 | --- | --- | --- | --- |
@@ -130,7 +156,7 @@
 
 A tabela é configurada por `@JoinTable` em `Usuario.abrigos`. A definição explícita de uma chave primária composta não aparece no código atual.
 
-## 8. Enumerações
+## 9. Enumerações
 
 O diagrama mostra valores de referência para facilitar a leitura. A tabela abaixo registra todos os valores previstos no modelo da aplicação, inclusive os que não aparecem no resumo visual.
 
@@ -143,11 +169,11 @@ O diagrama mostra valores de referência para facilitar a leitura. A tabela abai
 | `StatusAnimal` | `DISPONIVEL`, `EM_TRATAMENTO`, `EM_PROCESSO_ADOCAO`, `ADOTADO` |
 | `StatusSolicitacao` | `PENDENTE`, `EM_ANALISE`, `APROVADA`, `REJEITADA`, `CANCELADA` |
 
-## 9. Nota de compatibilidade com a implementação de imagens
+## 10. Nota de compatibilidade com a implementação de imagens
 
-As entidades `Animal` e `Vacina` possuem atualmente os campos opcionais `imagemDados` e `imagemMime`, além de controladores para o envio/consulta das imagens pela API Java. **O diagrama de classe continua conceitual**, sem detalhar esses atributos adicionais. A versão gratuita em `site-demo/` exibe arquivos ilustrativos versionados e **não** utiliza banco de dados nem realiza upload de imagens. A segurança, o consentimento/licença das fotografias e os testes de mídia para uso real continuam sujeitos à [Issue #18](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/18) e à [Issue #13](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/13).
+As entidades `Animal` e `Vacina` possuem atualmente os campos opcionais `imagemDados` e `imagemMime`, além de controladores para o envio/consulta das imagens pela API Java. O [diagrama detalhado](Diagrama%20de%20Classe%20-%20Modelo%20Atual.md) inclui esses atributos, enquanto o SVG original permanece conceitual. O diretório `site-demo/` é usado como redirecionamento histórico do GitHub Pages; o frontend público atual está hospedado no Render e consulta uma API separada. A segurança, o consentimento/licença das fotografias e os testes de mídia para uso real continuam sujeitos à [Issue #18](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/18) e à [Issue #13](https://github.com/EloisaFazzio/Projeto_AdotaPet/issues/13).
 
-## 10. Segurança e qualidade dos dados
+## 11. Segurança e qualidade dos dados
 
 - O campo `senha_hash` deve armazenar somente o hash da senha, nunca a senha original.
 - Dados pessoais devem ser acessados somente por perfis autorizados e tratados de acordo com a LGPD.
